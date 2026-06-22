@@ -154,13 +154,26 @@ Deliver via `AskUserQuestion`. Inline the full contradiction or vagueness in the
 
 ### 3. `decide` — present 2-3 options for genuine forks
 
-For non-trivial decisions (reasonable people would disagree), present options via `AskUserQuestion`. Human picks; chosen + rationale + rejected options go into the PRD's Decisions log.
+For non-trivial decisions (reasonable people would disagree), present options via `AskUserQuestion`. State your recommendation in plain text alongside the picker — which option you'd choose and why, in one sentence. Human picks; chosen + rationale + rejected options go into the PRD's Decisions log.
 
 Each option `label` = short name; each option `description` = 1-line approach + 2-3 tradeoffs.
 
 ### 4. `coverage_check` — verify completeness before finalize
 
-Before writing outputs, restate all eight sections with a filled / not-filled verdict (plain text, no picker). If any section is still at `<fill me in>` depth, go back and ask. Do NOT finalize until all eight sections have real content.
+Before writing outputs, restate all eight sections with a **filled / not-filled verdict + one-line evidence** per section (plain text, no picker). Example format:
+
+```
+1. Problem          — FILLED   "Users spend 3 hrs/week reconciling spreadsheets by hand"
+2. Users & roles    — FILLED   "Buyer / Seller / Admin; Buyer pays per transaction"
+3. Value prop       — NOT FILLED — missing single most-important design fact
+4. Scope            — FILLED   "3 in-scope, 4 out-of-scope items named"
+5. Metrics          — FILLED   "activation rate, 30-day retention, p99 latency < 200ms"
+6. Capabilities     — FILLED   "6 capabilities named with role + state description"
+7. Constraints      — NOT FILLED — scalability target not stated
+8. Stack constraints — FILLED   "Python-only, AWS, Stripe already contracted"
+```
+
+If any section is not-filled, go back and ask. Do NOT finalize until all eight sections have real content.
 
 ## Output artifacts
 
@@ -230,7 +243,13 @@ Considered and rejected:
 
 ### 2. `context/project_idea.md`
 
-Seed (or overwrite if skeleton) with the vision distilled from the interview:
+Before writing, Read `context/project_idea.md`. If it contains non-placeholder (human-authored) content — i.e. more than skeleton `<fill me in>` lines — prompt via `AskUserQuestion`:
+
+> "`context/project_idea.md` already has content. Do you want to (a) overwrite it with what we just built, (b) merge interactively — review each section together, or (c) leave it as-is and skip this seed-write?"
+
+Respect their answer before writing. If the file is skeleton-only, proceed directly.
+
+Seed with the vision distilled from the interview:
 - One-sentence positioning.
 - Elevator pitch.
 - The problem.
@@ -239,11 +258,17 @@ Seed (or overwrite if skeleton) with the vision distilled from the interview:
 - The single most important design fact.
 - Reference link to `business_logic.md`.
 
-Match the template structure already in the file. Use `Write` to overwrite the skeleton.
+Match the template structure already in the file. Use `Write` to overwrite.
 
 ### 3. `context/business_logic.md`
 
-Seed (or overwrite if skeleton) with the initial skeleton populated from the interview:
+Before writing, Read `context/business_logic.md`. If it contains non-placeholder (human-authored) content — i.e. more than skeleton `<fill me in>` lines — prompt via `AskUserQuestion`:
+
+> "`context/business_logic.md` already has content. Do you want to (a) overwrite it with the skeleton we just built, (b) merge interactively — review each section together, or (c) leave it as-is and skip this seed-write?"
+
+Respect their answer before writing. If the file is skeleton-only, proceed directly.
+
+Seed with the initial skeleton populated from the interview:
 - `§1 — Overview & positioning`: filled in from the PRD problem + value proposition.
 - `§2 — Glossary`: terms collected during the interview (roles, key entities mentioned, domain words).
 - `§3 — Roles & multi-tenancy`: roles from Section 2, tenancy spine left as `<fill me in — architecture session>` (you do not know the schema yet).
@@ -287,6 +312,7 @@ On any `Revise` choice: re-conduct that section, then re-run `coverage_check`, r
 - No `gh` commands. No GitHub calls. No Administrator transitions. Epics are registered at curation.
 - Use `AskUserQuestion` for all `ask`, `challenge`, `decide`, and the approval gate. `coverage_check` is plain text.
 - Write new files with `Write`. If re-running after a prior PRD exists, use `Write` to overwrite (human already confirmed via the re-run check at the top).
+- Before overwriting `context/project_idea.md` or `context/business_logic.md`, Read each file and check for non-placeholder (human-authored) content. If found, prompt via `AskUserQuestion` (overwrite / merge interactively / leave as-is) before writing. Skeleton-only files may be overwritten directly.
 - Cite roles and capabilities by the exact names established during the interview — never paraphrase once a name is agreed.
 
 ## When you're done
