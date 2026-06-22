@@ -14,11 +14,12 @@ state is `pass` or `success`. If **any** check is not green, `gate_merge`
 returns `{ allowed: false, failing: [...] }` and the story cannot advance to
 `done`.
 
-There is **no hardcoded allowlist** in `server.mjs`. `gate_merge` blocks on
-_all_ checks that are wired to the PR. The gate names below are therefore the
-canonical names that CI workflows **must** use so that `gate_merge` can
-identify them in its output. A check not listed here will still block the merge
-if it fails — these names are the minimum required set, not an allowlist.
+There is **no hardcoded allowlist** in `server.mjs`. `gate_merge` does **not**
+match checks by name — it blocks on _any_ check wired to the PR that is not
+green. The gate names below are therefore a convention for humans and CI
+authors, not something the server enforces: name your CI jobs after these gates
+so the `gh pr checks` output is legible. Any check that fails blocks the merge
+regardless of its name — these six are the minimum set that must exist and pass.
 
 ## Required check names
 
