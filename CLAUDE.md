@@ -25,12 +25,19 @@ The product itself does not live in this repo yet — the SDLC scaffolding ships
 
 This repo ships empty. To point it at a real product:
 
+**The fast path — `/sdlc-init`.** Run `/sdlc-init` once. It interviews you for the product name, GitHub owner, repo, and project-board number, then does steps 1–4 below for you: replaces `{{PRODUCT_NAME}}`, writes `administrator/.env` (with a generated `ADMIN_TOKEN`), creates the board labels + project fields from `docs/v2_board_setup.md`, and starts the Administrator with a health check. It does **not** do steps 5–6 (domain + stack) — those stay with you and `/sdlc-prd`. Re-run-safe; degrades gracefully if `gh` isn't authed yet.
+
+What `/sdlc-init` automates (and you can still do by hand):
+
 1. **Set the product name.** Replace `{{PRODUCT_NAME}}` everywhere with your product's name. On macOS:
    `grep -rl '{{PRODUCT_NAME}}' . | xargs sed -i '' 's/{{PRODUCT_NAME}}/YourProduct/g'`
 2. **Configure GitHub.** Set `GH_OWNER` and `PROJECT_NUMBER` in `administrator/.env` (copy `.env.example`). These are required — the Administrator will fail loudly without them.
 3. **Run board setup.** Follow `docs/v2_board_setup.md` to create all `stage:`, `lane:`, `type:`, and marker labels and the Status/Stage/Lane project fields. **Do this before any agent runs.** Agents fail loudly if a label is missing; they never auto-create labels.
 4. **Stand up the Administrator.** Start the service (`node administrator/server.mjs`) and confirm `GET /healthz` returns `{"status":"ok"}`. The Administrator is the only process that calls `gh`; every other agent POSTs transition requests to it.
-5. **Fill in the domain.** Populate `context/project_idea.md`, `context/business_logic.md`, and `context/service_mapping.md`, then add one file per service under `context/service_documentations/` (copy `_template.md`).
+
+Then, by hand (`/sdlc-init` deliberately stops here):
+
+5. **Fill in the domain.** Populate `context/project_idea.md`, `context/business_logic.md`, and `context/service_mapping.md`, then add one file per service under `context/service_documentations/` (copy `_template.md`). `/sdlc-prd` jump-starts this.
 6. **Pick the stack.** Run the first story — "pick the product stack" — through `/sdlc-ba`; until the Stack section below is filled, the build/verify agents abort by design.
 
 Steps 3–4 (board + Administrator) are the foundation; all other steps depend on them.
