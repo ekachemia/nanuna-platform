@@ -12,10 +12,11 @@ This is a **blank template**. Point it at any product by filling in `context/`, 
 ## Getting started
 
 1. Open this directory in Claude Code.
-2. Follow **[CLAUDE.md](CLAUDE.md) → "Instantiating this template"** to set `{{PRODUCT_NAME}}`,
-   configure GitHub (`administrator/.env`), run board setup (`docs/v2_board_setup.md`), stand up
-   the Administrator service, and populate `context/`.
-3. Run the pipeline.
+2. Run **`/sdlc-init`** — it interviews you for the product name, GitHub owner, repo, and project
+   board number, then sets `{{PRODUCT_NAME}}`, writes `administrator/.env`, creates the board
+   labels/fields, and starts the Administrator with a health check. (Or do it by hand via
+   **[CLAUDE.md](CLAUDE.md) → "Instantiating this template"**.)
+3. Fill in the domain (`/sdlc-prd` + `context/`) and pick the stack, then run the pipeline.
 
 ## The pipeline
 
