@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-template/administrator/transition_request.schema.json",
+  "title": "TransitionRequest",
+  "description": "JSON envelope emitted by every SDLC agent and consumed exclusively by the Administrator service, which is the single writer to GitHub.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["op", "idempotency_key"],
+  "properties": {
+    "op": {
+      "description": "The operation to perform. Determines which conditional fields become required.",
+      "type": "string",
+      "enum": [
+        "register_epic",
+        "register_story",
+        "advance",
+        "set_lane",
+        "flag_security",
+        "gate_merge",
+        "epic_close_check"
+      ]
+    },
+    "idempotency_key": {
+      "description": "Globally unique key (UUID or deterministic hash) that allows the Administrator to deduplicate retried requests without double-applying a transition.",
+      "type": "string"
+    },
+    "story_id": {
+      "description": "The unique snake_case identifier of the user story (e.g. us_org_signup). Required by every op except register_epic and epic_close_check.",
+      "type": "string"
+    },
+    "epic_id": {
+      "description": "The unique snake_case identifier of the parent epic (e.g. epic_onboarding). Required by register_epic, register_story, and epic_close_check.",
+      "type": "string"
+    },
+    "from": {
+      "description": "The stage the story is transitioning away from. Required by the advance op.",
+      "$ref": "#/$defs/stage"
+    },
+    "to": {
+      "description": "The stage the story is transitioning into. Required by the advance op.",
+      "$ref": "#/$defs/stage"
+    },
+    "lane": {
+      "description": "Product lane assignment for the story. Required by set_lane.",
+      "type": "string",
+      "enum": ["be", "fe"]
+    },
+    "sensitive": {
+      "description": "Whether the story has been flagged as containing sensitive or security-relevant content. Required by flag_security.",
+      "type": "boolean"
+    },
+    "requester": {
+      "description": "GitHub login of the agent's human driver, used for the single-driver ownership check. Required on all ops.",
+      "type": "string"
+    },
+    "artifact_link": {
+      "description": "URL to the primary artifact produced by the current stage (e.g. a user story or tech story file path or GitHub link). Optional.",
+      "type": "string"
+    },
+    "pr_link": {
+      "description": "URL to the GitHub pull request associated with this story. Required by gate_merge; optional on advance.",
+      "type": "string"
+    },
+    "summary": {
+      "description": "Body section text to sync to the GitHub issue description. Optional free-text field used by advance and register ops.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "stage": {
+      "description": "A named pipeline stage. Used for both from and to fields in the advance op.",
+      "type": "string",
+      "enum": ["prd", "epic", "ba", "ux", "tech", "dev", "test", "security", "blocked", "done"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "op": { "const": "register_epic" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["epic_id", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "register_story" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["story_id", "epic_id", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "advance" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["story_id", "from", "to", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "set_lane" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["story_id", "lane", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "flag_security" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["story_id", "sensitive", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "gate_merge" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["story_id", "pr_link", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "epic_close_check" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["epic_id", "requester"]
+      }
+    }
+  ]
+}
