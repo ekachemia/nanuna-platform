@@ -113,7 +113,7 @@ When an `advance` op represents a feedback loop back to `dev` (i.e. `from` ∈ `
 
 1. Reads the current round count from `loop:<n>` comments on the issue.
 2. Increments the count and records it as a new `loop:<n>` comment.
-3. If the new count exceeds `MAX_ROUNDS` (default 3), it **escalates**: flips the stage to `blocked` instead of `dev`, posts a comment "Escalated to human after N rounds", and returns `{status:"escalated"}`.
+3. If the new count exceeds `MAX_ROUNDS` (default 3), it **escalates**: flips the stage to `blocked` instead of `dev`, posts a comment of the form "completing round `<newRound>` would exceed MAX_ROUNDS (`<MAX_ROUNDS>`)", and returns `{status:"escalated"}`.
 
 The human must manually unblock the issue (remove the `stage:blocked` label and reassign) before the pipeline can continue.
 
