@@ -105,6 +105,8 @@ Valid `stage` values: `prd`, `epic`, `ba`, `ux`, `tech`, `dev`, `test`, `securit
 
 Every mutating op queries the issue's current state before writing. If the `advance` op finds the issue already at the target stage, it returns `{status:"noop"}` without touching GitHub. This makes retried requests safe.
 
+> **Note on `idempotency_key`:** The `idempotency_key` field is presence-validated (required on every request) but is **not** stored or compared across requests. True request-level deduplication — where a second call with the same key returns the cached first response without re-executing `gh` — is **not implemented**. The only idempotency guard is `advance`'s read-before-write noop described above. See [Known limitations](#known-limitations).
+
 ### Loop guard (feedback-loop escalation)
 
 When an `advance` op represents a feedback loop back to `dev` (i.e. `from` ∈ `{test, security}` and `to == dev`), the Administrator:
@@ -159,3 +161,19 @@ All responses are `application/json`.
 - `gh` auth is held by the environment the service runs in — the service does not manage tokens.
 - Project field ids and Status option ids are discovered at runtime via `gh project field-list` and cached in memory.
 - The repo name is resolved once via `gh repo view` and cached.
+
+---
+
+## Known limitations
+
+These are accepted limitations of the reference implementation. Operators should be aware of them before deploying in production.
+
+1. **`gh project item-list` is capped at `--limit 100`.** The `advance` and `epic_close_check` operations scan project items to update the board Status field. Issues past position 100 in the project will not be found by this scan, causing their board Status to go un-updated silently. On large boards, operators should either paginate manually or archive completed items to keep the active list under 100.
+
+2. **Sub-issue parent/child linkage is emulated via a comment, not GitHub's native sub-issue API.** When `register_story` is called, the service posts a plain comment on the parent epic issue (`Sub-story registered: <url>`) rather than using the GitHub sub-issue relationship (available only on certain plan levels and `gh` versions). The native sub-issue UI in GitHub will not show these as children of the epic.
+
+3. **`gh pr checks` output format (tab-delimited) varies across `gh` versions.** The `gate_merge` op parses `gh pr checks <pr_link>` output assuming `<name>\t<state>\t<link>` columns. This format is not guaranteed stable across `gh` CLI releases and may need adjusting if the column order or delimiter changes in a future version.
+
+4. **`gh project item-add` JSON shape varies across `gh` versions.** The service attempts to extract the new item id from either `data.id` or `data.item.id` (whichever is present) because the response structure has differed between `gh` CLI versions. If neither field is present, the item is added to the board but its Status field is not set.
+
+5. **`idempotency_key` is presence-validated only; request-level deduplication is not implemented.** A second request with the same `idempotency_key` is executed again — it is not short-circuited with a cached response. The only safe-retry guarantee is `advance`'s read-before-write noop.

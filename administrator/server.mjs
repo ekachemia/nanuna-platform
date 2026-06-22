@@ -524,7 +524,7 @@ async function opAdvance(body) {
     if (newRound > MAX_ROUNDS) {
       // Escalate: flip to blocked instead of dev
       await flipStageLabel(num, stage || fromStage, 'blocked');
-      await postComment(num, `Escalated to human after ${currentRound} rounds. Maximum feedback-loop rounds (${MAX_ROUNDS}) exceeded.`);
+      await postComment(num, `Escalated to human: completing round ${newRound} would exceed MAX_ROUNDS (${MAX_ROUNDS}). Manual intervention required before the pipeline can continue.`);
 
       // Update project Status
       const itemR = await gh(
@@ -539,7 +539,7 @@ async function opAdvance(body) {
         if (found) await setProjectStatus(found.id, 'inProgress');
       }
 
-      return { status: 'escalated', detail: `Escalated to human after ${currentRound} rounds.` };
+      return { status: 'escalated', detail: `Escalated to human: completing round ${newRound} would exceed MAX_ROUNDS (${MAX_ROUNDS}).` };
     }
     // Record the new round
     await postLoopComment(num, newRound);
@@ -794,6 +794,7 @@ function validate(body) {
 
   if (!body.idempotency_key) {
     errors.push('Missing required field: idempotency_key');
+    // NOTE: presence-validated only; request-level dedup not implemented (see README Known limitations)
   }
 
   if (errors.length > 0) return errors; // can't check per-op fields without a valid op
@@ -877,7 +878,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Check env config for ops that need board access
-    const needsBoard = !['gate_merge'].includes(body.op);
+    const needsBoard = true;
     if (needsBoard && (!GH_OWNER || !PROJECT_NUM)) {
       return json(res, 503, {
         status: 'error',
