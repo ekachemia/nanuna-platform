@@ -1,9 +1,10 @@
 # sdlc-pipeline-template
 
 A reusable, **domain-agnostic automated SDLC pipeline** built on Claude Code subagents. **Nine
-agents** — PRD → Epic Curator → BA → UX Planner → Tech → Build(be) → Verify(be) → Build(fe) →
-Verify(fe) → (optional Security) — each driven by a specialized subagent, with a human approving
-every design-stage handoff.
+agents** — PRD, Epic Curator, BA, UX Planner, Tech, Build engine, Verify engine, Security, and the
+Administrator — each driven by a specialized subagent, with a human approving every design-stage
+handoff. The Build and Verify engines are each parameterized per layer, so a story's flow runs them
+twice: `Build(be) → Verify(be) → Build(fe) → Verify(fe)`, with the risk-triggered Security pass after.
 
 This is a **blank template**. Point it at any product by filling in `context/`, replacing
 `{{PRODUCT_NAME}}`, and picking the stack; the pipeline machinery works unchanged.
