@@ -169,13 +169,29 @@ Include:
 
 **GREEN (no confirmed open findings):** All threat vectors either confirmed-safe, unconfirmed, or out-of-scope. Merge is not blocked by security.
 
-**Deferred frontend PR merge:** When a story reached `stage:security` via the gated frontend lane (i.e. the verify engine emitted `advance(test→security)` and deferred the frontend PR merge), the Security agent is responsible for performing that merge BEFORE emitting `advance(security→done)`. Run:
+**Deferred frontend PR merge:** When a story reached `stage:security` via the gated frontend lane (i.e. the verify engine emitted `advance(test→security)` and deferred the frontend PR merge), the Security agent is responsible for performing that merge BEFORE emitting `advance(security→done)`.
+
+The `pr_link` field from the `advance(test→security)` transition contains the frontend PR URL; read it from `stories/<story_id>/security.md` context or from the Administrator's transition history. Only merge once the clean-pass verdict is confirmed (no confirmed open findings). If confirmed findings are present, do NOT merge — emit `security→dev` instead (see RED path below).
+
+Before merging, emit a `gate_merge` transition request to the Administrator to confirm CI is still green:
+
+```json
+{
+  "op": "gate_merge",
+  "idempotency_key": "<story_id>-sec-gatemerge",
+  "story_id": "<story_id>",
+  "pr_link": "$FE_PR_URL",
+  "requester": "<GITHUB_LOGIN>"
+}
+```
+
+- If the response is `{allowed: true}` → proceed with the merge:
 
 ```bash
 gh pr merge "$FE_PR_URL" --merge --delete-branch
 ```
 
-The `pr_link` field from the `advance(test→security)` transition contains the frontend PR URL; read it from `stories/<story_id>/security.md` context or from the Administrator's transition history. Only merge once the clean-pass verdict is confirmed (no confirmed open findings). If confirmed findings are present, do NOT merge — emit `security→dev` instead (see RED path below).
+- If `{allowed: false, failing: [...]}` → do NOT merge and do NOT advance to done. Stop and alert the operator that CI is red (list the failing checks). Leave the story at `stage:security` for the human to resolve.
 
 Emit `advance {from: security, to: done}`:
 

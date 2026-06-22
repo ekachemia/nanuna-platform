@@ -259,7 +259,7 @@ gh pr merge "$PR_URL" --merge --delete-branch
 }
 ```
 
-> **Note on the loop guard:** This `test→dev` transition is a normal inter-lane handoff, NOT a failure loop. The Administrator's loop guard increments on any `test→dev`; the `MAX_ROUNDS` ceiling is generous enough that one expected handoff per lane will not trigger escalation. The loop counter is only meaningful within a single lane's verify↔dev failure cycles. If you see `{status:"escalated"}` here, something has gone wrong outside the normal flow — stop and alert the operator.
+> **Note on the loop guard:** This `test→dev` transition is safe because `set_lane(fe)` (the preceding step) posts `loop:0`, so when the Administrator's loop guard reads the counter it sees the most-recent `loop:0` and computes round 1 — always below MAX_ROUNDS. **Do not reorder these two requests** (`set_lane(fe)` must be sent before `advance(test→dev)`). If you see `{status:"escalated"}` here, something has gone wrong outside the normal flow — stop and alert the operator.
 
 ---
 
@@ -283,7 +283,7 @@ If `gate_merge` returns `{allowed: false, failing: [...]}`: do NOT merge. Tell t
 
 **If `sensitivity: true` (gated — do NOT merge yet):**
 
-Do NOT run `gh pr merge`. The frontend PR merge is DEFERRED to the Security stage. Confirmed security findings would block it; the Security agent is the one that performs the final `gh pr merge` and emits `advance(security→done)` on a clean pass.
+Do NOT run `gh pr merge`. The frontend PR merge is DEFERRED to the Security stage. Confirmed security findings would block it; the Security agent is the one that performs the final `gh pr merge` and emits `advance(security→done)` on a clean pass. We run gate_merge before deferring so CI is confirmed green at the deferral point; the Security agent re-checks and merges after its pass.
 
 Emit `advance(test→security)`:
 
@@ -385,17 +385,19 @@ if [ -n "$ALLOWED" ]; then
     # ── Backend green: merge backend PR, then hand off to frontend lane ──
     gh pr merge "$PR_URL" --merge --delete-branch
 
-    # set_lane to fe
-    curl -sf -X POST "$ADMIN_URL" \
-      -H "Authorization: Bearer $ADMIN_TOKEN" \
-      -H "Content-Type: application/json" \
-      -d "{
+    # set_lane to fe (must succeed before advancing — do not reorder)
+    SET_LANE_BODY="{
         \"op\": \"set_lane\",
         \"idempotency_key\": \"${STORY_ID}-set-lane-fe-${TS}\",
         \"story_id\": \"$STORY_ID\",
         \"lane\": \"fe\",
         \"requester\": \"$GITHUB_LOGIN\"
       }"
+    SET_LANE_RESP=$(curl -sf -X POST "$ADMIN_URL" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "$SET_LANE_BODY")
+    if ! printf '%s' "$SET_LANE_RESP" | grep -q '"status"'; then echo "set_lane failed: $SET_LANE_RESP"; exit 1; fi
 
     # advance test→dev (lane handoff — expected, not a failure loop)
     curl -sf -X POST "$ADMIN_URL" \
