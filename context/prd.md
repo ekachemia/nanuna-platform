@@ -74,7 +74,7 @@ authored_at: <fill me in — set by PRD agent at inception>
 
 ## Stack constraints
 
-`<fill me in — existing mandates and preferences that will constrain stack selection; the stack decision itself happens in the first /sdlc-ba story>`
+`<fill me in — existing mandates and preferences that will constrain stack selection; the stack decision itself happens in the dedicated /sdlc-stack step, after your first story clears BA>`
 
 - **Language/framework mandates:** `<fill me in — or "none">`
 - **Third-party services already decided:** `<fill me in — or "none">`

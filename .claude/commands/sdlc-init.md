@@ -15,6 +15,6 @@ The subagent will:
 3. Confirm once via a picker, then: replace `{{PRODUCT_NAME}}` across the repo; write `administrator/.env` with a generated `ADMIN_TOKEN`; create the labels + project fields from `docs/v2_board_setup.md`; start the Administrator and check `/healthz`.
 4. Report what ran, what was skipped, and the remaining manual steps (fill `context/`, pick the stack, shakedown).
 
-It does **not** author domain content and does **not** pick the stack — that stays with `/sdlc-prd`, the human, and the first stack-pick story.
+It does **not** author domain content and does **not** pick the stack — that stays with `/sdlc-prd`, the human, and the dedicated `/sdlc-stack` step.
 
 Use the Agent tool with `subagent_type: init`. Pass `$ARGUMENTS` as the agent's initial message.
