@@ -1,7 +1,7 @@
 # sdlc-pipeline-template
 
-A reusable, **domain-agnostic automated SDLC pipeline** built on Claude Code subagents. **Nine
-agents** — PRD, Epic Curator, BA, UX Planner, Tech, Build engine, Verify engine, Security, and the
+A reusable, **domain-agnostic automated SDLC pipeline** built on Claude Code subagents. **Ten
+agents** — PRD, Epic Curator, BA, Stack Picker, UX Planner, Tech, Build engine, Verify engine, Security, and the
 Administrator — each driven by a specialized subagent, with a human approving every design-stage
 handoff. The Build and Verify engines are each parameterized per layer, so a story's flow runs them
 twice: `Build(be) → Verify(be) → Build(fe) → Verify(fe)`, with the risk-triggered Security pass after.
@@ -16,15 +16,16 @@ This is a **blank template**. Point it at any product by filling in `context/`, 
    board number, then sets `{{PRODUCT_NAME}}`, writes `administrator/.env`, creates the board
    labels/fields, and starts the Administrator with a health check. (Or do it by hand via
    **[CLAUDE.md](CLAUDE.md) → "Instantiating this template"**.)
-3. Fill in the domain (`/sdlc-prd` + `context/`) and pick the stack, then run the pipeline.
+3. Fill in the domain (`/sdlc-prd` + `context/`); after your first story clears BA, run `/sdlc-stack` to pick the stack; then run the pipeline.
 
 ## The pipeline
 
 | Command | Stage | Produces |
 |---|---|---|
-| `/sdlc-prd` | PRD (once per project) | `context/prd.md`; seeds `context/project_idea.md` + `business_logic.md` skeleton |
+| `/sdlc-prd` | PRD (once per project) | `context/prd.md`; seeds `context/project_idea.md` + `business_logic.md` skeleton + `backlog/raw/from_prd.md` |
 | `/sdlc-epic <file\|all>` | Epic curation | grouped epics from a raw backlog |
 | `/sdlc-ba "<feature>"` | Business analysis | `stories/us_<slug>/spec.md` + flat screen list |
+| `/sdlc-stack` | Stack (once, after first BA) | `CLAUDE.md` Stack section: languages, frameworks, DB, test + DB-setup commands |
 | `/sdlc-ux us_<slug>` | UX planning | `ux/app_map.md` (durable) + `stories/us_<slug>/ux.md` |
 | `/sdlc-tech us_<slug>` | Tech design | `stories/us_<slug>/tech.md`: typed contract, schema, test charter, threat model |
 | `/sdlc-build <story> <layer>` | Implementation (`layer ∈ {be, fe}`) | code/tests/migrations on branch + PR |
@@ -44,10 +45,10 @@ This is a **blank template**. Point it at any product by filling in `context/`, 
   `stories/us_<slug>/` for its entire lifecycle — `spec.md`, `ux.md`, `tech.md`, `test_plan.md`,
   `security.md`, `context_pack.md`.
 
-See [CLAUDE.md](CLAUDE.md) for the full conventions, the nine-agent roster, the Administrator
+See [CLAUDE.md](CLAUDE.md) for the full conventions, the ten-agent roster, the Administrator
 contract, the two-axis label vocabulary, and the agent ground rules.
 
 ## Stack
 
-**TBD** until you pick it. The first story run through the pipeline should be "pick the product
-stack"; until then the build/verify agents abort with a clear message.
+**TBD** until you pick it. After your first story clears BA, run `/sdlc-stack` once to choose and
+record the stack; until then the build/verify agents abort with a clear message.

@@ -35,8 +35,7 @@ regardless of its name — these six are the minimum set that must exist and pas
 ## Advisory-until-stack-picked rule
 
 The Stack section of `CLAUDE.md` is currently `TBD`. Until a product stack is
-chosen and confirmed (by running the "Pick the product stack" story through
-`/sdlc-ba`), **all six gates above are advisory**. Agents must not block a
+chosen and confirmed (by running `/sdlc-stack`), **all six gates above are advisory**. Agents must not block a
 `gate_merge` call purely because a conformance script does not yet exist;
 instead they must record the gap as an Open Question and allow the pipeline to
 continue.

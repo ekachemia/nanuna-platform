@@ -1,6 +1,6 @@
 # USAGE MANUAL — The Automated SDLC System
 
-A practical, end-to-end guide to running this nine-agent SDLC pipeline: how to set it up, how a feature travels from idea to merged code, what each command does, how state works, and what to do when something stalls.
+A practical, end-to-end guide to running this ten-agent SDLC pipeline: how to set it up, how a feature travels from idea to merged code, what each command does, how state works, and what to do when something stalls.
 
 > **New here?** Read **§1 (What this is)** and **§3 (First-time setup)**, then **§5 (A feature's full journey)**. Everything else is reference you can return to.
 
@@ -78,7 +78,7 @@ In Claude Code, run:
 It interviews you for four things — **product name**, **GitHub owner**, **repo**, **project number** — then (after a single confirmation) does the plumbing:
 
 1. Replaces the `{{PRODUCT_NAME}}` placeholder across the repo.
-2. Writes `administrator/.env` with `GH_OWNER`, `PROJECT_NUMBER`, and a freshly generated `ADMIN_TOKEN`.
+2. Writes `administrator/.env` with `GH_OWNER`, `GH_REPO`, `PROJECT_NUMBER`, and a freshly generated `ADMIN_TOKEN`.
 3. Creates the board **labels** and **project fields** (reading `docs/v2_board_setup.md` as the source of truth).
 4. Starts the Administrator and verifies `GET /healthz` returns `{"status":"ok"}` and that an unauthenticated request is rejected with `401`.
 
@@ -94,7 +94,7 @@ It interviews you for four things — **product name**, **GitHub owner**, **repo
 /sdlc-prd
 ```
 
-The PRD agent interviews you about the problem, users/roles, value, scope, success metrics, capabilities, and constraints — and writes `context/prd.md`, seeding `context/project_idea.md` and a `context/business_logic.md` skeleton.
+The PRD agent interviews you about the problem, users/roles, value, scope, success metrics, capabilities, and constraints — and writes `context/prd.md`, seeding `context/project_idea.md`, a `context/business_logic.md` skeleton, and `backlog/raw/from_prd.md` (draft user stories for the Epic Curator).
 
 Then **you** flesh out the domain (the agents read these on every run):
 
@@ -104,7 +104,7 @@ Then **you** flesh out the domain (the agents read these on every run):
 
 ### Step C — Pick the stack
 
-The product's tech stack starts as `TBD` in `CLAUDE.md`. The **first story** you run should be *"pick the product stack."* Run it through `/sdlc-ba` and `/sdlc-tech`; until `CLAUDE.md`'s `Stack` section is filled in, the build and verify agents **abort by design** (they refuse to write code against an unknown stack).
+The product's tech stack starts as `TBD` in `CLAUDE.md`. **After your first story clears BA**, run `/sdlc-stack` once — an interactive, global, run-once step that chooses the stack (languages, frameworks, DB, the test + DB-setup commands) honoring the PRD's stack constraints, and writes `CLAUDE.md`'s `Stack` section. Until that section is filled in, the build and verify agents **abort by design** (they refuse to write code against an unknown stack). UX and Tech can proceed in parallel — only build needs the stack.
 
 ### Step D — (Recommended) Shakedown
 
@@ -242,6 +242,7 @@ Reads the board and prints a stage × lane dashboard. It's **read-only** — it 
 | `/sdlc-prd` | Inception (once) | ✋ Interactive | `context/prd.md`; seeds `project_idea.md` + `business_logic.md` skeleton |
 | `/sdlc-epic <file\|all>` | Backlog → epics | ✋ Interactive | `backlog/epics/epic_<slug>.md`; registers epics + stories on the board |
 | `/sdlc-ba "<feature>"` | Business analysis | ✋ Interactive | `stories/us_<slug>/spec.md` + flat-screen list |
+| `/sdlc-stack` | Stack (once, after first BA) | ✋ Interactive | `CLAUDE.md` `Stack` section — languages, frameworks, DB, test + DB-setup commands |
 | `/sdlc-ux <story>` | UX planning | ✋ Interactive | `ux/app_map.md` (durable) + `stories/us_<slug>/ux.md` |
 | `/sdlc-tech <story>` | Tech design | ✋ Interactive | `stories/us_<slug>/tech.md`: contract, schema, test charter, threat model |
 | `/sdlc-build <story> <layer>` | Implementation | ⚙ Autonomous | Code/tests/migrations on a branch + PR (`layer ∈ {be, fe}`) |
@@ -276,7 +277,7 @@ Plus `type:epic` / `type:user-story`, a `service:<name>` label, and two markers:
 The Administrator (`administrator/server.mjs`, Node 20, no dependencies) is a thin always-on HTTP service. It is the **only** writer to GitHub.
 
 - **Endpoints:** `GET /healthz` (liveness) and `POST /transition` (every state change). All `POST`s require `Authorization: Bearer <ADMIN_TOKEN>`.
-- **Config** (`administrator/.env`): `ADMIN_PORT` (default 8787), `GH_OWNER`, `PROJECT_NUMBER`, `ADMIN_TOKEN`, `MAX_ROUNDS` (default 3).
+- **Config** (`administrator/.env`): `ADMIN_PORT` (default 8787), `GH_OWNER`, `GH_REPO`, `PROJECT_NUMBER`, `ADMIN_TOKEN`, `MAX_ROUNDS` (default 3).
 - **Seven operations:** `register_epic`, `register_story`, `advance`, `set_lane`, `flag_security`, `gate_merge`, `epic_close_check`.
 
 **Guarantees it enforces:**
@@ -366,11 +367,11 @@ Product code (once the stack is picked) lands in `services/<svc>/`, `apps/web/mo
 | An agent says a label is missing | Board setup not run (or a typo'd label) | Run `/sdlc-init`, or the label commands in `docs/v2_board_setup.md`. Agents never auto-create labels. |
 | Transition request fails with `401` | Administrator token missing/wrong | Ensure the agent's environment has `ADMIN_TOKEN` matching `administrator/.env`. |
 | Transition fails with `409` | You're not the story's assignee (single-driver) | Reassign the story to yourself, or let its driver run it. |
-| Build/verify agent aborts immediately | `Stack` section in `CLAUDE.md` is still `TBD` | Run the stack-pick story first (§3 Step C). |
+| Build/verify agent aborts immediately | `Stack` section in `CLAUDE.md` is still `TBD` | Run `/sdlc-stack` first (§3 Step C). |
 | `/healthz` doesn't respond | Administrator not running, or port in use | Restart it (`node administrator/server.mjs` with env sourced); check `ADMIN_PORT`. |
 | Story stuck at `stage:blocked` | Loop guard escalated after `MAX_ROUNDS` | Read the issue comments, fix the root cause, clear the `stage:blocked` label to resume (§10). |
 | Frontend build refuses to run | Backend lane not merged yet | Run `/sdlc-build … be` and `/sdlc-verify … be` to green first. |
-| `gh` errors on board ops | Not authenticated, or wrong owner/project | `gh auth status`; verify `GH_OWNER`/`PROJECT_NUMBER` in `.env`. |
+| `gh` errors on board ops | Not authenticated, or wrong owner/project | `gh auth status`; verify `GH_OWNER`/`GH_REPO`/`PROJECT_NUMBER` in `.env`. |
 
 ---
 

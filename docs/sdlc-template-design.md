@@ -2,7 +2,7 @@
 
 > **SUPERSEDED — V1 ONLY.** This document describes the V1 five-stage pipeline (Epic Curation →
 > BA → Tech → Implementation → Testing). It is superseded by:
-> - **[../v2_sdlc_plan.md](../v2_sdlc_plan.md)** — V2 design (nine-agent roster, Administrator,
+> - **[../v2_sdlc_plan.md](../v2_sdlc_plan.md)** — V2 design (ten-agent roster, Administrator,
 >   board SSOT, per-story shards)
 > - **[v2_implementation_plan.md](v2_implementation_plan.md)** — V2 build plan
 >
