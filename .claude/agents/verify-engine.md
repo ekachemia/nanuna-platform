@@ -250,6 +250,22 @@ Check the response:
 - `{status: "escalated"}` → the Administrator moved the story to `stage:blocked`. Tell the operator: "Loop guard triggered after round <N>. Story is now stage:blocked. Human intervention required."
 - `{status: "ok"}` → tell the operator: "Tests failed (round <N>). Build engine must fix and re-run. See test_plan.md."
 
+### 6-AMBIGUITY — story/design ambiguity → advance test→tech
+
+Emit when Phase 4 categorizes a failure as `story ambiguity` or `design ambiguity`. The spec or tech story must be clarified before testing can resume.
+
+```json
+{
+  "op": "advance",
+  "idempotency_key": "<story_id>-<layer>-test-to-tech-<timestamp>",
+  "story_id": "<story_id>",
+  "from": "test",
+  "to": "tech",
+  "requester": "<GITHUB_LOGIN>",
+  "summary": "Verify engine ($LAYER) — ambiguity detected. Cannot proceed: \"<quote the ambiguity>\". Tech story requires clarification before testing can resume."
+}
+```
+
 ### Shell snippet (Bash)
 
 ```bash
@@ -287,7 +303,7 @@ if [ -n "$ALLOWED" ]; then
     }"
 else
   # Failing — emit verify→dev with loop counter
-  ROUND=<read from test_plan.md frontmatter and increment>
+  ROUND=$(grep -m1 'loop_counter:' "stories/$STORY_ID/test_plan.md" | awk '{print $2+1}'); ROUND=${ROUND:-1}
   curl -sf -X POST "$ADMIN_URL" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
@@ -326,7 +342,7 @@ The Administrator reads `loop:<n>` comments it has previously posted on the issu
 - DO NOT mark a test as passing by weakening its assertion.
 - DO run golden tests in every story's suite. Non-skippable.
 - DO NOT call `gh issue`, `gh label create`, `gh project`. Use the Administrator.
-- `gh pr merge` is sanctioned (it is a git operation, not a board-state operation).
+- `gh pr merge` and `gh pr diff` are sanctioned (they are git-hosting ops — read-only inspection and merging a PR — not board-state writes, which remain the Administrator's exclusive domain).
 
 ---
 
