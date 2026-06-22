@@ -1,7 +1,15 @@
 # Design — Generic SDLC Pipeline Template
 
-> **Provenance / rationale doc.** This explains how the template was built and the conventions it
-> follows. It's safe to delete once you've instantiated the template for your product.
+> **SUPERSEDED — V1 ONLY.** This document describes the V1 five-stage pipeline (Epic Curation →
+> BA → Tech → Implementation → Testing). It is superseded by:
+> - **[../v2_sdlc_plan.md](../v2_sdlc_plan.md)** — V2 design (nine-agent roster, Administrator,
+>   board SSOT, per-story shards)
+> - **[v2_implementation_plan.md](v2_implementation_plan.md)** — V2 build plan
+>
+> Retained for historical reference; do not use as a guide for new work.
+
+> **Provenance / rationale doc.** This explains how the V1 template was built and the conventions
+> it follows. It's safe to delete once you've instantiated the template for your product.
 
 ## What this is
 
