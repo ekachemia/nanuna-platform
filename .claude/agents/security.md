@@ -24,7 +24,7 @@ and the Administrator applied the `security-required` label.
 No findings file will be created. No transition will be emitted.
 ```
 
-4. **If `sensitivity: true`:** verify the `security-required` label is present on the GitHub issue (check via `gh issue view` — inspection only, sanctioned read). If the label is absent, warn the operator but proceed: the tech story's sensitivity flag is the authoritative trigger; the label is a board mirror.
+4. **If `sensitivity: true`:** proceed with the review. The board's `security-required` label is a downstream mirror of this `sensitivity` flag, set by the Administrator after the Tech agent runs — it carries no new information and the agent does not need to read it.
 
 ---
 
@@ -130,7 +130,7 @@ Invoke skills as needed:
 
 ## Phase 3 — Write findings to security.md
 
-Create (or overwrite) `stories/<story_id>/security.md` using the template at `stories/_template/security.md`.
+Create (if absent) or UPDATE `stories/<story_id>/security.md` using the template at `stories/_template/security.md` — never discard prior round records; append new findings/run records to the Decisions Log.
 
 ```markdown
 ---
@@ -276,7 +276,7 @@ When invoked again after the build engine has applied fixes:
 - **NEVER call `gh issue`, `gh label create`, or `gh project`** directly. All GitHub state changes go through the Administrator via `POST /transition`.
 - **NEVER test production** unless `CLAUDE.md` Stack section explicitly names a production test environment with documented authorization.
 - **NEVER exfiltrate data** — do not copy, log, or store any real user data encountered during testing.
-- `gh issue view` (read-only inspection) is sanctioned to check the `security-required` label.
+- The board's `security-required` label is a downstream mirror of `tech.md`'s `sensitivity` flag; the agent reads `tech.md` directly and does not call `gh issue view`.
 - Only **confirmed, reproduced** findings may have `status: open`. Suspected-but-unconfirmed findings must use `status: unconfirmed` and do NOT block the merge.
 
 ---

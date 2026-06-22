@@ -3,6 +3,7 @@ story_id: <fill me in>
 status: draft
 author: security-agent
 created: <fill me in>
+loop_counter: 0
 triggered_by: <fill me in — reason sensitivity flag was set, e.g. "PII handling", "new external webhook", "auth change">
 ---
 
@@ -31,7 +32,7 @@ triggered_by: <fill me in — reason sensitivity flag was set, e.g. "PII handlin
 
 **Recommendation:** <fill me in>
 
-**Status:** open / mitigated / accepted / wontfix
+**Status:** open / unconfirmed / mitigated / accepted / wontfix
 
 ---
 
