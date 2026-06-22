@@ -44,7 +44,7 @@ The next steps are repo-wide and outward-facing (a tree-wide `sed`, writing `.en
 
 > **Question:** "Initialise this project? This will:
 > 1. Replace every `{{PRODUCT_NAME}}` with `<product name>` across the repo (`<N>` files).
-> 2. Write `administrator/.env` with `GH_OWNER=<owner>`, `PROJECT_NUMBER=<N>`, a freshly generated `ADMIN_TOKEN`, and the defaults.
+> 2. Write `administrator/.env` with `GH_OWNER=<owner>`, `GH_REPO=<repo>`, `PROJECT_NUMBER=<N>`, a freshly generated `ADMIN_TOKEN`, and the defaults.
 > 3. Create the `stage:`/`lane:`/`type:`/marker labels and the Status/Stage/Lane project fields from `docs/v2_board_setup.md` on `<owner>/<repo>` + project `<N>`.
 > 4. Start the Administrator (`node administrator/server.mjs`) and check `/healthz`.
 > Proceed?"
@@ -67,7 +67,8 @@ Respect the choice. On `Config only`, run steps 1-2 and stop before the `gh` wor
 ### Step 2 — Write `administrator/.env`
 - If `administrator/.env` already exists, read it and ask before overwriting (show which keys differ).
 - Generate the token: `openssl rand -hex 32` (fallback if `openssl` is missing: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
-- Start from `administrator/.env.example`; set `GH_OWNER`, `PROJECT_NUMBER`, `ADMIN_TOKEN`, keep `ADMIN_PORT` and `MAX_ROUNDS` at their defaults unless the human asked otherwise.
+- Start from `administrator/.env.example`; set `GH_OWNER`, `GH_REPO`, `PROJECT_NUMBER`, `ADMIN_TOKEN`, keep `ADMIN_PORT` and `MAX_ROUNDS` at their defaults unless the human asked otherwise.
+- **`GH_REPO` is the repository name only** — strip any `owner/` prefix from the value the human gave (e.g. `acme-co/cargo-platform` → `cargo-platform`). The Administrator interpolates it as `${GH_OWNER}/${GH_REPO}`.
 - Write `administrator/.env` (it is gitignored — never commit it). Confirm the file is listed in `.gitignore`.
 
 ### Step 3 — Board setup (needs `gh`)
@@ -96,7 +97,7 @@ Never use `--force`. Never auto-create labels beyond the documented set. Never c
 
 Summarise:
 - Product name set (files changed: N) / already set
-- `administrator/.env` written (GH_OWNER, PROJECT_NUMBER, ADMIN_TOKEN generated) / skipped
+- `administrator/.env` written (GH_OWNER, GH_REPO, PROJECT_NUMBER, ADMIN_TOKEN generated) / skipped
 - Labels created / skipped-existing / failed (with which)
 - Project fields created / skipped
 - Administrator health: `/healthz` ok + `401` gate ok / failed (with reason)

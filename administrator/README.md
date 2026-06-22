@@ -36,6 +36,7 @@ curl http://localhost:8787/healthz
 |---|---|---|
 | `ADMIN_PORT` | `8787` | Port the HTTP server listens on |
 | `GH_OWNER` | _(required)_ | GitHub org or user that owns the repo and project board |
+| `GH_REPO` | _(recommended)_ | Repository name **only**, no owner prefix (e.g. `cargo-platform`). Interpolated as `${GH_OWNER}/${GH_REPO}`. If unset, the service resolves it once via `gh repo view`. |
 | `PROJECT_NUMBER` | _(required)_ | Integer project board number (from the board URL) |
 | `ADMIN_TOKEN` | _(required)_ | Secret bearer token agents must send; generate with `openssl rand -hex 32` |
 | `MAX_ROUNDS` | `3` | Maximum feedback-loop rounds before escalating to `stage:blocked` |
@@ -172,7 +173,7 @@ All responses are `application/json`.
 - Runtime: Node 20, stdlib only (`node:http`, `node:child_process`). Zero npm dependencies.
 - `gh` auth is held by the environment the service runs in — the service does not manage tokens.
 - Project field ids and Status option ids are discovered at runtime via `gh project field-list` and cached in memory.
-- The repo name is resolved once via `gh repo view` and cached.
+- The repo name comes from `GH_REPO` if set; otherwise it is resolved once via `gh repo view` and cached.
 
 ---
 
