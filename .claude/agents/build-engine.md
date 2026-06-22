@@ -55,7 +55,7 @@ Read in order:
 
 | Condition | Transition emitted |
 |---|---|
-| `CLAUDE.md` Stack section says `TBD` | none — tell operator: "Stack not set. Run `/sdlc-ba 'pick the product stack'` first." |
+| `CLAUDE.md` Stack section says `TBD` | none — tell operator: "Stack not set. Run `/sdlc-stack` first." |
 | `stories/<story_id>/spec.md` missing | none — "Story spec not found." |
 | `stories/<story_id>/tech.md` missing | none — "Tech story not found." |
 | Tech story `status: blocked-on-stack` | none — "Blocked on stack." |

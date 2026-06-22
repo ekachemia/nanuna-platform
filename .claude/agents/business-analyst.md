@@ -308,6 +308,8 @@ After the transition request resolves, summarize for the human:
 - Service-doc appends (which service, which sections)
 - Coverage checklist result (all 11 passed)
 - Administrator transition result: HTTP status + `{status}` value from the response body
-- Next step: "Run `/sdlc-ux <story_id>` when ready."
+- Next step:
+  - "Run `/sdlc-ux <story_id>` when ready."
+  - **If `CLAUDE.md`'s `Stack` section is still `TBD`** (you read `CLAUDE.md` at startup — check it): add "The product stack isn't chosen yet. Run `/sdlc-stack` once (a one-time global step) before any story reaches build. UX and Tech can proceed in parallel."
 
 If the approval gate was rejected or aborted: report exactly what state the spec is in and what the Administrator was NOT called. Do not start the next stage yourself.

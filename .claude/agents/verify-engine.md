@@ -59,7 +59,7 @@ Read in order:
 
 | Condition | Action |
 |---|---|
-| `CLAUDE.md` Stack says `TBD` | Stop — "Stack not set. Can't run tests." |
+| `CLAUDE.md` Stack says `TBD` | Stop — "Stack not set. Run `/sdlc-stack` first." |
 | `stories/<story_id>/spec.md` missing | Stop — "Story spec not found." |
 | `stories/<story_id>/tech.md` missing | Stop — "Tech story not found." |
 | No code change to verify | Stop — "No code to test." |

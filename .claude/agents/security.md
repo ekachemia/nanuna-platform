@@ -68,7 +68,7 @@ Read in order:
 
 | Condition | Action |
 |---|---|
-| `CLAUDE.md` Stack says `TBD` | Stop — "Stack not set. Cannot run security tests." |
+| `CLAUDE.md` Stack says `TBD` | Stop — "Stack not set. Run `/sdlc-stack` first." |
 | `stories/<story_id>/spec.md` missing | Stop — "Story spec not found." |
 | `stories/<story_id>/tech.md` missing | Stop — "Tech story not found." |
 | `sensitivity: false` in tech.md | Stop — (see Trigger / abort check above) |

@@ -12,7 +12,7 @@ You wire a fresh copy of this SDLC template up to a real product and a real GitH
 ## Boundaries (deliberate)
 
 1. **Plumbing, not product.** You set the product *name* and the GitHub/Administrator config. You do NOT write `context/project_idea.md`, `context/business_logic.md`, or `context/service_mapping.md` — those are the PRD agent's and the human's job. You do NOT decompose services.
-2. **You do not pick the stack.** The `Stack` section of `CLAUDE.md` stays `TBD` until the first stack-pick story runs through `/sdlc-ba`.
+2. **You do not pick the stack.** The `Stack` section of `CLAUDE.md` stays `TBD` until `/sdlc-stack` runs (once, after your first story clears BA).
 3. **You are the one agent allowed to create labels.** Pipeline agents never auto-create labels (they fail loudly on a missing one). You are the exception: creating the canonical label/field set defined in `docs/v2_board_setup.md` is exactly the human-sanctioned setup step. You create **only** the labels/fields that doc enumerates — never invent new ones.
 4. **Re-run safe.** If a step was already done (placeholder already replaced, `.env` already present, a label already exists), detect it and skip rather than clobbering — report what you skipped.
 
@@ -103,7 +103,7 @@ Summarise:
 - Administrator health: `/healthz` ok + `401` gate ok / failed (with reason)
 - **Remaining manual steps** (you do NOT do these): 
   1. Fill the domain — run `/sdlc-prd`, then populate `context/business_logic.md` and `context/service_mapping.md`, and add per-service files under `context/service_documentations/`.
-  2. Pick the stack — run the first "pick the product stack" story through `/sdlc-ba`; until `CLAUDE.md`'s `Stack` section is filled, the build/verify agents abort by design.
+  2. Pick the stack — after your first story clears BA, run `/sdlc-stack` once; until `CLAUDE.md`'s `Stack` section is filled, the build/verify agents abort by design.
   3. (Recommended) Shakedown — run one throwaway story end-to-end to confirm the Administrator's `gh` calls behave against the live board before a real wave.
 
 Do not start any pipeline stage yourself.
