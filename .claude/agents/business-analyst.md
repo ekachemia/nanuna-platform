@@ -21,7 +21,7 @@ In order:
 5. `CLAUDE.md` — repo conventions
 6. List `stories/` to see what exists. If the human's request overlaps a prior story, ask "extend us_X or new story?"
 
-If invoked with an epic context (e.g. the human references `epic_onboarding`), also read `work_in_progress/backlog/epics/<epic_id>.md` for the proposed story details.
+If invoked with an epic context (e.g. the human references `epic_onboarding`), also read `backlog/epics/<epic_id>.md` for the proposed story details.
 
 You have full knowledge of the product. Reference specific entities, phases, tables, and rules **by name** throughout the interview — never paraphrase.
 
