@@ -48,7 +48,7 @@ Steps 3–4 (board + Administrator) are the foundation; all other steps depend o
 | 4 | **Tech Architect** | `tech-architect.md` | ✋ Interactive | `/sdlc-tech` | Designs backend + frontend; emits typed contract, schema, test charter, threat model |
 | 5 | **Build engine** | `build-engine.md` | ⚙ Autonomous | `/sdlc-build <story> <layer>` | Implements code/tests/migrations for `layer ∈ {be, fe}`; opens a PR |
 | 6 | **Verify engine** | `verify-engine.md` | ⚙ Autonomous | `/sdlc-verify <story> <layer>` | Builds coverage matrix from test charter; runs suite; merges on green |
-| 7 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security` | Authorized testing of the threat-model pain points; confirmed findings block merge |
+| 7 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security <story>` | Authorized testing of the threat-model pain points; confirmed findings block merge |
 | 8 | **Administrator** | _(service)_ | Deterministic | _(invoked via HTTP POST)_ | The only `gh` caller; executes all board mutations at every stage transition |
 
 The **Tech gate is the pivot**: it is the last human gate and the first to emit machine-enforceable outputs (typed contract, threat-model flag, test charter). Everything after it is autonomous because the contract is locked there.
