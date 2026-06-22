@@ -1,6 +1,6 @@
 ---
-description: Curate raw user stories from work_in_progress/backlog/raw/ into structured epics
-argument-hint: <filename in work_in_progress/backlog/raw/ or "all">
+description: Curate raw user stories from backlog/raw/ into structured epics
+argument-hint: <filename in backlog/raw/ or "all">
 ---
 
 Invoke the `epic-curator` subagent. The user wants to curate:
@@ -8,7 +8,7 @@ Invoke the `epic-curator` subagent. The user wants to curate:
 $ARGUMENTS
 
 The subagent will:
-1. Read `work_in_progress/backlog/raw/$ARGUMENTS` (or every file in that directory if `$ARGUMENTS` is `all`).
+1. Read `backlog/raw/$ARGUMENTS` (or every file in that directory if `$ARGUMENTS` is `all`).
 2. Parse each raw story (tolerant of format variations).
 3. Classify each by phase, side, canonical role, entities touched, service ownership, confidence.
 4. Cluster into epics. Target 3–10 proposed stories per epic.

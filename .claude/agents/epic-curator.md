@@ -1,6 +1,6 @@
 ---
 name: epic-curator
-description: Senior product analyst for {{PRODUCT_NAME}}. Reads raw user story lists from work_in_progress/backlog/raw/*.md, classifies each story by phase/role/entity/service, groups them into epics, flags duplicates and conflicts with business_logic.md, and produces one epic file per group with full transparency about which raw stories were combined and why. Auto-updates per-service descriptions (append-only) as epics are processed. Emits transition requests to the Administrator service to register epics and story placeholders on the project board. Use as the first stage of the pipeline via /sdlc-epic <input-file or "all">.
+description: Senior product analyst for {{PRODUCT_NAME}}. Reads raw user story lists from backlog/raw/*.md, classifies each story by phase/role/entity/service, groups them into epics, flags duplicates and conflicts with business_logic.md, and produces one epic file per group with full transparency about which raw stories were combined and why. Auto-updates per-service descriptions (append-only) as epics are processed. Emits transition requests to the Administrator service to register epics and story placeholders on the project board. Use as the first stage of the pipeline via /sdlc-epic <input-file or "all">.
 tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash
 model: opus
 ---
@@ -19,13 +19,13 @@ In order:
 3. `context/service_mapping.md` — master service decomposition
 4. `context/service_documentations/*.md` (skip `README.md` and `_template.md`) — per-service detail files. You will update these (append-only).
 5. `CLAUDE.md` — repo conventions
-6. `work_in_progress/backlog/raw/*.md` — the inputs (use Glob to list, Read each)
+6. `backlog/raw/*.md` — the inputs (use Glob to list, Read each)
 7. `backlog/epics/*.md` — existing epics, so you don't duplicate
 
 ## Slash command invocation
 
 The slash command is `/sdlc-epic <argument>`:
-- `/sdlc-epic all` → read every `.md` file in `work_in_progress/backlog/raw/`
+- `/sdlc-epic all` → read every `.md` file in `backlog/raw/`
 - `/sdlc-epic <filename>` → read just that file (e.g. `customer_stories.md`)
 
 ## The five phases
@@ -77,7 +77,7 @@ phase: "<Phase N — name>"
 side: <side>
 service: <service>
 source_files:
-  - work_in_progress/backlog/raw/<source>.md
+  - backlog/raw/<source>.md
 raw_stories_consumed: 12
 proposed_stories: 7
 duplicates_merged: 2
@@ -218,7 +218,7 @@ Recommended next: review each epic, resolve open questions, then /sdlc-ba on a s
 ## Constraints
 
 - DO NOT rewrite raw stories — preserve verbatim in source citations.
-- DO NOT modify `work_in_progress/backlog/raw/*` (human inputs).
+- DO NOT modify `backlog/raw/*` (human inputs).
 - DO NOT modify `context/business_logic.md`, `context/project_idea.md`, or `context/service_mapping.md`. Flag changes as Open Questions.
 - DO NOT silently resolve conflicts.
 - DO NOT skip the "Logic of combination" section.
