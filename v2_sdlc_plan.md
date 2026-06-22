@@ -147,7 +147,7 @@ Epic issue (type:epic)
 The **"two descriptions per story"** requirement is satisfied by **one story sub-issue whose body the Administrator maintains in two sections** (BA, Tech) — not two separate issues. The full artifacts live in the repo; the issue body holds the synced summaries + links.
 
 ### Two-axis labels
-- `stage:` ∈ `{ prd, epic, ba, ux, tech, dev, test, security, done }`
+- `stage:` ∈ `{ prd, epic, ba, ux, tech, dev, test, security, blocked, done }` — `blocked` is the loop-escalation target when an agent exceeds `MAX_ROUNDS` feedback rounds; requires human intervention to unblock.
 - `lane:` ∈ `{ be, fe }`
 
 Orthogonal, so the label set stays small: "all frontend stories in dev" = `stage:dev` + `lane:fe`. A story carries exactly one `stage:` at a time; `lane:` is set at the dev/test boundary and flipped `be → fe` when the backend lane completes.
@@ -171,7 +171,7 @@ The Administrator is the **only** agent that calls `gh`. Every other agent produ
 | Operation | When | What it does (the sequence) |
 |---|---|---|
 | `register_epic(epic)` | Curator approves an epic | create epic issue → `stage:epic` → add to project #1 → Status=Todo → assignee |
-| `register_story(story, epic)` | Curator proposes a story | create **sub-issue** under the epic → body with empty BA/Tech sections → `stage:ba` + `lane:be` → add to project → Status=Todo → assignee |
+| `register_story(story, epic)` | Curator proposes a story | create **sub-issue** under the epic → body with empty BA/Tech sections → `stage:ba` (no `lane:` — lane is set at the dev boundary via `set_lane`) → add to project → Status=Todo → assignee |
 | `advance(story, from→to)` | any stage approval/handoff | flip `stage:` label `from→to` → update Status → append the completed stage's summary to the issue body → post a transition comment linking the artifact/PR |
 | `set_lane(story, be\|fe)` | dev/test boundary | flip `lane:` |
 | `flag_security(story, sensitive)` | Tech emits threat model | add/remove a `security-required` marker so the pipeline knows to invoke the Security agent |
@@ -350,3 +350,38 @@ These are intentionally left for the team to confirm before the agent prompts ar
 ---
 
 *Next step: on approval of this plan, produce an implementation plan (agent prompts + slash commands + the Administrator + the board/label setup) — built in the dependency order of §11.*
+
+---
+
+## §15 — Resolutions (post-review)
+
+### Three owner decisions
+
+| Decision | Rationale |
+|---|---|
+| **Plan-first execution** — a written implementation plan is approved by the human before any build work begins. | Avoids building in the wrong direction; forces scope clarification up front; gives the human a review checkpoint before autonomous agents run. |
+| **Administrator runtime = thin always-on local service** (settles §14 item 5) — the Administrator runs as a persistent local Node.js service (`node administrator/server.mjs`) holding `gh` auth for the session; agents POST to it via HTTP. | A persistent service avoids re-authenticating `gh` on every invocation; "thin and local" keeps it simple (no cloud infra); HTTP gives clean agent isolation — agents never shell out to `gh` directly. |
+| **UX Planner owns its batch lifecycle** — it finds the open batch or **creates one if none exists**, accumulates flat screens, and re-synthesizes (settles the UX-grain fork) — implemented as a per-story "fits app_map?" gate plus a batch re-synthesis pass. | Per-story-in-isolation planning produced V1's flat-nav sprawl; the batch model forces cross-story coherence. Having the UX Planner own batch creation removes the dependency on a human to pre-create a batch before running `/sdlc-ux`. |
+
+### Seven robustness fixes folded into the build
+
+| # | Fix | Rationale |
+|---|---|---|
+| 1 | **Feedback loops carry a max-round counter → escalate to `stage:blocked`** | Prevents infinite `verify→dev` or `security→dev` cycles; forces human review at the hard cases. |
+| 2 | **Typed contract is a pluggable slot with a Stack=TBD advisory fallback** | The exact format (TypeScript, OpenAPI, Zod) is a stack-specific choice; the slot is reserved but not forced before the stack is picked. |
+| 3 | **UX split into per-story "fits app_map?" gate + batch re-synthesis** | The gate catches individual regressions early; batch re-synthesis handles the cross-story coherence job — separating them keeps each pass cheap. |
+| 4 | **Context pack has a defined producer (Tech stage sub-step) + schema** | Eliminates ambiguity about who creates `context_pack.md`; a defined schema lets agents rely on its structure rather than parsing free-form prose. |
+| 5 | **Administrator idempotency via read-before-write** | Every mutating operation queries current issue state first; if the story is already at the target stage it returns `{status:"noop"}`, making retried transitions safe. |
+| 6 | **`stage:backlog` dropped; pre-dev stories carry no `lane:`** | Stories are born `stage:ba` (registered by the Curator); `lane:` is set only at the dev boundary via `set_lane`. Removes the spurious `lane:be` that §6 `register_story` previously applied at birth. |
+| 7 | **Stack selection has an explicit home** — PRD captures constraints; decision stays a gated bootstrap step driven by the first `/sdlc-ba` run. | Prevents the stack from drifting into ad-hoc agent prompts; keeps the PRD as the single source of initial constraints. |
+
+### §14 items status
+
+| §14 item | Status |
+|---|---|
+| Item 5 — Administrator runtime | **SETTLED** — thin always-on local service (see decision above). |
+| UX-grain fork (§12) | **SETTLED** — per-story gate + batch re-synthesis owned by UX Planner (see decision above). |
+| Item 1 — Typed contract format | **Documented pluggable slot** — format is a choice-at-stack-pick; the slot is reserved in the Tech agent output and `tech.md` schema. |
+| Item 3 — Security tooling | **Documented pluggable slot** — tooling is a choice-at-stack-pick; the Security agent prompt names the slot but does not hard-code a tool. |
+| Item 2 — Context-pack generator | **Resolved** — Tech stage sub-step produces `context_pack.md` per story; schema defined in `docs/v2_board_setup.md`. |
+| Item 4 — PRD question template | **Resolved** — fixed interview template baked into the PRD agent prompt. |

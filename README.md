@@ -1,34 +1,51 @@
 # sdlc-pipeline-template
 
-A reusable, **domain-agnostic automated SDLC pipeline** built on Claude Code subagents. Five
-stages — Epic Curation → Business Analysis → Tech Design → Implementation → Testing — each driven
-by a specialized subagent, with a human approving every handoff.
+A reusable, **domain-agnostic automated SDLC pipeline** built on Claude Code subagents. **Nine
+agents** — PRD → Epic Curator → BA → UX Planner → Tech → Build(be) → Verify(be) → Build(fe) →
+Verify(fe) → (optional Security) — each driven by a specialized subagent, with a human approving
+every design-stage handoff.
 
-This is a **blank template**. Point it at any product by filling in `context/` and replacing the
-`{{PRODUCT_NAME}}` placeholder; the pipeline machinery works unchanged.
+This is a **blank template**. Point it at any product by filling in `context/`, replacing
+`{{PRODUCT_NAME}}`, and picking the stack; the pipeline machinery works unchanged.
 
 ## Getting started
 
 1. Open this directory in Claude Code.
 2. Follow **[CLAUDE.md](CLAUDE.md) → "Instantiating this template"** to set `{{PRODUCT_NAME}}`,
-   the optional GitHub placeholders, and populate `context/`.
+   configure GitHub (`administrator/.env`), run board setup (`docs/v2_board_setup.md`), stand up
+   the Administrator service, and populate `context/`.
 3. Run the pipeline.
 
 ## The pipeline
 
 | Command | Stage | Produces |
 |---|---|---|
+| `/sdlc-prd` | PRD (once per project) | `context/prd.md`; seeds `context/project_idea.md` + `business_logic.md` skeleton |
 | `/sdlc-epic <file\|all>` | Epic curation | grouped epics from a raw backlog |
-| `/sdlc-ba "<feature>"` | Business analysis | a structured user story |
-| `/sdlc-tech us_<slug>` | Tech design | a tech story (architecture + decisions) |
-| `/sdlc-dev us_<slug>` | Implementation | code + tests |
-| `/sdlc-test us_<slug>` | Testing | coverage matrix + run results |
+| `/sdlc-ba "<feature>"` | Business analysis | `stories/us_<slug>/spec.md` + flat screen list |
+| `/sdlc-ux us_<slug>` | UX planning | `ux/app_map.md` (durable) + `stories/us_<slug>/ux.md` |
+| `/sdlc-tech us_<slug>` | Tech design | `stories/us_<slug>/tech.md`: typed contract, schema, test charter, threat model |
+| `/sdlc-build <story> <layer>` | Implementation (`layer ∈ {be, fe}`) | code/tests/migrations on branch + PR |
+| `/sdlc-verify <story> <layer>` | Verification (`layer ∈ {be, fe}`) | coverage matrix + run results; merges on green |
+| `/sdlc-security <story>` | Security (risk-triggered) | findings; blocks merge; loops to dev |
 | `/sdlc-status` | — | pipeline dashboard |
 
-See [CLAUDE.md](CLAUDE.md) for the full conventions, the file-movement state machine, and the
-agent ground rules.
+## Key design points
+
+- **Board = SSOT.** The GitHub Projects board is the single source of truth for every story's
+  stage, lane, assignee, and status. There is no `work_in_progress/ → output/` file-move state
+  machine (that V1 model is removed in V2).
+- **Administrator = single GitHub writer.** All board mutations (label flips, status updates, issue
+  body syncs) go through the Administrator service (`administrator/server.mjs`) via `POST
+  /transition`. No other agent calls `gh` to mutate state.
+- **Per-story artifact shards.** Every story's artifacts live at one stable path
+  `stories/us_<slug>/` for its entire lifecycle — `spec.md`, `ux.md`, `tech.md`, `test_plan.md`,
+  `security.md`, `context_pack.md`.
+
+See [CLAUDE.md](CLAUDE.md) for the full conventions, the nine-agent roster, the Administrator
+contract, the two-axis label vocabulary, and the agent ground rules.
 
 ## Stack
 
 **TBD** until you pick it. The first story run through the pipeline should be "pick the product
-stack"; until then the dev/test agents abort with a clear message.
+stack"; until then the build/verify agents abort with a clear message.
