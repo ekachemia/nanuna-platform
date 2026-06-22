@@ -285,6 +285,35 @@ async function findStoryIssue(storyId) {
 }
 
 /**
+ * Resolve an issue's GraphQL node id (e.g. "I_kw…") by issue number or URL.
+ * The addSubIssue mutation needs node ids, not issue numbers.
+ * Returns { id, number } or null.
+ */
+async function getIssueNode(ref) {
+  await ensureRepoName();
+  const r = await gh(
+    'issue', 'view', String(ref),
+    '--repo', `${GH_OWNER}/${repoName()}`,
+    '--json', 'id,number',
+  );
+  if (!r.ok) return null;
+  return parseJSON(r.stdout);
+}
+
+/**
+ * Link a child issue as a native GitHub sub-issue of a parent, via GraphQL.
+ * Both arguments are GraphQL node ids. Returns the gh() result { ok, stdout, stderr }.
+ */
+async function linkSubIssue(parentNodeId, childNodeId) {
+  return await gh(
+    'api', 'graphql',
+    '-f', 'query=mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){subIssue{number}}}',
+    '-f', `p=${parentNodeId}`,
+    '-f', `c=${childNodeId}`,
+  );
+}
+
+/**
  * Read the loop counter for an issue from its comments (parses "loop:<n>" comments).
  * Returns the current round count as recorded in the MOST RECENT loop:<n> comment.
  *
@@ -486,18 +515,29 @@ async function opRegisterStory(body) {
   const itemId = await projectItemAdd(issueUrl);
   if (itemId) await setProjectStatus(itemId, 'todo');
 
-  // Attempt to create sub-issue relationship (best-effort — not all gh versions support this)
+  // Nest the story as a native GitHub sub-issue of its parent epic.
+  // addSubIssue needs GraphQL node ids (not issue numbers) for both parent and child.
+  let nested = false;
   const epicIssue = await findEpicIssue(epic_id);
   if (epicIssue) {
-    // gh sub-issue add is only available in some versions; attempt silently
-    await gh(
-      'issue', 'comment', String(epicIssue.number),
-      '--repo', `${GH_OWNER}/${repoName()}`,
-      '--body', `Sub-story registered: ${issueUrl} (${story_id})`,
-    );
+    const parentNode = await getIssueNode(epicIssue.number);
+    const childNode  = await getIssueNode(issueUrl);
+    if (parentNode?.id && childNode?.id) {
+      const linkR = await linkSubIssue(parentNode.id, childNode.id);
+      if (linkR.ok) nested = true;
+      else console.warn(`[administrator] addSubIssue failed for ${story_id}: ${linkR.stderr}`);
+    }
+    if (!nested) {
+      // Graceful fallback: record the relationship via a comment so it is not lost.
+      await gh(
+        'issue', 'comment', String(epicIssue.number),
+        '--repo', `${GH_OWNER}/${repoName()}`,
+        '--body', `Sub-story registered: ${issueUrl} (${story_id})`,
+      );
+    }
   }
 
-  return { status: 'created', issue_url: issueUrl };
+  return { status: 'created', issue_url: issueUrl, nested };
 }
 
 async function opAdvance(body) {

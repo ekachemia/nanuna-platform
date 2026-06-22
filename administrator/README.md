@@ -91,7 +91,7 @@ Valid `stage` values: `prd`, `epic`, `ba`, `ux`, `tech`, `dev`, `test`, `securit
 | Op | Required fields (beyond `op`, `idempotency_key`) | What it does |
 |---|---|---|
 | `register_epic` | `epic_id`, `requester` | Creates a GitHub issue with labels `type:epic`, `stage:epic`, `service:<x>` (if supplied); adds to project board; sets Status=Todo; assigns `@me`. |
-| `register_story` | `story_id`, `epic_id`, `requester` | Creates a sub-issue with labels `type:user-story`, `stage:ba` (no lane); body seeded with `## BA spec` and `## Tech design` sections; adds to project board; Status=Todo; assigns `@me`. Posts a link comment on the parent epic. |
+| `register_story` | `story_id`, `epic_id`, `requester` | Creates a user-story issue with labels `type:user-story`, `stage:ba` (no lane); body seeded with `## BA spec` and `## Tech design` sections; adds to project board; Status=Todo; assigns `@me`. **Links it as a native GitHub sub-issue of the parent epic** (GraphQL `addSubIssue`); falls back to a link comment if the API call fails. Response includes `nested: true\|false`. |
 | `advance` | `story_id`, `from`, `to`, `requester` | Flips `stage:` label from→to; updates project Status; appends `summary` to the matching body section (`BA spec` or `Tech design`); posts a comment with `artifact_link` and `pr_link`. |
 | `set_lane` | `story_id`, `lane`, `requester` | Removes the other `lane:*` label (if present) and adds `lane:<be\|fe>`. |
 | `flag_security` | `story_id`, `sensitive`, `requester` | Adds `security-required` label when `sensitive=true`; removes it when `false`. |
@@ -183,7 +183,7 @@ These are accepted limitations of the reference implementation. Operators should
 
 1. **`gh project item-list` is capped at `--limit 100`.** The `advance` and `epic_close_check` operations scan project items to update the board Status field. Issues past position 100 in the project will not be found by this scan, causing their board Status to go un-updated silently. On large boards, operators should either paginate manually or archive completed items to keep the active list under 100.
 
-2. **Sub-issue parent/child linkage is emulated via a comment, not GitHub's native sub-issue API.** When `register_story` is called, the service posts a plain comment on the parent epic issue (`Sub-story registered: <url>`) rather than using the GitHub sub-issue relationship (available only on certain plan levels and `gh` versions). The native sub-issue UI in GitHub will not show these as children of the epic.
+2. **Sub-issue linkage uses GitHub's native sub-issue API, with a comment fallback.** When `register_story` is called, the service links the story as a native sub-issue of the parent epic via the GraphQL `addSubIssue` mutation, so GitHub shows it as a child of the epic. If that call fails (older `gh`, or the API is unavailable on the plan), it falls back to a plain comment on the epic (`Sub-story registered: <url>`) and sets `nested: false` in the response. `epic_close_check` finds siblings by searching story bodies for `Parent epic: <epic_id>`, so it works regardless of which path was taken.
 
 3. **`gh pr checks` output format (tab-delimited) varies across `gh` versions.** The `gate_merge` op parses `gh pr checks <pr_link>` output assuming `<name>\t<state>\t<link>` columns. This format is not guaranteed stable across `gh` CLI releases and may need adjusting if the column order or delimiter changes in a future version.
 
