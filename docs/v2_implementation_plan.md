@@ -280,7 +280,7 @@ git rm .claude/agents/developer.md .claude/agents/tester.md .claude/commands/sdl
 **Interfaces — Produces:** the conventions every agent loads. Replace: the five-stage diagram → nine-stage roster; the file-movement state machine → **board = SSOT** + `stories/` shard model; the "GitHub issue ownership" section → **Administrator is the only writer**; the ground rules (add loop-guard, single-driver, read-before-write); the "Where things live" table; behavior-change notes (fix #6). Keep: append-only service-doc discipline, naming conventions, Stack=TBD bootstrap, frontmatter `status:` values (trimmed).
 
 - [ ] **Step 1:** Rewrite section-by-section per above; update the "How to use" command list to the V2 commands; update the directory table to the new layout.
-- [ ] **Step 2: Verify** `grep -c 'work_in_progress\|output/' CLAUDE.md` returns only historical/"removed" mentions; "Administrator", "board", "transition request" present; roster lists all nine agents.
+- [ ] **Step 2: Verify** `grep -c 'work_in_progress\|output/' CLAUDE.md` returns only historical/"removed" mentions; "Administrator", "board", "transition request" present; roster lists all ten agents.
 
 ---
 

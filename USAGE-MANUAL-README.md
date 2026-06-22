@@ -346,7 +346,7 @@ administrator/
   transition_request.schema.json   the request envelope agents emit
   README.md                    the Administrator contract + limitations
 .claude/
-  agents/                      the 9 agent definitions (kebab-case files)
+  agents/                      the 10 agent definitions (kebab-case files)
   commands/                    the slash commands
 docs/
   v2_board_setup.md            labels + project fields (the setup source of truth)
