@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environments / secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependency dirs (none yet, but future-proofing)
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Build / dist (when product code lands)
+dist/
+build/
+*.tsbuildinfo
+
+# OS junk
+Thumbs.db
+ehthumbs.db
+.DS_Store
+administrator/node_modules/
+administrator/.env
