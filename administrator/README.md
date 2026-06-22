@@ -111,11 +111,23 @@ Every mutating op queries the issue's current state before writing. If the `adva
 
 When an `advance` op represents a feedback loop back to `dev` (i.e. `from` ∈ `{test, security}` and `to == dev`), the Administrator:
 
-1. Reads the current round count from `loop:<n>` comments on the issue.
+1. Reads the current round count from the **most recent** `loop:<n>` comment on the issue.
 2. Increments the count and records it as a new `loop:<n>` comment.
 3. If the new count exceeds `MAX_ROUNDS` (default 3), it **escalates**: flips the stage to `blocked` instead of `dev`, posts a comment of the form "completing round `<newRound>` would exceed MAX_ROUNDS (`<MAX_ROUNDS>`)", and returns `{status:"escalated"}`.
 
 The human must manually unblock the issue (remove the `stage:blocked` label and reassign) before the pipeline can continue.
+
+#### Lane-change resets the loop counter
+
+In the V2 serial build, the backend lane hands off to the frontend lane via `set_lane(be→fe)` when the BE verify passes. This begins a fresh dev/verify cycle for the frontend and should not consume any of the BE's retry budget.
+
+When `set_lane` is called with a lane that **differs** from the issue's current `lane:*` label (a lane change), the Administrator posts a `loop:0` comment immediately after flipping the lane label. Because `readLoopCounter` uses the most-recent `loop:<n>` comment (not the maximum), this genuinely resets the effective count to 0. The next `test→dev` advance then computes round 1 against a fresh budget.
+
+When `set_lane` is called with the **same** lane that is already set (e.g. the build engine re-runs within a lane after a within-lane verify→dev failure), no reset is posted — the within-lane retry count is preserved.
+
+When `set_lane` is called and there is no prior `lane:*` label (first-ever lane assignment), no reset is posted either — the counter is already 0.
+
+The response includes `"loop_reset": true|false` to indicate whether a reset was posted.
 
 ### Single-driver enforcement
 

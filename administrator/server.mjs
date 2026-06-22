@@ -286,7 +286,11 @@ async function findStoryIssue(storyId) {
 
 /**
  * Read the loop counter for an issue from its comments (parses "loop:<n>" comments).
- * Returns the current round count.
+ * Returns the current round count as recorded in the MOST RECENT loop:<n> comment.
+ *
+ * We intentionally use the last (most-recent) match rather than the maximum so
+ * that posting a `loop:0` reset comment during a lane change genuinely lowers the
+ * effective count back to 0.  Using max would make resets impossible.
  */
 async function readLoopCounter(issueNum) {
   await ensureRepoName();
@@ -298,16 +302,15 @@ async function readLoopCounter(issueNum) {
   if (!r.ok) return 0;
   const data = parseJSON(r.stdout);
   const comments = data?.comments || [];
-  let max = 0;
+  let last = 0;
   for (const c of comments) {
     const body = c.body || '';
     const m = body.match(/^loop:(\d+)$/m);
     if (m) {
-      const n = parseInt(m[1], 10);
-      if (n > max) max = n;
+      last = parseInt(m[1], 10);
     }
   }
-  return max;
+  return last;
 }
 
 /**
@@ -597,6 +600,10 @@ async function opSetLane(body) {
   const num = issueNumber(issue);
   const labels = (issue.labels || []).map(l => (typeof l === 'string' ? l : l.name));
 
+  // Determine the current lane (if any) before we flip the label.
+  const currentLaneLabel = labels.find(l => l.startsWith('lane:'));
+  const currentLane = currentLaneLabel ? currentLaneLabel.slice('lane:'.length) : null;
+
   const otherLane = lane === 'be' ? 'fe' : 'be';
   const removeArgs = [];
   if (labels.includes(`lane:${otherLane}`)) removeArgs.push('--remove-label', `lane:${otherLane}`);
@@ -616,7 +623,25 @@ async function opSetLane(body) {
     throw new Error(`gh issue edit (set_lane) failed: ${r.stderr}`);
   }
 
-  return { status: 'ok', lane };
+  // Loop-counter reset on lane CHANGE.
+  // If the lane is actually changing (be→fe or fe→be), the new lane begins a fresh
+  // dev/verify cycle and the retry counter must restart at 0.  We post a `loop:0`
+  // comment; readLoopCounter uses the most-recent match so this genuinely resets
+  // the effective count.
+  //
+  // If the same lane is re-set (e.g. build engine re-runs within a lane after a
+  // within-lane verify→dev failure), we must NOT reset — that would defeat the
+  // per-lane loop guard.
+  //
+  // We also do NOT reset when there is no prior lane label (first-ever set_lane
+  // call): the counter is already 0, so posting loop:0 would be harmless but
+  // unnecessary; skipping keeps the comment history cleaner.
+  const isLaneChange = currentLane !== null && currentLane !== lane;
+  if (isLaneChange) {
+    await postLoopComment(num, 0);
+  }
+
+  return { status: 'ok', lane, loop_reset: isLaneChange };
 }
 
 async function opFlagSecurity(body) {
