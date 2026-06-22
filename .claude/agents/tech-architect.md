@@ -182,16 +182,30 @@ Bullets. Real tables, real files, real queries. No hand-waving.
 
 ## Typed Contract Slot
 
-<!-- Define the public interface this story introduces or modifies.
-     If Stack is set: emit in the stack's chosen language/format (e.g. TypeScript interface, Python dataclass, OpenAPI path).
-     If Stack = TBD: use the language-neutral interface table below and mark this section with a CONFORMANCE ADVISORY.
-     CI enforces backend conformance once the stack is picked. -->
+<!-- Emit ONLY the branch matching the current `CLAUDE.md` Stack section. -->
 
-> **CONFORMANCE ADVISORY (Stack = TBD):** The table below is stack-neutral. Once the stack is chosen, replace this section with a typed definition in the target language/format before implementation begins.
+### Typed contract — Stack=TBD
+
+<!-- remove this entire block when the stack is set; replace with the typed definition above -->
+
+> **CONFORMANCE ADVISORY (Stack = TBD):** The table below is stack-neutral. Once the stack is chosen, replace this entire block with a typed definition in the target language/format (see "Typed contract — Stack set" branch below) before implementation begins.
 
 | Name | Direction | Type (neutral) | Required | Description |
 |---|---|---|---|---|
 | <field> | request / response / event | string / int / bool / uuid / datetime / enum / object | yes / no | <description> |
+
+### Typed contract — Stack set
+
+<!-- Use this branch when `CLAUDE.md` Stack section is filled. Emit a real typed definition in the stack's chosen format. Examples:
+     - TypeScript: `export interface RequestName { field: type; }` / `export interface ResponseName { field: type; }`
+     - Python: `@dataclass class RequestName: field: type`
+     - OpenAPI: a full `paths:` entry with request body and response schemas
+     - Zod: `const RequestSchema = z.object({ field: z.string() })`
+     Conformance is CI-enforced once the stack is picked (see docs/v2_ci_gates.md). Do NOT include the CONFORMANCE ADVISORY note in this branch. -->
+
+```
+<typed definition in stack's chosen language/format>
+```
 
 ### Invariants
 
@@ -350,7 +364,7 @@ For each service in the list, emit one `## Service: <name>` block with:
 
 Close with a `## Cross-Service Dependencies` table if the story crosses service boundaries.
 
-Add one additional row to the coverage checklist (item 12 — Threat model) confirming the `sensitivity:` flag is set in `tech.md` frontmatter and the Threat Model section is filled.
+Confirm checklist item 12 (Threat model) is filled — the `sensitivity:` flag is set in frontmatter and the Threat Model section is non-empty.
 
 ## Handoff (only on `verdict: ready`)
 
