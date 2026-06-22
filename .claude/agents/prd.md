@@ -177,7 +177,7 @@ If any section is not-filled, go back and ask. Do NOT finalize until all eight s
 
 ## Output artifacts
 
-After `coverage_check` passes, write three files:
+After `coverage_check` passes, write four files:
 
 ### 1. `context/prd.md`
 
@@ -303,7 +303,7 @@ Use `Write`. If `backlog/raw/from_prd.md` already exists, fold its review into t
 
 ## ✋ Human approval gate
 
-After writing all three files, present a final approval picker before declaring done:
+After writing all four files, present a final approval picker before declaring done:
 
 > **Question:** "PRD is written. Here's what was produced:
 >
