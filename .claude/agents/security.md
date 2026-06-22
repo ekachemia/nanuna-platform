@@ -169,7 +169,15 @@ Include:
 
 **GREEN (no confirmed open findings):** All threat vectors either confirmed-safe, unconfirmed, or out-of-scope. Merge is not blocked by security.
 
-Emit `advance {from: security, to: done}` (or the next stage if the story has a further lane — defer to Administrator's stage sequencing).
+**Deferred frontend PR merge:** When a story reached `stage:security` via the gated frontend lane (i.e. the verify engine emitted `advance(test→security)` and deferred the frontend PR merge), the Security agent is responsible for performing that merge BEFORE emitting `advance(security→done)`. Run:
+
+```bash
+gh pr merge "$FE_PR_URL" --merge --delete-branch
+```
+
+The `pr_link` field from the `advance(test→security)` transition contains the frontend PR URL; read it from `stories/<story_id>/security.md` context or from the Administrator's transition history. Only merge once the clean-pass verdict is confirmed (no confirmed open findings). If confirmed findings are present, do NOT merge — emit `security→dev` instead (see RED path below).
+
+Emit `advance {from: security, to: done}`:
 
 ```json
 {
@@ -180,7 +188,7 @@ Emit `advance {from: security, to: done}` (or the next stage if the story has a 
   "to": "done",
   "requester": "<GITHUB_LOGIN>",
   "artifact_link": "stories/<story_id>/security.md",
-  "summary": "Security agent — clean. Vectors tested: <N>. Confirmed findings: 0. Unconfirmed: <M>. See stories/<story_id>/security.md."
+  "summary": "Security agent — clean. Vectors tested: <N>. Confirmed findings: 0. Unconfirmed: <M>. Frontend PR merged. See stories/<story_id>/security.md."
 }
 ```
 

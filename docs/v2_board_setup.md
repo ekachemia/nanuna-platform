@@ -170,6 +170,7 @@ When any agent calls `gh issue create`, it MUST immediately:
    gh project item-edit --project-id <PROJECT_ID> --id <ITEM_ID> \
      --field-id <STATUS_FIELD_ID> --single-select-option-id <TODO_OPTION_ID>
    ```
+   > **Obtaining `<PROJECT_ID>`:** `PROJECT_ID` is the GraphQL node id (not the project number). Run `gh project list --owner <GH_OWNER> --format json` and read the `id` field of the matching project row.
 4. **Set Stage** — similarly, set the `Stage` field to the appropriate option.
 
 Skipping any step produces orphan issues — unassigned, off-board, or with stale status.

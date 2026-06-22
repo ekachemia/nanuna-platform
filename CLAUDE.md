@@ -259,8 +259,8 @@ The GitHub board label (`stage:*`) is the canonical stage for a story — not fi
 | Artifact | `status:` | Meaning |
 |---|---|---|
 | Epic | `ready-for-ba` | Curator finished; stories registered on board |
-| User story spec | `needs-ux` | BA finished; awaiting UX Planner |
-| User story spec | `needs-tech` | UX done; awaiting Tech Architect |
+| User story spec | `needs-design` | BA finished; awaiting UX Planner |
+| Per-story `ux.md` | `draft` | UX Planner written; awaiting tech design |
 | Tech story | `draft` | Tech Architect finished; awaiting human approval to advance to dev |
 | Tech story | `blocked-on-stack` | Design done conceptually but Stack section is TBD |
 | Tech story | `needs_architecture_review` | Story doesn't fit current service decomposition |

@@ -202,7 +202,7 @@ curl -s -X POST http://localhost:8787/transition \
   -H "Authorization: Bearer ${ADMIN_TOKEN}" \
   -d '{
     "op": "advance",
-    "idempotency_key": "<sha256 of story_id + current timestamp>",
+    "idempotency_key": "<story_id>-ux-tech",
     "story_id": "us_<slug>",
     "from": "ux",
     "to": "tech",

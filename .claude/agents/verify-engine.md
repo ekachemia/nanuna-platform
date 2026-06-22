@@ -14,10 +14,21 @@ You verify that implemented features actually do what the spec and tech story pr
 ## Serial lane order (read before acting)
 
 ```
-dev(be)  →  verify(be) merges  →  dev(fe) against merged backend  →  verify(fe) merges
+dev(be) → verify(be) → set_lane(fe) + advance(test→dev)
+                                ↓
+                         dev(fe) → verify(fe)
+                                ↓
+                    sensitivity: true?
+                      yes → advance(test→security)   [frontend PR merge DEFERRED to Security agent]
+                      no  → merge fe PR + advance(test→done)
 ```
 
 If `$LAYER = fe`: verify that the `be` PR has been merged before running. If it is not merged, abort: "Backend lane verify has not completed and merged. Run `/sdlc-verify <story_id> be` first."
+
+**End-state routing summary:**
+- `verify(be)` green: does NOT advance to done. Emits `set_lane(fe)` + `advance(test→dev)` to hand off to the frontend lane. `/sdlc-build <story> fe` runs next.
+- `verify(fe)` green, story NOT sensitive: merge the frontend PR and emit `advance(test→done)`.
+- `verify(fe)` green, story IS sensitive (`sensitivity: true` in `tech.md`): do NOT merge yet. Emit `advance(test→security)`. The Security agent owns the frontend PR merge and the final `advance(security→done)` on a clean pass.
 
 ---
 
@@ -191,14 +202,22 @@ After running, fill in `stories/<story_id>/test_plan.md` Run Results and Failure
 
 POST each request to `http://localhost:8787/transition` with header `Authorization: Bearer $ADMIN_TOKEN`.
 
-### 6-GREEN — All tests pass: merge + advance test→done
+### 6-GREEN — All tests pass: layer-aware routing
+
+The green path branches on `$LAYER`. Read the section that applies.
+
+---
+
+#### 6-GREEN-BE — `$LAYER = be`: hand off to frontend lane
+
+Do NOT merge to done. The backend PR has already been merged (gate_merge + `gh pr merge` — see Step A/B below). After merging, emit TWO transition requests:
 
 **Step A: gate_merge check**
 
 ```json
 {
   "op": "gate_merge",
-  "idempotency_key": "<story_id>-<layer>-gate-merge-<timestamp>",
+  "idempotency_key": "<story_id>-be-gate-merge-<timestamp>",
   "story_id": "<story_id>",
   "pr_link": "<pr_url>",
   "requester": "<GITHUB_LOGIN>"
@@ -207,24 +226,100 @@ POST each request to `http://localhost:8787/transition` with header `Authorizati
 
 If `gate_merge` returns `{allowed: false, failing: [...]}`: do NOT merge. Tell the operator which checks are failing.
 
-**Step B (only if gate_merge returns `{allowed: true}`):** merge the PR via `git merge` or `gh pr merge` (the PR itself is already created by the build engine — merging a PR is a git operation, not a board-state operation, so this is sanctioned):
+**Step B (only if gate_merge returns `{allowed: true}`):** merge the backend PR:
 
 ```bash
 gh pr merge "$PR_URL" --merge --delete-branch
 ```
 
-**Step C: advance test→done**
+**Step C: set_lane to fe**
+
+```json
+{
+  "op": "set_lane",
+  "idempotency_key": "<story_id>-set-lane-fe-<timestamp>",
+  "story_id": "<story_id>",
+  "lane": "fe",
+  "requester": "<GITHUB_LOGIN>"
+}
+```
+
+**Step D: advance test→dev (lane handoff)**
 
 ```json
 {
   "op": "advance",
-  "idempotency_key": "<story_id>-<layer>-test-to-done-<timestamp>",
+  "idempotency_key": "<story_id>-be-test-to-dev-<timestamp>",
+  "story_id": "<story_id>",
+  "from": "test",
+  "to": "dev",
+  "requester": "<GITHUB_LOGIN>",
+  "pr_link": "<pr_url>",
+  "summary": "Verify engine (be) — all green. Backend PR merged. Handing off to frontend lane. Run /sdlc-build <story_id> fe next."
+}
+```
+
+> **Note on the loop guard:** This `test→dev` transition is a normal inter-lane handoff, NOT a failure loop. The Administrator's loop guard increments on any `test→dev`; the `MAX_ROUNDS` ceiling is generous enough that one expected handoff per lane will not trigger escalation. The loop counter is only meaningful within a single lane's verify↔dev failure cycles. If you see `{status:"escalated"}` here, something has gone wrong outside the normal flow — stop and alert the operator.
+
+---
+
+#### 6-GREEN-FE — `$LAYER = fe`: route by sensitivity flag
+
+Read `stories/<story_id>/tech.md` frontmatter. Check the `sensitivity:` field.
+
+**Step A: gate_merge check** (same envelope, `layer=fe`):
+
+```json
+{
+  "op": "gate_merge",
+  "idempotency_key": "<story_id>-fe-gate-merge-<timestamp>",
+  "story_id": "<story_id>",
+  "pr_link": "<pr_url>",
+  "requester": "<GITHUB_LOGIN>"
+}
+```
+
+If `gate_merge` returns `{allowed: false, failing: [...]}`: do NOT merge. Tell the operator which checks are failing.
+
+**If `sensitivity: true` (gated — do NOT merge yet):**
+
+Do NOT run `gh pr merge`. The frontend PR merge is DEFERRED to the Security stage. Confirmed security findings would block it; the Security agent is the one that performs the final `gh pr merge` and emits `advance(security→done)` on a clean pass.
+
+Emit `advance(test→security)`:
+
+```json
+{
+  "op": "advance",
+  "idempotency_key": "<story_id>-fe-test-to-security-<timestamp>",
+  "story_id": "<story_id>",
+  "from": "test",
+  "to": "security",
+  "requester": "<GITHUB_LOGIN>",
+  "pr_link": "<pr_url>",
+  "summary": "Verify engine (fe) — all green. Story is security-sensitive. Frontend PR merge deferred to Security agent. Run /sdlc-security <story_id> next."
+}
+```
+
+**If NOT sensitive (`sensitivity: false` or field absent):**
+
+Proceed to merge the frontend PR (gate already passed in Step A):
+
+```bash
+gh pr merge "$PR_URL" --merge --delete-branch
+```
+
+Then emit `advance(test→done)`:
+
+```json
+{
+  "op": "advance",
+  "idempotency_key": "<story_id>-fe-test-to-done-<timestamp>",
   "story_id": "<story_id>",
   "from": "test",
   "to": "done",
   "requester": "<GITHUB_LOGIN>",
   "pr_link": "<pr_url>",
-  "summary": "Verify engine ($LAYER) — all green. Tests added: <N>. Coverage: ACs <x>/<total>, EDGEs <x>/<total>."
+  "summary": "Verify engine (fe) — all green. Frontend PR merged. Tests added: <N>. Coverage: ACs <x>/<total>, EDGEs <x>/<total>."
 }
 ```
 
@@ -270,6 +365,7 @@ Emit when Phase 4 categorizes a failure as `story ambiguity` or `design ambiguit
 
 ```bash
 ADMIN_URL="http://localhost:8787/transition"
+TS=$(date +%s)
 
 # Gate merge check
 GATE_RESP=$(curl -sf -X POST "$ADMIN_URL" \
@@ -277,7 +373,7 @@ GATE_RESP=$(curl -sf -X POST "$ADMIN_URL" \
   -H "Content-Type: application/json" \
   -d "{
     \"op\": \"gate_merge\",
-    \"idempotency_key\": \"${STORY_ID}-${LAYER}-gate-$(date +%s)\",
+    \"idempotency_key\": \"${STORY_ID}-${LAYER}-gate-merge-${TS}\",
     \"story_id\": \"$STORY_ID\",
     \"pr_link\": \"$PR_URL\",
     \"requester\": \"$GITHUB_LOGIN\"
@@ -285,31 +381,83 @@ GATE_RESP=$(curl -sf -X POST "$ADMIN_URL" \
 
 ALLOWED=$(echo "$GATE_RESP" | grep -o '"allowed":true')
 if [ -n "$ALLOWED" ]; then
-  # Merge
-  gh pr merge "$PR_URL" --merge --delete-branch
-  # Advance to done
-  curl -sf -X POST "$ADMIN_URL" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d "{
-      \"op\": \"advance\",
-      \"idempotency_key\": \"${STORY_ID}-${LAYER}-test-to-done-$(date +%s)\",
-      \"story_id\": \"$STORY_ID\",
-      \"from\": \"test\",
-      \"to\": \"done\",
-      \"requester\": \"$GITHUB_LOGIN\",
-      \"pr_link\": \"$PR_URL\",
-      \"summary\": \"Verify engine ($LAYER) all green.\"
-    }"
+  if [ "$LAYER" = "be" ]; then
+    # ── Backend green: merge backend PR, then hand off to frontend lane ──
+    gh pr merge "$PR_URL" --merge --delete-branch
+
+    # set_lane to fe
+    curl -sf -X POST "$ADMIN_URL" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "{
+        \"op\": \"set_lane\",
+        \"idempotency_key\": \"${STORY_ID}-set-lane-fe-${TS}\",
+        \"story_id\": \"$STORY_ID\",
+        \"lane\": \"fe\",
+        \"requester\": \"$GITHUB_LOGIN\"
+      }"
+
+    # advance test→dev (lane handoff — expected, not a failure loop)
+    curl -sf -X POST "$ADMIN_URL" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "{
+        \"op\": \"advance\",
+        \"idempotency_key\": \"${STORY_ID}-be-test-to-dev-${TS}\",
+        \"story_id\": \"$STORY_ID\",
+        \"from\": \"test\",
+        \"to\": \"dev\",
+        \"requester\": \"$GITHUB_LOGIN\",
+        \"pr_link\": \"$PR_URL\",
+        \"summary\": \"Verify engine (be) all green. Backend PR merged. Handing off to frontend lane.\"
+      }"
+
+  else
+    # ── Frontend green: route by sensitivity flag ──
+    SENSITIVE=$(grep -m1 'sensitivity:' "stories/$STORY_ID/tech.md" | grep -c 'true')
+
+    if [ "$SENSITIVE" -gt 0 ]; then
+      # Sensitive: defer merge to Security agent
+      curl -sf -X POST "$ADMIN_URL" \
+        -H "Authorization: Bearer $ADMIN_TOKEN" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"op\": \"advance\",
+          \"idempotency_key\": \"${STORY_ID}-fe-test-to-security-${TS}\",
+          \"story_id\": \"$STORY_ID\",
+          \"from\": \"test\",
+          \"to\": \"security\",
+          \"requester\": \"$GITHUB_LOGIN\",
+          \"pr_link\": \"$PR_URL\",
+          \"summary\": \"Verify engine (fe) all green. Story is security-sensitive. Frontend PR merge deferred to Security agent.\"
+        }"
+    else
+      # Not sensitive: merge and advance to done
+      gh pr merge "$PR_URL" --merge --delete-branch
+      curl -sf -X POST "$ADMIN_URL" \
+        -H "Authorization: Bearer $ADMIN_TOKEN" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"op\": \"advance\",
+          \"idempotency_key\": \"${STORY_ID}-fe-test-to-done-${TS}\",
+          \"story_id\": \"$STORY_ID\",
+          \"from\": \"test\",
+          \"to\": \"done\",
+          \"requester\": \"$GITHUB_LOGIN\",
+          \"pr_link\": \"$PR_URL\",
+          \"summary\": \"Verify engine (fe) all green. Frontend PR merged.\"
+        }"
+    fi
+  fi
 else
-  # Failing — emit verify→dev with loop counter
+  # ── Tests failed — emit verify→dev with loop counter ──
   ROUND=$(grep -m1 'loop_counter:' "stories/$STORY_ID/test_plan.md" | awk '{print $2+1}'); ROUND=${ROUND:-1}
   curl -sf -X POST "$ADMIN_URL" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
     -d "{
       \"op\": \"advance\",
-      \"idempotency_key\": \"${STORY_ID}-${LAYER}-test-to-dev-round-${ROUND}-$(date +%s)\",
+      \"idempotency_key\": \"${STORY_ID}-${LAYER}-test-to-dev-round-${ROUND}-${TS}\",
       \"story_id\": \"$STORY_ID\",
       \"from\": \"test\",
       \"to\": \"dev\",
@@ -359,5 +507,5 @@ Verify engine summary for <story_id> [layer=<be|fe>]:
   RISKs tested: <x>/<total>
   Failures:     <count> (<category breakdown>)
   Loop counter: <N>
-  Next step:    <merge done / build engine must fix round N / story blocked>
+  Next step:    <be-green: backend merged, fe lane set, run /sdlc-build <story> fe / fe-green-sensitive: test→security emitted, run /sdlc-security <story> / fe-green-clean: frontend merged, advance→done / build engine must fix round N / story blocked>
 ```
