@@ -1,76 +1,105 @@
 ---
-description: Show the current state of every story in the SDLC pipeline
+description: Show the current state of every story in the SDLC pipeline (reads GitHub Projects board — never writes)
 ---
 
-Survey the SDLC state and report. File location is canonical — group by directory.
+> **READ-ONLY.** This command reads board state via `gh`. It never calls the Administrator service, never creates or modifies labels, issues, or project items, and never moves files.
 
-Steps:
+---
 
-1. Inventory files:
-   - `work_in_progress/backlog/raw/*.md` — count
-   - `work_in_progress/backlog/epics/*.md` — count
-   - `work_in_progress/user_stories/*.md` — extract `story_id`, `title`, `complexity`, `created_at`
-   - `output/user_stories/*.md` — extract same
-   - `work_in_progress/tech_stories/*.md` — extract `story_id`, `verdict`, `complexity`
-   - `output/tech_stories/*.md` — extract same
-   - `work_in_progress/code/*.md` — extract `story_id`
-   - `output/code/*.md` — extract same
-   - `work_in_progress/test_plans/*.md` — extract `story_id`
-   - `output/test_plans/*.md` — extract same
+## Pre-flight: check board is configured
 
-2. For each unique `story_id`, determine the **current stage** based on file location (which directory contains the tracker for that story):
-
-   | File location | Current stage |
-   |---|---|
-   | `work_in_progress/user_stories/<id>.md` | BA done, awaiting human approval |
-   | `output/user_stories/<id>.md` (no tech story yet) | Ready for Tech |
-   | `work_in_progress/tech_stories/<id>.md` | Tech done, awaiting human approval |
-   | `output/tech_stories/<id>.md` (no code yet) | Ready for Dev |
-   | `work_in_progress/code/<id>.md` | Dev done, awaiting Test |
-   | `output/code/<id>.md` | Tests green, awaiting merge |
-   | Tech story `verdict: needs_spec_revision` | BA stage reopened |
-   | Tech story `verdict: blocked-on-stack` | Blocked on stack |
-   | Tech story `verdict: needs_architecture_review` | Blocked on service decomposition |
-
-3. Print a table grouped by stage:
+Before reading the board, verify `GH_OWNER` and `PROJECT_NUMBER` are set in `administrator/.env` (or in shell env). If either is absent, print:
 
 ```
-{{PRODUCT_NAME}} SDLC — pipeline status
-
-▸ Backlog
-  Raw story files            3
-  Epics                      23
-
-▸ BA done (awaiting approval)                     1
-  us_example_feedback_rating      small    2026-05-24
-
-▸ Ready for Tech                                  2
-  us_example_favorites            small    2026-05-26
-  us_example_pause_item           medium   2026-05-25
-
-▸ Tech done (awaiting approval)                   0
-
-▸ Ready for Dev                                   1
-  us_pick_product_stack           large    2026-05-22
-
-▸ Dev done (awaiting Test)                        0
-
-▸ Tests green (awaiting merge)                    1
-  us_example_amend_text           medium   2026-05-20
-
-▸ Blocked / needs revision                        1
-  us_example_multi_currency       large    2026-05-18  (blocked-on-stack)
-
-Totals: 6 stories
+Board not configured: GH_OWNER and PROJECT_NUMBER must be set (see administrator/README.md).
+V2 has no folder fallback — stage state lives exclusively on the board.
 ```
 
-4. After the table, suggest the next action for each story awaiting human input:
+…and stop. Do not fall back to counting files in `work_in_progress/` or `output/` — those directories no longer encode pipeline state in V2.
+
+---
+
+## Gather board data (read-only `gh`)
+
+Run these two commands. Replace `<GH_OWNER>` and `<PROJECT_NUMBER>` with values from `administrator/.env`.
+
+```bash
+# 1. All project items — includes Stage and Lane field values
+gh project item-list <PROJECT_NUMBER> --owner <GH_OWNER> --limit 200 --format json
+
+# 2. All open issues with their labels (backup / cross-check)
+gh issue list --state all --limit 200 --json number,title,state,labels,url
+```
+
+Parse each issue's `stage:*` label (exactly one must be present) and optional `lane:*` label from the project item or the issue labels. Group by `stage`, then by `lane` within each stage.
+
+---
+
+## Render the stage × lane dashboard
+
+Print a table in this format. For each stage, show a count broken down by lane where applicable. Epics use `stage:epic` and have no lane; user stories may have `lane:be`, `lane:fe`, or no lane yet.
 
 ```
-Awaiting your action:
-  - us_example_feedback_rating: review at work_in_progress/user_stories/. If approved, `mv` to output/user_stories/, then `/sdlc-tech us_example_feedback_rating`
-  - us_example_pause_item: review at work_in_progress/tech_stories/. If approved, `mv` to output/tech_stories/, then `/sdlc-dev us_example_pause_item`
-  - us_example_amend_text: review and merge
+{{PRODUCT_NAME}} SDLC — pipeline status  (board: <GH_OWNER> / project <PROJECT_NUMBER>)
+
+Stage          BE    FE   (no lane)   Total
+──────────────────────────────────────────
+prd             0     0       2           2
+epic            —     —       1           1
+ba              1     0       0           1
+ux              0     1       0           1
+tech            2     1       0           3
+dev             1     0       0           1
+test            0     1       0           1
+security        0     0       0           0
+done            3     2       1           6
+──────────────────────────────────────────
+Totals          7     5       4          16
+
+⚠  BLOCKED (needs human input): 1
+   #42  us_payment_retry  (lane:be)  — agent loop exceeded MAX_ROUNDS
 ```
 
-Read the files directly with Read and Glob. Don't shell out unless you need to (e.g., a quick `git log`).
+Display `stage:blocked` issues as a prominent warning section, listing each issue's number, title, and lane so the human can action them immediately.
+
+---
+
+## Per-stage story listing
+
+After the summary table, list individual issues grouped by stage (skip `stage:done` unless `--verbose` is passed). For each issue show: issue number, title, lane, and URL.
+
+```
+▸ stage:ba (1)
+  #17  us_org_signup  [lane:be]  https://github.com/<GH_OWNER>/<REPO>/issues/17
+
+▸ stage:tech (3)
+  #19  us_billing_setup     [lane:be]  https://...
+  #22  us_profile_avatar    [lane:fe]  https://...
+  #25  us_email_verify      [lane:be]  https://...
+
+▸ stage:dev (1)
+  #30  us_dashboard_cards   [lane:fe]  https://...
+```
+
+---
+
+## Awaiting human action
+
+After the per-stage listing, print next-action prompts for stages that require human approval or intervention:
+
+| Stage at | Prompt |
+|---|---|
+| `stage:blocked` | "Unblock manually: remove `stage:blocked`, reassign, and restart the relevant agent." |
+| `stage:ba` | "BA complete — review the user story and advance: POST advance from=ba to=ux or to=tech via Administrator." |
+| `stage:ux` | "UX complete — advance: POST advance from=ux to=tech." |
+| `stage:tech` | "Tech design complete — advance: POST advance from=tech to=dev." |
+
+Print the specific issue numbers and titles alongside each prompt.
+
+---
+
+## Error handling
+
+- If `gh` is not authenticated, print the `gh auth status` command and exit.
+- If a `stage:*` label is missing from an issue, flag it: `Issue #<N> has no stage: label — add one via the Administrator or gh issue edit`.
+- If `PROJECT_NUMBER` / `GH_OWNER` are set but the project board returns 0 items, print: `Board is empty or project number / owner is wrong. Run: gh project item-list <PROJECT_NUMBER> --owner <GH_OWNER> --format json to verify.`
