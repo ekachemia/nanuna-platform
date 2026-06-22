@@ -6,7 +6,7 @@
 
 **Architecture:** Stage/lane state moves off the filesystem onto a GitHub Projects board (the SSOT). A **thin always-on Administrator service** becomes the only writer to GitHub; every other agent emits a typed *transition request* to it. The five V1 agents lose their `gh` choreography; the developer/tester pair collapses into one parameterized `build`/`verify` engine instantiated per layer (`be`/`fe`). Each story's artifacts live at one stable path `stories/us_<slug>/`. The `work_in_progress/ → output/` move is deleted.
 
-**Tech Stack:** Claude Code subagents (markdown prompts) + slash commands; a small Node 20 (stdlib `http` + `gh` CLI shell-outs) Administrator service; GitHub Projects v2 + Issues via `gh`. Product stack remains `TBD` (picked by the first story, as in V1).
+**Tech Stack:** Claude Code subagents (markdown prompts) + slash commands; a small Node 20 (stdlib `http` + `gh` CLI shell-outs) Administrator service; GitHub Projects v2 + Issues via `gh`. Product stack remains `TBD` (picked via the dedicated `/sdlc-stack` step, after the first story clears BA).
 
 ## Global Constraints
 

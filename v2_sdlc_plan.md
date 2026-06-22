@@ -373,7 +373,7 @@ These are intentionally left for the team to confirm before the agent prompts ar
 | 4 | **Context pack has a defined producer (Tech stage sub-step) + schema** | Eliminates ambiguity about who creates `context_pack.md`; a defined schema lets agents rely on its structure rather than parsing free-form prose. |
 | 5 | **Administrator idempotency via read-before-write** | Every mutating operation queries current issue state first; if the story is already at the target stage it returns `{status:"noop"}`, making retried transitions safe. |
 | 6 | **`stage:backlog` dropped; pre-dev stories carry no `lane:`** | Stories are born `stage:ba` (registered by the Curator); `lane:` is set only at the dev boundary via `set_lane`. Removes the spurious `lane:be` that §6 `register_story` previously applied at birth. |
-| 7 | **Stack selection has an explicit home** — PRD captures constraints; decision stays a gated bootstrap step driven by the first `/sdlc-ba` run. | Prevents the stack from drifting into ad-hoc agent prompts; keeps the PRD as the single source of initial constraints. |
+| 7 | **Stack selection has an explicit home** — PRD captures constraints; decision is a dedicated gated step (`/sdlc-stack`) run once after the first story clears BA. | Prevents the stack from drifting into ad-hoc agent prompts; keeps the PRD as the single source of initial constraints. |
 
 ### §14 items status
 
