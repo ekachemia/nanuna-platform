@@ -1,9 +1,9 @@
 # {{PRODUCT_NAME}} — Automated SDLC (V2)
 
-This repository implements a **nine-agent SDLC pipeline** for your product:
+This repository implements a **ten-agent SDLC pipeline** for your product:
 
 ```
-✋ PRD → ✋ Epic Curator → ✋ BA → ✋ UX Planner → ✋ Tech
+✋ PRD → ✋ Epic Curator → ✋ BA → ✋ Stack → ✋ UX Planner → ✋ Tech
                                                        │
          ⚙ dev(be) → ⚙ verify(be) → ⚙ dev(fe) → ⚙ verify(fe)
                                                        │
@@ -38,7 +38,7 @@ What `/sdlc-init` automates (and you can still do by hand):
 Then, by hand (`/sdlc-init` deliberately stops here):
 
 5. **Fill in the domain.** Populate `context/project_idea.md`, `context/business_logic.md`, and `context/service_mapping.md`, then add one file per service under `context/service_documentations/` (copy `_template.md`). `/sdlc-prd` jump-starts this.
-6. **Pick the stack.** Run the first story — "pick the product stack" — through `/sdlc-ba`; until the Stack section below is filled, the build/verify agents abort by design.
+6. **Pick the stack.** After your first story clears BA, run `/sdlc-stack` once to choose and record the product stack; until the Stack section below is filled, the build/verify agents abort by design.
 
 Steps 3–4 (board + Administrator) are the foundation; all other steps depend on them.
 
@@ -48,15 +48,16 @@ Steps 3–4 (board + Administrator) are the foundation; all other steps depend o
 
 | # | Agent | File | Mode | Command | Purpose |
 |---|---|---|---|---|---|
-| 0 | **PRD** | `prd.md` | ✋ Interactive | `/sdlc-prd` | Turns a business idea into a PRD; seeds `context/` once per project |
+| 0 | **PRD** | `prd.md` | ✋ Interactive | `/sdlc-prd` | Turns a business idea into a PRD; seeds `context/` once per project; auto-drafts `backlog/raw/from_prd.md` |
 | 1 | **Epic Curator** | `epic-curator.md` | ✋ Interactive | `/sdlc-epic` | Groups raw/PRD-derived stories into epics; registers them via Administrator |
 | 2 | **Business Analyst** | `business-analyst.md` | ✋ Interactive | `/sdlc-ba` | Deepens a single story into spec + flat screen list; emits `stories/us_<slug>/spec.md` |
-| 3 | **UX Planner** | `ux-planner.md` | ✋ Interactive | `/sdlc-ux` | Synthesizes accumulated flat screens into the app-level UX map + per-story `ux.md` |
-| 4 | **Tech Architect** | `tech-architect.md` | ✋ Interactive | `/sdlc-tech` | Designs backend + frontend; emits typed contract, schema, test charter, threat model |
-| 5 | **Build engine** | `build-engine.md` | ⚙ Autonomous | `/sdlc-build <story> <layer>` | Implements code/tests/migrations for `layer ∈ {be, fe}`; opens a PR |
-| 6 | **Verify engine** | `verify-engine.md` | ⚙ Autonomous | `/sdlc-verify <story> <layer>` | Builds coverage matrix from test charter; runs suite; merges on green |
-| 7 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security <story>` | Authorized testing of the threat-model pain points; confirmed findings block merge |
-| 8 | **Administrator** | _(service)_ | Deterministic | _(invoked via HTTP POST)_ | The only `gh` caller; executes all board mutations at every stage transition |
+| 3 | **Stack Picker** | `stack-picker.md` | ✋ Interactive (run once) | `/sdlc-stack` | Chooses the product stack after the first story clears BA; writes this file's **Stack** section |
+| 4 | **UX Planner** | `ux-planner.md` | ✋ Interactive | `/sdlc-ux` | Synthesizes accumulated flat screens into the app-level UX map + per-story `ux.md` |
+| 5 | **Tech Architect** | `tech-architect.md` | ✋ Interactive | `/sdlc-tech` | Designs backend + frontend; emits typed contract, schema, test charter, threat model |
+| 6 | **Build engine** | `build-engine.md` | ⚙ Autonomous | `/sdlc-build <story> <layer>` | Implements code/tests/migrations for `layer ∈ {be, fe}`; opens a PR |
+| 7 | **Verify engine** | `verify-engine.md` | ⚙ Autonomous | `/sdlc-verify <story> <layer>` | Builds coverage matrix from test charter; runs suite; merges on green |
+| 8 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security <story>` | Authorized testing of the threat-model pain points; confirmed findings block merge |
+| 9 | **Administrator** | _(service)_ | Deterministic | _(invoked via HTTP POST)_ | The only `gh` caller; executes all board mutations at every stage transition |
 
 The **Tech gate is the pivot**: it is the last human gate and the first to emit machine-enforceable outputs (typed contract, threat-model flag, test charter). Everything after it is autonomous because the contract is locked there.
 
@@ -81,6 +82,12 @@ Produces `backlog/epics/epic_<slug>.md`. The Administrator registers each epic a
 /sdlc-ba "<feature idea in plain English>"
 ```
 Produces `stories/us_<slug>/spec.md`. The Administrator advances the story to `stage:ux`.
+
+**Stack — pick once, after your first story clears BA.**
+```
+/sdlc-stack
+```
+Interview-driven; runs **once per project**. Chooses the product stack (languages, frameworks, DB, the test + DB-setup commands) honoring the PRD's stack constraints, and writes the **Stack** section of this file. Until it runs, the build/verify/security agents abort by design. UX and Tech can proceed in parallel — only build needs the stack.
 
 **Stage 3 — UX Planning.**
 ```
@@ -206,8 +213,8 @@ See `administrator/README.md` for the full HTTP API, request envelope schema, an
 | `backlog/raw/` | Humans | Raw story dumps (input to Epic Curator) |
 | `backlog/epics/` | Epic Curator | One `.md` per epic |
 | `administrator/` | This repo | Administrator service (`server.mjs`, schema, `.env.example`) |
-| `.claude/agents/` | This repo | Agent definition files (kebab-case, 8 total) |
-| `.claude/commands/` | This repo | Slash commands (kebab-case, 9 total) |
+| `.claude/agents/` | This repo | Agent definition files (kebab-case, 10 total) |
+| `.claude/commands/` | This repo | Slash commands (kebab-case, 11 total) |
 | `docs/` | This repo | `v2_sdlc_plan.md`, `v2_board_setup.md`, other reference docs |
 | `services/<svc>/` | Build engine (backend) | Backend product code — once stack is picked |
 | `apps/web/modules/<svc>/` | Build engine (frontend) | Frontend product code — once stack is picked |
@@ -228,7 +235,7 @@ See `administrator/README.md` for the full HTTP API, request envelope schema, an
 
 ## Stack
 
-**TBD.** The first story run through this SDLC will be "Pick the product's stack." Until then, build/verify agents abort with a clear message.
+**TBD.** Run `/sdlc-stack` once — after your first story clears BA — to choose and record the stack here. Until this section is filled, the build/verify agents abort with a clear message.
 
 ---
 
