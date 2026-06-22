@@ -468,7 +468,7 @@ Summarize:
 - Coverage checklist result (all 12 passed)
 - Administrator transition results: HTTP status + `{status}` value from each response body (`advance` + `flag_security`)
 - Next step:
-  - If `verdict: ready` and both transitions succeeded and stack picked: "Run `/sdlc-dev <story_id>` when ready."
+  - If `verdict: ready` and both transitions succeeded and stack picked: "Run `/sdlc-build <story_id> be` when ready (backend first, then `/sdlc-verify`, then the `fe` layer)."
   - If `verdict: ready` and stack `TBD`: "Design complete; blocked on stack. Pick stack first."
   - If `verdict: needs_spec_revision`: "User story needs revision per CHAL-N. Re-run `/sdlc-ba` to address."
   - If `verdict: needs_architecture_review`: "Service decomposition can't handle this story. Resolve in architecture session, update `context/service_mapping.md`, re-run `/sdlc-tech`."
