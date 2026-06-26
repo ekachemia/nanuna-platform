@@ -17,7 +17,11 @@
         "set_lane",
         "flag_security",
         "gate_merge",
-        "epic_close_check"
+        "epic_close_check",
+        "register_context",
+        "update_context",
+        "set_mvp_wave",
+        "create_project"
       ]
     },
     "idempotency_key": {
@@ -62,15 +66,37 @@
       "type": "string"
     },
     "summary": {
-      "description": "Body section text to sync to the GitHub issue description. Optional free-text field used by advance and register ops.",
+      "description": "Body section text to sync to the GitHub issue description. Optional free-text field used by advance, register, and update_context ops (the section content for update_context).",
       "type": "string"
+    },
+    "section": {
+      "description": "Name of the context-issue section to overwrite. Required by update_context.",
+      "type": "string",
+      "enum": ["Problem", "Capabilities", "Stack", "Epics", "MVP roadmap", "Decisions"]
+    },
+    "wave": {
+      "description": "MVP roadmap wave assigned to an epic. Required by set_mvp_wave.",
+      "type": "string",
+      "enum": ["mvp", "wave-2", "wave-3"]
+    },
+    "repo": {
+      "description": "Repository name (owner prefix is stripped; the repo is created under GH_OWNER). Required by create_project.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Optional repository description passed to `gh repo create`. Used by create_project.",
+      "type": "string"
+    },
+    "private": {
+      "description": "Whether the new repo is private. Defaults to true. Used by create_project.",
+      "type": "boolean"
     }
   },
   "$defs": {
     "stage": {
       "description": "A named pipeline stage. Used for both from and to fields in the advance op.",
       "type": "string",
-      "enum": ["prd", "epic", "ba", "ux", "tech", "dev", "test", "security", "blocked", "done"]
+      "enum": ["prd", "epic", "ba", "stack", "ux", "tech", "dev", "test", "security", "blocked", "done"]
     }
   },
   "allOf": [
@@ -135,6 +161,42 @@
       },
       "then": {
         "required": ["epic_id", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "register_context" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "update_context" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["section", "summary", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "set_mvp_wave" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["epic_id", "wave", "requester"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "op": { "const": "create_project" } },
+        "required": ["op"]
+      },
+      "then": {
+        "required": ["repo", "requester"]
       }
     }
   ]

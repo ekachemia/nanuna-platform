@@ -15,6 +15,6 @@ The subagent will:
 5. Write `stories/$ARGUMENTS/tech.md` with the design: Typed Contract Slot (stack-native or language-neutral advisory if Stack=TBD), Schema Changes, Test Charter, Threat Model with sensitivity flag, Risks, NFRs, Dependencies, Decisions Log, and Challenges back to BA (if any).
 6. Auto-update `context/service_documentations/<service>.md` (append-only) if the design adds public APIs / events / cross-service dependencies.
 7. Write `stories/$ARGUMENTS/context_pack.md` — the pre-digested per-service domain slice for this story.
-8. On `verdict: ready`: present one approval gate, then emit `advance(tech→dev)` + `flag_security(sensitive=<from threat model>)` to the Administrator at `http://localhost:8787/transition`. No `gh`, `git`, or `mv` calls.
+8. Run an author self-review (AC→design→test-charter traceability), then **hand off to the independent design critic** — it does **not** advance the board itself. On `verdict: ready` it tells you to run `/sdlc-tech-review $ARGUMENTS`, which reviews the contract with fresh eyes and owns the `tech→dev` advance + `flag_security`. No `gh`, `git`, `mv`, or transition calls from this agent.
 
 Use the Agent tool with `subagent_type: tech-architect`. Pass `$ARGUMENTS` as the agent's initial message.

@@ -59,7 +59,7 @@ If a threat vector in the tech story requires crossing these boundaries to valid
 Read in order:
 
 1. `CLAUDE.md` — **Stack** section (how to run the app locally, DB setup, test command)
-2. `context/business_logic.md` — domain rules, especially auth and money-handling sections
+2. `stories/<story_id>/context_pack.md` if present — the per-story domain slice the Tech agent wrote; **prefer it over the full domain doc.** Fall back to `context/business_logic.md` (auth and money-handling sections especially) only when the pack is absent.
 3. `stories/<story_id>/spec.md` — the user story (feature scope)
 4. `stories/<story_id>/tech.md` — **Threat Model** section is your primary input: assets at risk, threat vectors, controls required
 5. Recent code: `git log -p -1 -- 'services/**'` and `git log -p -1 -- 'apps/web/**'` — understand exactly what changed

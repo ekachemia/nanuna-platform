@@ -27,6 +27,7 @@ One `stage:*` label must be present on every issue at all times. Transitions are
 | `stage:prd` | Product requirements — raw idea, not yet groomed into an epic |
 | `stage:epic` | Epic defined, stories not yet BA'd |
 | `stage:ba` | Business analysis in progress |
+| `stage:stack` | **New in V2.** Stack decision — a one-time global gate between BA and UX |
 | `stage:ux` | UX design in progress |
 | `stage:tech` | Technical architecture in progress |
 | `stage:dev` | Implementation in progress |
@@ -52,6 +53,7 @@ Every issue carries exactly one `type:*` label.
 |---|---|
 | `type:epic` | Groups a set of user stories |
 | `type:user-story` | A single deliverable feature or behaviour |
+| `type:context` | The single pinned, auto-maintained "📋 Project Context" issue |
 
 ### 2d. Marker labels
 
@@ -62,7 +64,17 @@ These labels are not mutually exclusive with stage/lane/type labels; they add or
 | `dropped` | Story removed from scope; epic-close check ignores it |
 | `security-required` | Story must pass a security-review stage before `stage:done` |
 
-### 2e. Service labels
+### 2e. MVP roadmap labels
+
+Set by the Scorer (`/sdlc-score`) on **epic** issues via the Administrator's `set_mvp_wave` op. Exactly one per epic once scored; they encode the release wave from `docs/mvp_roadmap.md`.
+
+| Label | Purpose |
+|---|---|
+| `mvp:mvp` | Ships in the MVP wave |
+| `mvp:wave-2` | Second release wave |
+| `mvp:wave-3` | Third release wave |
+
+### 2f. Service labels
 
 `service:<name>` labels identify which product service owns an issue. These are **project-specific** and are created by the human administrator once the service decomposition is defined in `context/service_mapping.md`. Enumerate one label per service (e.g. `service:identity`, `service:billing`). Agents never create service labels.
 
@@ -77,6 +89,7 @@ Run the commands below from the repository root. Replace `<GH_OWNER>/<REPO>` wit
 gh label create "stage:prd"      --color "5B8DB8" --description "Raw product idea, not yet groomed"
 gh label create "stage:epic"     --color "4A7FA5" --description "Epic defined, stories awaiting BA"
 gh label create "stage:ba"       --color "3A7CA5" --description "Business analysis in progress"
+gh label create "stage:stack"    --color "35708F" --description "Stack decision gate (between BA and UX)"
 gh label create "stage:ux"       --color "2D6E92" --description "UX design in progress"
 gh label create "stage:tech"     --color "1F607F" --description "Technical architecture in progress"
 gh label create "stage:dev"      --color "12516C" --description "Implementation in progress"
@@ -92,6 +105,12 @@ gh label create "lane:fe" --color "00B4D8" --description "Front-end work"
 # ── Type labels (purple family) ───────────────────────────────────────────────
 gh label create "type:epic"        --color "6F42C1" --description "Groups a set of user stories"
 gh label create "type:user-story"  --color "9B59B6" --description "Single deliverable feature or behaviour"
+gh label create "type:context"     --color "5319E7" --description "Pinned auto-maintained project context issue"
+
+# ── MVP roadmap labels (set by the Scorer on epics) ──────────────────────────
+gh label create "mvp:mvp"    --color "0E8A16" --description "MVP roadmap: ships in the MVP wave"
+gh label create "mvp:wave-2" --color "FBCA04" --description "MVP roadmap: second release wave"
+gh label create "mvp:wave-3" --color "D4C5F9" --description "MVP roadmap: third release wave"
 
 # ── Marker labels (amber/warning) ────────────────────────────────────────────
 gh label create "dropped"            --color "E4A400" --description "Removed from scope; ignored in epic-close check"
@@ -139,7 +158,7 @@ Having `stage` as a project field (in addition to the label) lets you group or f
 gh project field-create <PROJECT_NUMBER> --owner <GH_OWNER> \
   --name "Stage" \
   --data-type "SINGLE_SELECT" \
-  --single-select-options "prd,epic,ba,ux,tech,dev,test,security,blocked,done"
+  --single-select-options "prd,epic,ba,stack,ux,tech,dev,test,security,blocked,done"
 ```
 
 ### 4d. Mirror `lane` as a single-select project field
@@ -199,6 +218,9 @@ Expected labels (minimum set — service labels not shown):
 dropped
 lane:be
 lane:fe
+mvp:mvp
+mvp:wave-2
+mvp:wave-3
 security-required
 stage:ba
 stage:blocked
@@ -207,9 +229,11 @@ stage:done
 stage:epic
 stage:prd
 stage:security
+stage:stack
 stage:tech
 stage:test
 stage:ux
+type:context
 type:epic
 type:user-story
 ```

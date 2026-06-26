@@ -1,21 +1,29 @@
 # {{PRODUCT_NAME}} — Automated SDLC (V2)
 
-This repository implements a **ten-agent SDLC pipeline** for your product:
+This repository implements a **twelve-stage agent SDLC pipeline** for your product, plus two
+out-of-pipeline helper agents (integration research and optimization advice):
 
 ```
-✋ PRD → ✋ Epic Curator → ✋ BA → ✋ Stack → ✋ UX Planner → ✋ Tech
+✋ PRD → ✋ Epic Curator → ✋ BA → ✋ Stack → ✋ UX Planner → ✋ Scorer → ✋ Tech → 🔍 Design Critic
+                                                       │
+                            ⚙ Optimizer (advice — pre-dev checkpoint)
                                                        │
          ⚙ dev(be) → ⚙ verify(be) → ⚙ dev(fe) → ⚙ verify(fe)
                                                        │
                               (sensitive?) → ⚙ Security
                                                        │
+                            ⚙ Optimizer (advice — post-dev checkpoint)
+                                                       │
                                           ✋ PR review → done
+
+Out of pipeline (on demand):  🔎 /sdlc-research  ·  📊 /sdlc-optimize  ·  📋 /sdlc-status
 ```
 
-A ✋ marks a **hard human approval gate**; a ⚙ marks an **autonomous** (subagent) stage.  
-The **Administrator** is the single GitHub writer invoked at every transition.
+A ✋ marks a **hard human approval gate**; 🔍 marks the **independent design-review gate**; a ⚙ marks an **autonomous** (subagent) stage.  
+The **Administrator** is the single GitHub writer invoked at every transition, and it owns the
+pinned `📋 Project Context` issue that mirrors the durable project context.
 
-Design stages (PRD → Tech) are interactive and run in a human's main session. Build stages (dev, verify, security) are autonomous subagents. The Administrator absorbs all GitHub bookkeeping so interactive agents stay pure.
+Design stages (PRD → Tech) are interactive and run in a human's main session. The **Design Critic** then reviews the locked contract with fresh, independent eyes before any code is written — the agent that wrote the design is not the one that clears it. Build stages (dev, verify, security) are autonomous subagents; Verify additionally reviews the diff and enforces a hard acceptance-coverage gate. The Administrator absorbs all GitHub bookkeeping so interactive agents stay pure. The **Optimizer** is advisory only — it analyses and reports, never mutating any artifact.
 
 The product itself does not live in this repo yet — the SDLC scaffolding ships first. Real product code will land in `services/<svc>/`, `apps/web/modules/<svc>/`, and `supabase/migrations/` once the stack is picked.
 
@@ -25,7 +33,12 @@ The product itself does not live in this repo yet — the SDLC scaffolding ships
 
 This repo ships empty. To point it at a real product:
 
-**The fast path — `/sdlc-init`.** Run `/sdlc-init` once. It interviews you for the product name, GitHub owner, repo, and project-board number, then does steps 1–4 below for you: replaces `{{PRODUCT_NAME}}`, writes `administrator/.env` (with a generated `ADMIN_TOKEN`), creates the board labels + project fields from `docs/v2_board_setup.md`, and starts the Administrator with a health check. It does **not** do steps 5–6 (domain + stack) — those stay with you and `/sdlc-prd`. Re-run-safe; degrades gracefully if `gh` isn't authed yet.
+**The fast path — `/sdlc-init`.** Run `/sdlc-init` once. It first asks the **project type**:
+
+- **Existing platform** (improving a product that already has a repo + board) → it interviews you for the product name, GitHub owner, repo, and project-board number, then does steps 1–4 below: replaces `{{PRODUCT_NAME}}`, writes `administrator/.env` (with a generated `ADMIN_TOKEN`), creates the board labels + project fields from `docs/v2_board_setup.md`, and starts the Administrator with a health check.
+- **New product** → the repo + board are created **after the PRD** (so the product gets its own repo with everything inside it). The first `/sdlc-init` run only sets the name, writes `.env`, and starts the Administrator. You then run `/sdlc-prd`, and **re-run `/sdlc-init`** — it calls the Administrator's `create_project` op to create the repo, board, and labels and move the artifacts into the new repo.
+
+It does **not** do the domain + stack steps — those stay with you, `/sdlc-prd`, and `/sdlc-stack`. Re-run-safe; degrades gracefully if `gh` isn't authed yet.
 
 What `/sdlc-init` automates (and you can still do by hand):
 
@@ -48,18 +61,31 @@ Steps 3–4 (board + Administrator) are the foundation; all other steps depend o
 
 | # | Agent | File | Mode | Command | Purpose |
 |---|---|---|---|---|---|
-| 0 | **PRD** | `prd.md` | ✋ Interactive | `/sdlc-prd` | Turns a business idea into a PRD; seeds `context/` once per project; auto-drafts `backlog/raw/from_prd.md` |
-| 1 | **Epic Curator** | `epic-curator.md` | ✋ Interactive | `/sdlc-epic` | Groups raw/PRD-derived stories into epics; registers them via Administrator |
+| 0 | **PRD** | `prd.md` | ✋ Interactive | `/sdlc-prd` | Turns a business idea into a PRD; seeds `context/` once per project. Does **not** create stories. |
+| 1 | **Epic Curator** | `epic-curator.md` | ✋ Interactive | `/sdlc-epic` | **Top-down:** reads the PRD, forms epics, then generates their stories; registers both via Administrator |
 | 2 | **Business Analyst** | `business-analyst.md` | ✋ Interactive | `/sdlc-ba` | Deepens a single story into spec + flat screen list; emits `stories/us_<slug>/spec.md` |
-| 3 | **Stack Picker** | `stack-picker.md` | ✋ Interactive (run once) | `/sdlc-stack` | Chooses the product stack after the first story clears BA; writes this file's **Stack** section |
+| 3 | **Stack Picker** | `stack-picker.md` | ✋ Interactive (run once) | `/sdlc-stack` | Stack-decision **gate** between BA and UX; writes this file's **Stack** section and records it on the board |
 | 4 | **UX Planner** | `ux-planner.md` | ✋ Interactive | `/sdlc-ux` | Synthesizes accumulated flat screens into the app-level UX map + per-story `ux.md` |
-| 5 | **Tech Architect** | `tech-architect.md` | ✋ Interactive | `/sdlc-tech` | Designs backend + frontend; emits typed contract, schema, test charter, threat model |
-| 6 | **Build engine** | `build-engine.md` | ⚙ Autonomous | `/sdlc-build <story> <layer>` | Implements code/tests/migrations for `layer ∈ {be, fe}`; opens a PR |
-| 7 | **Verify engine** | `verify-engine.md` | ⚙ Autonomous | `/sdlc-verify <story> <layer>` | Builds coverage matrix from test charter; runs suite; merges on green |
-| 8 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security <story>` | Authorized testing of the threat-model pain points; confirmed findings block merge |
-| 9 | **Administrator** | _(service)_ | Deterministic | _(invoked via HTTP POST)_ | The only `gh` caller; executes all board mutations at every stage transition |
+| 5 | **Scorer** | `scorer.md` | ✋ Interactive (batch) | `/sdlc-score` | After UX: scores epics and writes the **epic-level MVP roadmap** (`docs/mvp_roadmap.md`); tags epics `mvp:<wave>` |
+| 6 | **Tech Architect** | `tech-architect.md` | ✋ Interactive | `/sdlc-tech` | Designs backend + frontend; emits typed contract, schema, test charter, threat model. **Does not advance** — hands to the critic. |
+| 7 | **Design Critic** | `design-critic.md` | 🔍 Independent gate | `/sdlc-tech-review` | Fresh-context adversarial review of `tech.md` vs `spec.md`; **owns the `tech→dev` advance + `flag_security`** on a clean pass |
+| 8 | **Build engine** | `build-engine.md` | ⚙ Autonomous | `/sdlc-build <story> <layer>` | Implements code/tests/migrations for `layer ∈ {be, fe}`; opens a PR |
+| 9 | **Verify engine** | `verify-engine.md` | ⚙ Autonomous | `/sdlc-verify <story> <layer>` | Coverage matrix from test charter; **reviews the diff**; **hard AC-coverage gate**; runs suite; merges on green |
+| 10 | **Security** | `security.md` | ⚙ Autonomous (risk-triggered) | `/sdlc-security <story>` | Authorized testing of the threat-model pain points; confirmed findings block merge |
+| 11 | **Administrator** | _(service)_ | Deterministic | _(invoked via HTTP POST)_ | The only `gh` caller; executes all board mutations and owns the context issue; can create a new project repo |
 
-The **Tech gate is the pivot**: it is the last human gate and the first to emit machine-enforceable outputs (typed contract, threat-model flag, test charter). Everything after it is autonomous because the contract is locked there.
+The **Tech gate is the pivot**: it emits the machine-enforceable outputs (typed contract, threat-model flag, test charter). Because everything after it is autonomous, the contract is **independently reviewed by the Design Critic** before it locks — that gate is what makes the downstream autonomy safe.
+
+### Out-of-pipeline helpers
+
+These run on demand and are **never** board stages:
+
+| Agent | File | Command | Purpose |
+|---|---|---|---|
+| **Integration Researcher** | `integration-researcher.md` | `/sdlc-research <service>` | Deep web research on a third-party integration; writes `context/service_documentations/integrations/<service>.md`. No `gh`, no board. |
+| **Optimizer** | `optimizer.md` | `/sdlc-optimize <pre-dev\|post-dev>` | **Advisory only — makes no changes.** Reports token-reduction opportunities + effort/team-capacity estimates at two checkpoints (before any coding; after BE/FE dev). Writes only `docs/optimization/<checkpoint>.md`. |
+
+Plus the one-time bootstrap agent **Init** (`init.md`, `/sdlc-init`).
 
 ---
 
@@ -69,13 +95,14 @@ The **Tech gate is the pivot**: it is the last human gate and the first to emit 
 ```
 /sdlc-prd
 ```
-Interview-driven. Produces `context/prd.md`; seeds `context/project_idea.md` and a `context/business_logic.md` skeleton.
+Interview-driven. Produces `context/prd.md`; seeds `context/project_idea.md` and a `context/business_logic.md` skeleton. It does **not** create stories. For a brand-new project, the project repo is created right after the PRD is approved (see `/sdlc-init`).
 
-**Stage 1 — Epic curation.** Drop raw stories at `backlog/raw/<source>.md`, then:
+**Stage 1 — Epic curation (top-down).**
 ```
-/sdlc-epic <source>.md         # or: /sdlc-epic all
+/sdlc-epic                     # default: derive epics + stories from the PRD
+/sdlc-epic <source>.md         # bottom-up from a human-authored raw file (or: all)
 ```
-Produces `backlog/epics/epic_<slug>.md`. The Administrator registers each epic and its proposed story sub-issues on the board (`stage:epic` / `stage:ba`).
+By default the Curator reads `context/prd.md`, **forms epics first**, then **generates the user stories under each epic** (writing `backlog/epics/epic_<slug>.md` and a record at `backlog/raw/from_prd.md`). The Administrator registers each epic and its stories on the board (`stage:epic` / `stage:ba`).
 
 **Stage 2 — Business Analysis.** Take a story from an epic (or propose one directly):
 ```
@@ -83,11 +110,11 @@ Produces `backlog/epics/epic_<slug>.md`. The Administrator registers each epic a
 ```
 Produces `stories/us_<slug>/spec.md`. The Administrator advances the story to `stage:ux`.
 
-**Stack — pick once, after your first story clears BA.**
+**Stack — the gate after BA, before UX.**
 ```
 /sdlc-stack
 ```
-Interview-driven; runs **once per project**. Chooses the product stack (languages, frameworks, DB, the test + DB-setup commands) honoring the PRD's stack constraints, and writes the **Stack** section of this file. Until it runs, the build/verify/security agents abort by design. UX and Tech can proceed in parallel — only build needs the stack.
+Interview-driven; runs **once per project** as a pipeline **gate**: the first story cannot advance past BA into UX until the stack is chosen. Chooses the product stack (languages, frameworks, DB, the test + DB-setup commands) honoring the PRD's stack constraints, writes the **Stack** section of this file, and records the decision on the board (and in the context issue) via the Administrator. Until it runs, the build/verify/security agents abort by design.
 
 **Stage 3 — UX Planning.**
 ```
@@ -95,11 +122,29 @@ Interview-driven; runs **once per project**. Chooses the product stack (language
 ```
 Produces/updates `ux/app_map.md` (durable, append-only app-level map) and `stories/us_<slug>/ux.md`. The Administrator advances to `stage:tech`.
 
+**Scorer — MVP roadmap (batch, after UX).**
+```
+/sdlc-score
+```
+After UX has shaped the screens, the Scorer ranks the **epics** by value vs effort/risk/dependencies and writes the epic-level MVP roadmap to `docs/mvp_roadmap.md`, ordering epics into **MVP / Wave 2 / Wave 3**. It tags each epic with an `mvp:<wave>` label via the Administrator. This informs which epics' stories you take through Tech and build first.
+
 **Stage 4 — Tech Design.**
 ```
 /sdlc-tech us_<slug>
 ```
-Reads `stories/us_<slug>/spec.md` and `stories/us_<slug>/ux.md`. Produces `stories/us_<slug>/tech.md` (typed contract + schema + test charter + threat model). Also auto-appends to `context/service_documentations/<service>.md` for any new public APIs / events / cross-service deps. The Administrator advances to `stage:dev` and sets `security-required` if the story is sensitive.
+Reads `stories/us_<slug>/spec.md` and `stories/us_<slug>/ux.md`. Produces `stories/us_<slug>/tech.md` (typed contract + schema + test charter + threat model) and `context_pack.md`. Also auto-appends to `context/service_documentations/<service>.md` for any new public APIs / events / cross-service deps. It runs an author self-review but **does not advance the board** — it hands off to the independent design review.
+
+**Design review — the independent gate (before any code).**
+```
+/sdlc-tech-review us_<slug>
+```
+A fresh-context critic that did **not** write the design reviews `tech.md` against `spec.md`: AC/EDGE coverage, contract completeness, concurrency vs golden races, threat-model correctness (catching an under-set sensitivity flag), schema safety, multi-tenancy, idempotency. Writes `stories/us_<slug>/tech_review.md`. On **block**, you re-run `/sdlc-tech` to fix; on **pass**, the critic emits `advance(tech→dev)` + `flag_security` (the advance the architect deliberately doesn't own). This independent gate is what makes the downstream autonomy safe.
+
+**Optimizer — pre-dev advice (recommended, before any coding).**
+```
+/sdlc-optimize pre-dev
+```
+With all design done and before build starts, the Optimizer **advises** (it changes nothing): where context loading can be trimmed to save tokens, and an effort + team-capacity estimate so you can plan the build waves. Writes `docs/optimization/pre-dev.md`.
 
 **Stage 5 — Build (backend, then frontend).**
 ```
@@ -122,11 +167,19 @@ Builds a coverage matrix from the test charter; fills gaps; runs suite. On green
 ```
 Runs only when `security-required` is set. Confirmed findings block merge and loop `stage:security → stage:dev`. Re-runs after the dev fix.
 
-**Anytime:**
+**Optimizer — post-dev advice (after BE/FE development).**
 ```
-/sdlc-status
+/sdlc-optimize post-dev
 ```
-Pipeline dashboard — reads the board and reports counts per stage.
+After the lanes are built, the Optimizer **advises** again (no changes): realised vs estimated effort, capacity learnings for the next wave, and any remaining token-loading cleanups. Writes `docs/optimization/post-dev.md`.
+
+**Anytime / out of pipeline:**
+```
+/sdlc-status                   # pipeline dashboard — board counts per stage
+/sdlc-research <service>       # deep research on a third-party integration → context/.../integrations/<service>.md
+/sdlc-optimize <pre-dev|post-dev>   # advisory token + capacity report
+```
+`/sdlc-research` and `/sdlc-optimize` are **not** pipeline stages — they run on demand and never touch the board.
 
 ---
 
@@ -141,9 +194,10 @@ stories/us_<slug>/
   spec.md          — Business Analyst: story spec, ACs, flat screen list
   ux.md            — UX Planner: per-story UX delta (screen flows, component decisions)
   tech.md          — Tech Architect: typed contract, schema/migrations, test charter, threat model
-  test_plan.md     — Verify Engine: coverage matrix + run results
+  tech_review.md   — Design Critic: independent review verdict + findings (gates tech→dev)
+  context_pack.md  — pre-digested per-service domain slice (read by build/verify/security instead of full business_logic.md)
+  test_plan.md     — Verify Engine: coverage matrix, code-review findings, run results
   security.md      — Security Agent: findings (only when story is sensitive)
-  context_pack.md  — pre-digested per-service domain slice (replaces full re-reads of business_logic.md)
 ```
 
 A story's stage is read from the board label (`stage:*`); the shard folder never changes.
@@ -156,8 +210,10 @@ Labels are the **canonical vocabulary**. Agents reference them by exact name. **
 
 | Axis | Labels |
 |---|---|
-| `stage:` | `prd`, `epic`, `ba`, `ux`, `tech`, `dev`, `test`, `security`, `blocked`, `done` |
+| `stage:` | `prd`, `epic`, `ba`, `stack`, `ux`, `tech`, `dev`, `test`, `security`, `blocked`, `done` |
 | `lane:` | `be`, `fe` |
+| `type:` | `epic`, `user-story`, `context` |
+| `mvp:` | `mvp`, `wave-2`, `wave-3` (set by the Scorer on epics) |
 
 **`stage:backlog` is removed in V2.** Stories are born at `stage:ba` (registered by the Curator via the Administrator). Epics carry `stage:epic`. Pre-dev stories carry no `lane:` label (set at the dev/test boundary when the Administrator calls `set_lane`). `stage:blocked` is the loop-escalation target when an agent exceeds `MAX_ROUNDS` feedback loops.
 
@@ -180,6 +236,9 @@ The Administrator exposes a fixed operation set:
 | `flag_security(story, sensitive)` | Tech emits threat model |
 | `gate_merge(story)` | Before `→done` — verifies all required CI checks are green |
 | `epic_close_check(epic)` | A story reaches `done` |
+| `register_context` / `update_context(section)` | Creates and keeps fresh the pinned `📋 Project Context` issue (Problem / Capabilities / Stack / Epics / MVP roadmap / Decisions) |
+| `set_mvp_wave(epic, wave)` | Scorer tags an epic with its MVP roadmap wave |
+| `create_project(repo)` | New-project bootstrap — creates the repo + board + labels (only for brand-new products) |
 
 **Invariants (all mechanically enforced):**
 
@@ -207,14 +266,17 @@ See `administrator/README.md` for the full HTTP API, request envelope schema, an
 | `context/business_logic.md` | Human-owned (agent edits gated) | The deep domain doc every agent loads |
 | `context/service_mapping.md` | Human (architecture session) | Master service decomposition — read-only to agents |
 | `context/service_documentations/<svc>.md` | Append-only by Curator, BA, Tech; humans elsewhere | Per-service detail files |
+| `context/service_documentations/integrations/<svc>.md` | Integration Researcher (`/sdlc-research`) | Third-party integration research dossiers |
 | `context/architecture/` | Humans | Diagrams (e.g. `service-dependencies.png`) |
 | `ux/app_map.md` | UX Planner (durable, append-only) | App-level UX map: journeys, routes, nav, endpoint bindings |
 | `stories/us_<slug>/` | See artifact table above | All artifacts for one story — stable path for its entire life |
-| `backlog/raw/` | Humans | Raw story dumps (input to Epic Curator) |
-| `backlog/epics/` | Epic Curator | One `.md` per epic |
+| `backlog/raw/` | Humans (and `from_prd.md` written by the Curator) | Raw story dumps; `from_prd.md` is the Curator's generated record |
+| `backlog/epics/` | Epic Curator | One `.md` per epic (epics + their generated stories) |
+| `docs/mvp_roadmap.md` | Scorer (`/sdlc-score`) | Epic-level MVP roadmap (release waves) |
+| `docs/optimization/<checkpoint>.md` | Optimizer (`/sdlc-optimize`) | Advisory token + capacity reports (advisory only) |
 | `administrator/` | This repo | Administrator service (`server.mjs`, schema, `.env.example`) |
-| `.claude/agents/` | This repo | Agent definition files (kebab-case, 10 total) |
-| `.claude/commands/` | This repo | Slash commands (kebab-case, 11 total) |
+| `.claude/agents/` | This repo | Agent definition files (kebab-case, 14 total incl. `init.md`) |
+| `.claude/commands/` | This repo | Slash commands (kebab-case, 15 total) |
 | `docs/` | This repo | `v2_sdlc_plan.md`, `v2_board_setup.md`, other reference docs |
 | `services/<svc>/` | Build engine (backend) | Backend product code — once stack is picked |
 | `apps/web/modules/<svc>/` | Build engine (frontend) | Frontend product code — once stack is picked |
