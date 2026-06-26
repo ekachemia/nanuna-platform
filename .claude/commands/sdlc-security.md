@@ -29,7 +29,7 @@ The security agent tracks feedback-loop rounds in `stories/<story_id>/security.m
 
 ## Authorized scope
 
-Testing is scoped to **{{PRODUCT_NAME}}'s own services only**. The agent will never test third-party systems, exfiltrate production data, or touch production unless explicitly authorized in `CLAUDE.md`. Out-of-scope vectors are documented but not attempted.
+Testing is scoped to **Nanuna's own services only**. The agent will never test third-party systems, exfiltrate production data, or touch production unless explicitly authorized in `CLAUDE.md`. Out-of-scope vectors are documented but not attempted.
 
 ## Never
 

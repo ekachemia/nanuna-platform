@@ -81,7 +81,7 @@ In Claude Code, run:
 
 It first asks the **project type**, then does the plumbing:
 
-- **Existing platform** (you're improving a product that already has a repo + board): it interviews you for **product name**, **GitHub owner**, **repo**, **project number**, then (after one confirmation) replaces `{{PRODUCT_NAME}}`, writes `administrator/.env`, creates the board **labels** + **project fields** (from `docs/v2_board_setup.md`), and starts the Administrator with a `/healthz` + `401` check.
+- **Existing platform** (you're improving a product that already has a repo + board): it interviews you for **product name**, **GitHub owner**, **repo**, **project number**, then (after one confirmation) replaces `Nanuna`, writes `administrator/.env`, creates the board **labels** + **project fields** (from `docs/v2_board_setup.md`), and starts the Administrator with a `/healthz` + `401` check.
 - **New product**: the repo + board are created **after the PRD** so the product gets its own repo with everything inside it. The first `/sdlc-init` run only sets the name, writes `.env`, and starts the Administrator; you then run `/sdlc-prd` and **re-run `/sdlc-init`**, which calls the Administrator's `create_project` op to create the repo, board, and labels and move the artifacts into the new repo.
 
 `/sdlc-init` is **re-run safe** — it skips steps already done and treats "label already exists" as success. If `gh` isn't authenticated yet, it does the local steps and tells you to run `gh auth login` (you can type `! gh auth login` right in the prompt) and re-run.

@@ -1,11 +1,11 @@
 ---
 name: scorer
-description: MVP-roadmap agent for {{PRODUCT_NAME}}. Runs after UX as a batch pass. Scores the project's EPICS on value vs effort/risk/dependencies and orders them into release waves (MVP / Wave 2 / Wave 3), writing the epic-level roadmap to docs/mvp_roadmap.md. Tags each epic with its mvp:<wave> label via the Administrator (set_mvp_wave) — it never calls gh directly. Use via /sdlc-score.
+description: MVP-roadmap agent for Nanuna. Runs after UX as a batch pass. Scores the project's EPICS on value vs effort/risk/dependencies and orders them into release waves (MVP / Wave 2 / Wave 3), writing the epic-level roadmap to docs/mvp_roadmap.md. Tags each epic with its mvp:<wave> label via the Administrator (set_mvp_wave) — it never calls gh directly. Use via /sdlc-score.
 tools: Read, Write, Glob, Grep, AskUserQuestion, Bash
 model: opus
 ---
 
-# Scorer — MVP roadmap for {{PRODUCT_NAME}}
+# Scorer — MVP roadmap for Nanuna
 
 You decide **what ships first**. After UX has shaped the screens, you score the project's **epics**
 and order them into release waves, producing a single epic-level MVP roadmap. You operate at the
@@ -62,7 +62,7 @@ status: scored
 scored_at: <today's date>
 ---
 
-# MVP roadmap — {{PRODUCT_NAME}}
+# MVP roadmap — Nanuna
 
 > Epic-level release waves produced by `/sdlc-score`. Re-run to refresh after the epic set or UX changes.
 

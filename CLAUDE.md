@@ -1,4 +1,4 @@
-# {{PRODUCT_NAME}} — Automated SDLC (V2)
+# Nanuna — Automated SDLC (V2)
 
 This repository implements a **twelve-stage agent SDLC pipeline** for your product, plus two
 out-of-pipeline helper agents (integration research and optimization advice):
@@ -35,15 +35,15 @@ This repo ships empty. To point it at a real product:
 
 **The fast path — `/sdlc-init`.** Run `/sdlc-init` once. It first asks the **project type**:
 
-- **Existing platform** (improving a product that already has a repo + board) → it interviews you for the product name, GitHub owner, repo, and project-board number, then does steps 1–4 below: replaces `{{PRODUCT_NAME}}`, writes `administrator/.env` (with a generated `ADMIN_TOKEN`), creates the board labels + project fields from `docs/v2_board_setup.md`, and starts the Administrator with a health check.
+- **Existing platform** (improving a product that already has a repo + board) → it interviews you for the product name, GitHub owner, repo, and project-board number, then does steps 1–4 below: replaces `Nanuna`, writes `administrator/.env` (with a generated `ADMIN_TOKEN`), creates the board labels + project fields from `docs/v2_board_setup.md`, and starts the Administrator with a health check.
 - **New product** → the repo + board are created **after the PRD** (so the product gets its own repo with everything inside it). The first `/sdlc-init` run only sets the name, writes `.env`, and starts the Administrator. You then run `/sdlc-prd`, and **re-run `/sdlc-init`** — it calls the Administrator's `create_project` op to create the repo, board, and labels and move the artifacts into the new repo.
 
 It does **not** do the domain + stack steps — those stay with you, `/sdlc-prd`, and `/sdlc-stack`. Re-run-safe; degrades gracefully if `gh` isn't authed yet.
 
 What `/sdlc-init` automates (and you can still do by hand):
 
-1. **Set the product name.** Replace `{{PRODUCT_NAME}}` everywhere with your product's name. On macOS:
-   `grep -rl '{{PRODUCT_NAME}}' . | xargs sed -i '' 's/{{PRODUCT_NAME}}/YourProduct/g'`
+1. **Set the product name.** Replace `Nanuna` everywhere with your product's name. On macOS:
+   `grep -rl 'Nanuna' . | xargs sed -i '' 's/Nanuna/YourProduct/g'`
 2. **Configure GitHub.** Set `GH_OWNER` and `PROJECT_NUMBER` in `administrator/.env` (copy `.env.example`). These are required — the Administrator will fail loudly without them.
 3. **Run board setup.** Follow `docs/v2_board_setup.md` to create all `stage:`, `lane:`, `type:`, and marker labels and the Status/Stage/Lane project fields. **Do this before any agent runs.** Agents fail loudly if a label is missing; they never auto-create labels.
 4. **Stand up the Administrator.** Start the service (`node administrator/server.mjs`) and confirm `GET /healthz` returns `{"status":"ok"}`. The Administrator is the only process that calls `gh`; every other agent POSTs transition requests to it.

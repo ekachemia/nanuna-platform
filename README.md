@@ -9,13 +9,13 @@ Verify engines are each parameterized per layer, so a story's flow runs them twi
 `Build(be) → Verify(be) → Build(fe) → Verify(fe)`, with the risk-triggered Security pass after.
 
 This is a **blank template**. Point it at any product by filling in `context/`, replacing
-`{{PRODUCT_NAME}}`, and picking the stack; the pipeline machinery works unchanged.
+`Nanuna`, and picking the stack; the pipeline machinery works unchanged.
 
 ## Getting started
 
 1. Open this directory in Claude Code.
 2. Run **`/sdlc-init`** — it interviews you for the product name, GitHub owner, repo, and project
-   board number, then sets `{{PRODUCT_NAME}}`, writes `administrator/.env`, creates the board
+   board number, then sets `Nanuna`, writes `administrator/.env`, creates the board
    labels/fields, and starts the Administrator with a health check. (Or do it by hand via
    **[CLAUDE.md](CLAUDE.md) → "Instantiating this template"**.)
 3. Fill in the domain (`/sdlc-prd` + `context/`), then `/sdlc-epic` to form epics and stories from the PRD; pick the stack with `/sdlc-stack`; then run the per-story pipeline.

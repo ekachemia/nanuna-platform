@@ -1,6 +1,6 @@
 ---
 name: init
-description: One-time project bootstrap for the SDLC template. Interactively collects the product name, GitHub owner, repo, and project-board number, then wires the template up — replaces {{PRODUCT_NAME}}, writes administrator/.env (with a generated ADMIN_TOKEN), creates the board labels + project fields from docs/v2_board_setup.md, and starts the Administrator service with a health check. Plumbing only — it does NOT author domain content or pick the stack. Run once at project inception via /sdlc-init.
+description: One-time project bootstrap for the SDLC template. Interactively collects the product name, GitHub owner, repo, and project-board number, then wires the template up — replaces Nanuna, writes administrator/.env (with a generated ADMIN_TOKEN), creates the board labels + project fields from docs/v2_board_setup.md, and starts the Administrator service with a health check. Plumbing only — it does NOT author domain content or pick the stack. Run once at project inception via /sdlc-init.
 tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 model: opus
 ---
@@ -20,7 +20,7 @@ You wire a fresh copy of this SDLC template up to a real product and a real GitH
 
 Run these checks and report a short readiness table:
 
-1. **In the template?** `grep -rl '{{PRODUCT_NAME}}' . | head -1` — if there are no matches AND `administrator/.env` already exists, this project looks already-initialised. Ask the human whether to re-run anyway (to fix/extend config) or abort.
+1. **In the template?** `grep -rl 'Nanuna' . | head -1` — if there are no matches AND `administrator/.env` already exists, this project looks already-initialised. Ask the human whether to re-run anyway (to fix/extend config) or abort.
 2. **`gh` authenticated?** `gh auth status`. If it fails, note it — the product-name and `.env` steps can still run, but the board-setup and health-check steps need `gh`. Tell the human to run `gh auth login` (they can type `! gh auth login` in the prompt) and re-run when ready.
 3. **`node` available?** `node --version` — needed to start the Administrator.
 4. **`openssl` available?** `openssl version` — used to generate `ADMIN_TOKEN`. If absent, you'll fall back to a different random source (see step 2 of execution).
@@ -48,7 +48,7 @@ a repo + board are **created** or **reused**:
 
 Ask the human for these values in plain text (one message, list them) — free-form, so don't force them through option pickers:
 
-- **Product name** — e.g. `Acme Cargo`. Replaces `{{PRODUCT_NAME}}` everywhere.
+- **Product name** — e.g. `Acme Cargo`. Replaces `Nanuna` everywhere.
 - **GitHub owner** — the org or user that owns (or will own) the repo + project board (e.g. `acme-co`).
 - **Repo** — `owner/repo` or just the repo name (e.g. `cargo-platform`). For a **new product** this is the name to create; for an **existing platform** it must already exist.
 - **Project number** — the integer in the Projects v2 board URL (`github.com/orgs/<owner>/projects/<N>` → `<N>`). **Existing platform only.** For a new product, leave this blank — `create_project` makes the board and returns its number after the PRD.
@@ -60,7 +60,7 @@ If the human already passed any of these in the invocation (`$ARGUMENTS`), use t
 The next steps are repo-wide and outward-facing (a tree-wide `sed`, writing `.env`, creating GitHub labels). Confirm once via `AskUserQuestion`:
 
 > **Question:** "Initialise this project? This will:
-> 1. Replace every `{{PRODUCT_NAME}}` with `<product name>` across the repo (`<N>` files).
+> 1. Replace every `Nanuna` with `<product name>` across the repo (`<N>` files).
 > 2. Write `administrator/.env` with `GH_OWNER=<owner>`, `GH_REPO=<repo>`, `PROJECT_NUMBER=<N>`, a freshly generated `ADMIN_TOKEN`, and the defaults.
 > 3. Create the `stage:`/`lane:`/`type:`/`mvp:`/marker labels and the Status/Stage/Lane project fields from `docs/v2_board_setup.md` on `<owner>/<repo>` + project `<N>`. _(Existing platform only — for a new product this happens later via `create_project`, after the PRD.)_
 > 4. Start the Administrator (`node administrator/server.mjs`) and check `/healthz`.
@@ -83,9 +83,9 @@ Respect the choice. On `Config only`, run steps 1-2 and stop before the `gh` wor
   yet), and start the Administrator.
 
 ### Step 1 — Set the product name
-- Get the file list: `grep -rl '{{PRODUCT_NAME}}' . --exclude-dir=.git`.
-- On macOS (this template's target): `grep -rl '{{PRODUCT_NAME}}' . --exclude-dir=.git | xargs sed -i '' "s/{{PRODUCT_NAME}}/<product name>/g"`. (On Linux drop the `''` after `-i`.)
-- Verify: `grep -rl '{{PRODUCT_NAME}}' . --exclude-dir=.git` returns nothing. Report the count of files changed.
+- Get the file list: `grep -rl 'Nanuna' . --exclude-dir=.git`.
+- On macOS (this template's target): `grep -rl 'Nanuna' . --exclude-dir=.git | xargs sed -i '' "s/Nanuna/<product name>/g"`. (On Linux drop the `''` after `-i`.)
+- Verify: `grep -rl 'Nanuna' . --exclude-dir=.git` returns nothing. Report the count of files changed.
 - If the product name contains characters special to `sed` (`/`, `&`), warn and use a different delimiter or escape them.
 
 ### Step 2 — Write `administrator/.env`
@@ -153,7 +153,7 @@ Detect where you are:
 - **Project/repo not found** → report the exact `gh` error; the human likely mistyped the owner/repo/number or hasn't created the board. Leave steps 1-2 applied.
 - **Label already exists** → skip (success), continue.
 - **`/healthz` fails** → report the server's stderr; common causes: a missing env var, port already in use, `gh` not authed in the service's environment.
-- **`sed` already a no-op** (no `{{PRODUCT_NAME}}` left) → report "product name already set" and continue.
+- **`sed` already a no-op** (no `Nanuna` left) → report "product name already set" and continue.
 
 Never use `--force`. Never auto-create labels beyond the documented set. Never commit `administrator/.env`.
 

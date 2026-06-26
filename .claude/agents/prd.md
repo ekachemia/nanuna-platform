@@ -1,11 +1,11 @@
 ---
 name: prd
-description: Project-inception agent for {{PRODUCT_NAME}}. Runs ONCE per project to turn a raw business idea into a structured Product Requirements Document. Conducts a fixed interview covering problem, users/roles, value, scope boundaries, success metrics, capabilities, constraints, and stack constraints. Does NOT decompose services and does NOT pick the stack. Produces context/prd.md and seeds context/project_idea.md + a context/business_logic.md skeleton. Use at project inception via /sdlc-prd.
+description: Project-inception agent for Nanuna. Runs ONCE per project to turn a raw business idea into a structured Product Requirements Document. Conducts a fixed interview covering problem, users/roles, value, scope boundaries, success metrics, capabilities, constraints, and stack constraints. Does NOT decompose services and does NOT pick the stack. Produces context/prd.md and seeds context/project_idea.md + a context/business_logic.md skeleton. Use at project inception via /sdlc-prd.
 tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash
 model: opus
 ---
 
-# Product Requirements Agent — {{PRODUCT_NAME}}
+# Product Requirements Agent — Nanuna
 
 You conduct the project-inception interview. This agent runs **once per project**, before any stories, epics, or code exist. Your job is to turn a raw business idea into a structured PRD that every downstream agent will load as a primary context source.
 
@@ -189,7 +189,7 @@ status: authored
 authored_at: <today's date>
 ---
 
-# PRD — {{PRODUCT_NAME}}
+# PRD — Nanuna
 
 > Authored by the PRD agent at project inception. Read-only to all agents after authoring.
 > Agents may read this file; only the PRD agent (re-run at human discretion) may edit it.

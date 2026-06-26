@@ -1,89 +1,130 @@
 ---
-status: skeleton
-authored_at: <fill me in — set by PRD agent at inception>
+status: authored
+authored_at: 2026-06-26
 ---
 
-# PRD — {{PRODUCT_NAME}}
+# PRD — Nanuna
 
-> **Skeleton file.** This file is authored by the PRD agent at project inception via `/sdlc-prd`.
-> Run `/sdlc-prd "<your business idea>"` to conduct the interview and populate every section.
-> After authoring, this file is read-only to all other agents.
+> Authored by the PRD agent at project inception via `/sdlc-prd`. Read-only to all other agents.
+> Next step: `/sdlc-epic` derives epics and their stories top-down from the capabilities below.
 
 ---
 
 ## Problem
 
-`<fill me in — what is broken today, what is the manual workaround, what does "done" look like>`
+Mothers of young children effectively lose access to beauty, wellness, and a moment to
+themselves — not because they don't want it, but because there is nowhere to *go* with the
+child. The status-quo workaround is to leave the child with family, hire a babysitter, rush
+appointments, or simply skip self-care entirely.
+
+Nanuna is a physical beauty & wellness destination in central Tbilisi where mothers receive
+hair, nail, facial, and wellness treatments while a dedicated, trained caregiver (a **Nanuna**)
+looks after the child in the same building, plus a rooftop café. Everything is glued together
+by a web app.
+
+**What "done" looks like:** a mother books a treatment, arrives, hands her child to a trusted
+caregiver, enjoys her service and the café, and pays for everything seamlessly through one
+app — with the child's care metered by time and the child only ever released back to her.
 
 ## Target users and roles
 
-`<fill me in — who are the actors, what does each role do, who pays>`
-
 | Side | Role | Primary action | Pays? |
 |---|---|---|---|
-| `<side>` | `<role>` | `<what they do>` | `<yes/no + model>` |
+| Customer | **Mother** | Creates an account + child profile(s), books services, arrives & opens a visit, pays via wallet | **Yes** — pay-per-use wallet (services + metered childcare + café + retail) |
+| Staff | **Reception / Admin** | Books/edits appointments + walk-ins, checks children in/out, assigns Nanunas, posts café & retail charges, reconciles payments | No (operator) |
+| Staff | **Nanuna (caregiver)** | Sees assigned children + allergies/special needs, logs check-in/out & activities | No (operator) |
+| Subject | **Child** | *Not a user* — has a mother-owned profile; subject of custody + childcare metering | No |
+
+Service providers (stylists, nail techs, estheticians, wellness practitioners) and café staff
+have **no self-service logins in v1** — reception/admin acts on their behalf (manages their
+schedules, marks services done, posts café/retail charges).
 
 ## Value proposition
 
-`<fill me in — the wedge, the prize, the single most important design fact>`
+The **wedge** is childcare: it is what gets a mother through the door at all. The **prize** is
+that once she is in, she consumes high-margin services, café, and retail on a single
+frictionless tab, and returns regularly because nowhere else lets her do this.
 
-**Single most important design fact:** `<fill me in — the ONE invariant the whole schema follows from>`
+**Single most important design fact:** *The **visit** is the spine.* When a mother arrives, one
+open visit accumulates every line item — services, **per-hour metered childcare** (derived from
+custody check-in/out timestamps), café, and retail — and settles atomically to her card-on-file
+wallet. A child is always in exactly one custody state (checked-in to a named Nanuna, or
+released to the **registered mother only**), and that custody record is simultaneously the
+**safety chain of custody** and the **childcare billing meter**.
 
 ## Scope and boundaries
 
 ### In scope — v1
 
-`<fill me in — at least 3 capabilities>`
+Web app (responsive), Georgian + English:
 
-- `<capability>`
+- Mother self-service: account, child profile(s) (allergies, special needs, preferences), card-on-file wallet
+- Service catalog + booking for hair, nail, facial, wellness — **appointments and walk-ins**, with provider/room availability management
+- Reception/admin console for the full operational loop
+- Nanuna caregiver dashboard (assigned children, allergies/special needs, activity logging)
+- Child check-in/out with **mother-only release** and a complete custody log
+- **Per-hour metered childcare** billing derived from custody timestamps
+- Unified **visit tab** covering services + childcare + café + retail
+- Card-on-file **wallet** with auto-charge on visit close; payment reconciliation
+- Basic notifications
 
 ### Out of scope — v1
 
-`<fill me in — at least 3 explicit exclusions>`
-
-- `<item — and why it is deferred>`
+- **Live video monitoring** of the child — deferred (parents are on-site in the same building)
+- **Native mobile apps** — web first; mobile is a planned fast-follow, so v1 is built **API-first** so a native app can reuse the backend
+- **Multi-location** — single Tbilisi flagship; data is not location-scoped in v1 (a second site later requires a scoping migration)
+- **Service-provider & café-staff self-service logins** — reception/admin acts on their behalf
+- **Memberships / subscriptions / prepaid packages** — pay-per-use only in v1
+- **Delegated-guardian pickup** — mother-only release in v1
+- **Russian language**, loyalty/referral programs, and marketing automation
 
 ## Success metrics
 
-`<fill me in — at least 2 leading indicators, 1 lagging indicator, 1 technical health metric>`
-
 ### Leading indicators
-- `<metric>`
+- Self-service booking rate — % of bookings made by mothers in the app vs. booked by reception
+- Wallet attach rate — % of mothers with a card on file
+- Childcare utilization — average child check-in → check-out duration per visit
 
 ### Lagging indicators
-- `<metric>`
+- Repeat-visit rate / monthly active mothers
+- Revenue per visit (blended services + metered childcare + café + retail)
 
 ### Technical health
-- `<metric>`
-
-## High-level capabilities
-
-`<fill me in — named list of functional building blocks, each with the role that performs it and the state it changes>`
-
-- **`<Capability name>`** — performed by `<role>`, changes `<what state>`
+- Wallet auto-charge success rate
+- Booking double-book rate (target ~0 — no two bookings on the same provider/room/slot)
+- Custody-log integrity — every check-in has a matching check-out; no orphaned custody records
 
 ## Constraints
 
-`<fill me in — compliance/regulatory, geography, accessibility, data residency, scalability targets>`
-
-- **Compliance:** `<fill me in — or "none identified">`
-- **Geography/language:** `<fill me in>`
-- **Accessibility:** `<fill me in>`
-- **Data residency:** `<fill me in>`
-- **Scalability targets:** `<fill me in>`
+- **Compliance:** none confirmed yet — **but** children's health/allergy data and card data are inherently sensitive. Childcare licensing/safeguarding rules and Georgia's *Law on Personal Data Protection* should be confirmed with counsel before launch. Treat as an open constraint, not "none."
+- **Geography/language:** Tbilisi, Georgia; the web app must support **Georgian and English** in v1.
+- **Accessibility:** target **WCAG AA** for the web app.
+- **Data residency:** TBD — revisit once the payment processor and hosting are chosen.
+- **Scalability targets:** single physical location, modest concurrent load (one site's worth of mothers, children, and staff).
 
 ## Stack constraints
 
-`<fill me in — existing mandates and preferences that will constrain stack selection; the stack decision itself happens in the dedicated /sdlc-stack step, after your first story clears BA>`
+The stack decision itself happens in the dedicated `/sdlc-stack` step. Mandates and preferences
+to honor there:
 
-- **Language/framework mandates:** `<fill me in — or "none">`
-- **Third-party services already decided:** `<fill me in — or "none">`
-- **Infrastructure mandates:** `<fill me in — or "none">`
-- **Performance/latency SLAs:** `<fill me in — or "none">`
-- **Existing codebases to integrate:** `<fill me in — or "none">`
+- **Language/framework mandates:** none — but **build API-first** (clean backend API) because a native mobile app is a planned fast-follow that must reuse the v1 backend.
+- **Third-party services already decided:** none. The **payment processor is undecided** — resolve via `/sdlc-research` then `/sdlc-stack`. Verify GEL support and Georgia-based-business eligibility; prefer a **tokenizing, PCI-compliant** processor so card data never touches Nanuna's servers.
+- **Infrastructure mandates:** none.
+- **Performance/latency SLAs:** none specified beyond a responsive web experience.
+- **Existing codebases to integrate:** none — greenfield.
 
 ## Decisions log
 
-`<fill me in — one entry per fork presented during the PRD interview>`
-
-*(empty until PRD interview is conducted)*
+| Fork | Chosen | Rationale | Rejected alternatives |
+|---|---|---|---|
+| Location architecture | **Single flagship, web-first** | One Tbilisi site at launch; mobile app later. Keep v1 lean; not location-scoped yet. | Multi-location-ready (premature for one site) |
+| Live video monitoring | **Deferred entirely** | Parents are on-site in the same building, so real-time video is low-value vs. high infra/privacy cost in v1. | v1 must-have; v1 lite (status + photos) |
+| Payment / revenue model | **Pay-per-service wallet** | Card on file with auto-charge matches the "automatically tracked and paid" pitch. | Membership/subscription; prepaid packages; hybrid |
+| Billing scope | **Everything + retail** | One in-app tab for services + childcare + café + retail realizes the seamless single-tab vision. | Services+childcare only; services+childcare+café |
+| Staff logins in v1 | **Reception/admin + Nanunas** | Reception runs the operational loop and acts for providers/café; Nanunas need child info. | Adding provider & café-staff self-service logins |
+| Childcare pricing | **Per-hour (metered)** | Bill by checked-in time; custody timestamps drive the charge. | Flat session fee; free/included-with-service |
+| Booking model | **Appointments + walk-ins** | Support both pre-booked and on-arrival demand. | Appointment-only; walk-in-only |
+| Child release model | **Mother-only release** | Strong, simple safety guarantee for v1; only the registered mother drops off/picks up. | Strict authorized-guardian release; basic log |
+| Languages | **Georgian + English** | Local audience plus expat/international mothers. | Adding Russian (deferred) |
+| Payment processor | **Undecided — research later** | No mandate yet; defer to `/sdlc-research` + `/sdlc-stack`. | Georgian bank gateway; Stripe |
+| Compliance posture | **None confirmed; flagged as open** | No specific mandate identified, but the domain is inherently sensitive (children's health data, payments). | Declaring specific mandates prematurely |

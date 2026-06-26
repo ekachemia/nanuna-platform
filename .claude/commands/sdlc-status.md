@@ -40,7 +40,7 @@ Parse each issue's `stage:*` label (exactly one must be present) and optional `l
 Print a table in this format. For each stage, show a count broken down by lane where applicable. Epics use `stage:epic` and have no lane; user stories may have `lane:be`, `lane:fe`, or no lane yet.
 
 ```
-{{PRODUCT_NAME}} SDLC — pipeline status  (board: <GH_OWNER> / project <PROJECT_NUMBER>)
+Nanuna SDLC — pipeline status  (board: <GH_OWNER> / project <PROJECT_NUMBER>)
 
 Stage          BE    FE   (no lane)   Total
 ──────────────────────────────────────────

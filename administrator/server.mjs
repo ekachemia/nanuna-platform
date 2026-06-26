@@ -231,10 +231,21 @@ function repoName() {
 }
 
 /**
- * Resolve the repo name from `gh repo view` once on first use.
+ * Resolve the repo name. Prefers the explicit GH_REPO env var (interpolated as
+ * ${GH_OWNER}/${GH_REPO} everywhere) and only falls back to `gh repo view` when
+ * GH_REPO is unset. Resolved once and cached.
+ *
+ * NOTE: `gh repo view` resolves against the service's *current working directory's*
+ * git remote, which is the SDLC-template repo — NOT the product repo. So when
+ * GH_REPO is set it MUST win; otherwise every op would target the template repo
+ * and fail (e.g. "label 'type:context' not found").
  */
 async function ensureRepoName() {
   if (_repoName && _repoName !== 'unknown-repo') return _repoName;
+  if (process.env.GH_REPO) {
+    _repoName = process.env.GH_REPO.trim();
+    return _repoName;
+  }
   const r = await gh('repo', 'view', '--json', 'name', '--jq', '.name');
   if (r.ok && r.stdout) _repoName = r.stdout.trim();
   return _repoName;

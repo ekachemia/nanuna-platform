@@ -46,7 +46,7 @@ pipeline, leaving the engine intact and the domain blank.
 
 | Placeholder | Meaning |
 |---|---|
-| `{{PRODUCT_NAME}}` | your product's name |
+| `Nanuna` | your product's name |
 | `<GH_OWNER>` / `<PROJECT_NUMBER>` | GitHub org/user + project-board number (optional) |
 | `<service>` | a service name from `service_mapping.md` |
 | `<ENTITY>` / `<AUDIT_TABLE>` | a table name in your schema |
@@ -61,5 +61,5 @@ travelling with money columns — just untied from the original domain.
 ## Instantiating
 
 See **[../CLAUDE.md](../CLAUDE.md) → "Instantiating this template"** for the step-by-step:
-set `{{PRODUCT_NAME}}`, set the GitHub placeholders (or drop the GitHub steps), populate
+set `Nanuna`, set the GitHub placeholders (or drop the GitHub steps), populate
 `context/`, then run the first story to pick the stack.
