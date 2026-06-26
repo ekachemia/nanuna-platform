@@ -47,6 +47,7 @@ Stage          BE    FE   (no lane)   Total
 prd             0     0       2           2
 epic            —     —       1           1
 ba              1     0       0           1
+stack           —     —       0           0
 ux              0     1       0           1
 tech            2     1       0           3
 dev             1     0       0           1
@@ -90,9 +91,9 @@ After the per-stage listing, print next-action prompts for stages that require h
 | Stage at | Prompt |
 |---|---|
 | `stage:blocked` | "Unblock manually: remove `stage:blocked`, reassign, and restart the relevant agent." |
-| `stage:ba` | "BA complete — review the user story and advance: POST advance from=ba to=ux or to=tech via Administrator." |
-| `stage:ux` | "UX complete — advance: POST advance from=ux to=tech." |
-| `stage:tech` | "Tech design complete — advance: POST advance from=tech to=dev." |
+| `stage:ba` | "BA complete — if the stack isn't chosen yet, run `/sdlc-stack` (the gate before UX); otherwise advance: POST advance from=ba to=ux." |
+| `stage:ux` | "UX complete — advance: POST advance from=ux to=tech. (Run `/sdlc-score` once after UX to set the MVP roadmap.)" |
+| `stage:tech` | "Tech design complete — run `/sdlc-tech-review <story>` for the independent design review; it advances tech→dev on a clean pass. Tech does not self-advance." |
 
 Print the specific issue numbers and titles alongside each prompt.
 

@@ -20,7 +20,9 @@ const execFileAsync = promisify(execFile);
 
 const PORT        = parseInt(process.env.ADMIN_PORT    || '8787', 10);
 const GH_OWNER    = process.env.GH_OWNER               || '';
-const PROJECT_NUM = process.env.PROJECT_NUMBER          || '';
+// PROJECT_NUM is `let` (not const): the create_project op can create a fresh board
+// at runtime and update it for the life of the process. Persist it to .env afterwards.
+let   PROJECT_NUM = process.env.PROJECT_NUMBER          || '';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN             || '';
 const MAX_ROUNDS  = parseInt(process.env.MAX_ROUNDS     || '3', 10);
 
@@ -39,15 +41,57 @@ const REQUIRED_FIELDS = {
   flag_security:    ['story_id', 'sensitive', 'requester'],
   gate_merge:       ['story_id', 'pr_link', 'requester'],
   epic_close_check: ['epic_id', 'requester'],
+  register_context: ['requester'],
+  update_context:   ['section', 'summary', 'requester'],
+  set_mvp_wave:     ['epic_id', 'wave', 'requester'],
+  create_project:   ['repo', 'requester'],
 };
 
 const KNOWN_OPS = new Set(Object.keys(REQUIRED_FIELDS));
 
 const VALID_STAGES = new Set([
-  'prd','epic','ba','ux','tech','dev','test','security','blocked','done',
+  'prd','epic','ba','stack','ux','tech','dev','test','security','blocked','done',
 ]);
 
 const VALID_LANES = new Set(['be', 'fe']);
+
+// MVP roadmap waves the Scorer assigns to epics via set_mvp_wave.
+const VALID_WAVES = new Set(['mvp', 'wave-2', 'wave-3']);
+
+// The canonical context-issue sections update_context may target. Keeps the
+// auto-updated "📋 Project Context" issue's structure stable across callers.
+const CONTEXT_SECTIONS = new Set([
+  'Problem', 'Capabilities', 'Stack', 'Epics', 'MVP roadmap', 'Decisions',
+]);
+
+// Title of the single pinned context issue the Administrator owns per project.
+const CONTEXT_ISSUE_TITLE = '📋 Project Context';
+
+// Canonical label set seeded by create_project. MUST stay in sync with
+// docs/v2_board_setup.md §3. Service labels are project-specific and added later.
+const CANONICAL_LABELS = [
+  { name: 'stage:prd',      color: '5B8DB8', desc: 'Raw product idea, not yet groomed' },
+  { name: 'stage:epic',     color: '4A7FA5', desc: 'Epic defined, stories awaiting BA' },
+  { name: 'stage:ba',       color: '3A7CA5', desc: 'Business analysis in progress' },
+  { name: 'stage:stack',    color: '35708F', desc: 'Stack decision in progress (gate before UX)' },
+  { name: 'stage:ux',       color: '2D6E92', desc: 'UX design in progress' },
+  { name: 'stage:tech',     color: '1F607F', desc: 'Technical architecture in progress' },
+  { name: 'stage:dev',      color: '12516C', desc: 'Implementation in progress' },
+  { name: 'stage:test',     color: '0A3D52', desc: 'QA / tester agent running' },
+  { name: 'stage:security', color: '063045', desc: 'Security review in progress' },
+  { name: 'stage:blocked',  color: 'D93F0B', desc: 'Loop-escalation: blocked, needs human input' },
+  { name: 'stage:done',     color: '0E8A16', desc: 'All stages complete' },
+  { name: 'lane:be',        color: '0075CA', desc: 'Back-end work' },
+  { name: 'lane:fe',        color: '00B4D8', desc: 'Front-end work' },
+  { name: 'type:epic',      color: '6F42C1', desc: 'Groups a set of user stories' },
+  { name: 'type:user-story',color: '9B59B6', desc: 'Single deliverable feature or behaviour' },
+  { name: 'type:context',   color: '5319E7', desc: 'The pinned auto-maintained project context issue' },
+  { name: 'mvp:mvp',        color: '0E8A16', desc: 'MVP roadmap: ships in the MVP wave' },
+  { name: 'mvp:wave-2',     color: 'FBCA04', desc: 'MVP roadmap: second release wave' },
+  { name: 'mvp:wave-3',     color: 'D4C5F9', desc: 'MVP roadmap: third release wave' },
+  { name: 'dropped',        color: 'E4A400', desc: 'Removed from scope; ignored in epic-close check' },
+  { name: 'security-required', color: 'E99700', desc: 'Story must pass security review before done' },
+];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -384,6 +428,43 @@ function appendToSection(body, sectionHeading, text) {
   const nextSection = body.indexOf('\n## ', afterHeading);
   const insertPos = nextSection === -1 ? body.length : nextSection;
   return body.slice(0, insertPos) + '\n' + text + body.slice(insertPos);
+}
+
+/**
+ * Replace the body of a named section (## Section name) in an issue body with `text`.
+ * Unlike appendToSection, this overwrites the section's existing content (everything
+ * between this heading and the next `## ` heading). If the heading is not found, the
+ * section is appended at the end. Used by update_context so re-running a stage refreshes
+ * its section rather than stacking duplicates.
+ */
+function replaceSection(body, sectionHeading, text) {
+  const heading = `## ${sectionHeading}`;
+  const idx = body.indexOf(heading);
+  if (idx === -1) {
+    return `${body.replace(/\s+$/, '')}\n\n${heading}\n\n${text}\n`;
+  }
+  const afterHeading = idx + heading.length;
+  const nextSection = body.indexOf('\n## ', afterHeading);
+  const tail = nextSection === -1 ? '' : body.slice(nextSection);
+  return `${body.slice(0, afterHeading)}\n\n${text}\n${tail}`;
+}
+
+/**
+ * Find the single pinned context issue (label `type:context`). Returns the issue
+ * object (number, body, url, …) or null if none exists yet.
+ */
+async function findContextIssue() {
+  await ensureRepoName();
+  const r = await gh(
+    'issue', 'list',
+    '--repo', `${GH_OWNER}/${repoName()}`,
+    '--label', 'type:context',
+    '--json', 'number,title,body,labels,url',
+    '--limit', '1',
+  );
+  if (!r.ok) return null;
+  const arr = parseJSON(r.stdout);
+  return (arr && arr.length > 0) ? arr[0] : null;
 }
 
 /**
@@ -724,15 +805,30 @@ async function opGateMerge(body) {
   const driverErr = singleDriverCheck(issue, requester);
   if (driverErr) throw Object.assign(new Error(driverErr), { kind: 'single_driver' });
 
-  // Run `gh pr checks <pr_link>`
-  const r = await gh('pr', 'checks', pr_link);
-  if (!r.ok) {
-    return { allowed: false, failing: [], detail: `gh pr checks failed: ${r.stderr}` };
+  // Prefer structured JSON output — stable across gh versions, unlike the
+  // tab-delimited plain output. Note: `gh pr checks` exits NON-ZERO when any
+  // check is failing/pending, so we parse stdout regardless of exit code and
+  // only treat genuinely empty/unparseable output as an error.
+  const jr = await gh('pr', 'checks', pr_link, '--json', 'name,state,bucket');
+  const data = parseJSON(jr.stdout);
+  if (Array.isArray(data)) {
+    // `bucket` is gh's normalized category: pass | fail | pending | skipping | cancel.
+    // Green-only policy: allow merge only when every check is in the "pass" bucket.
+    const failing = data
+      .filter(c => String(c.bucket || '').toLowerCase() !== 'pass')
+      .map(c => ({ name: c.name, state: String(c.bucket || c.state || 'unknown').toLowerCase() }));
+    if (failing.length > 0) return { allowed: false, failing };
+    if (data.length === 0) return { allowed: false, failing: [], detail: 'No checks reported on the PR.' };
+    return { allowed: true };
   }
 
-  // Parse output: each line is "<check-name>\t<state>\t<link>"
-  // States: pass/success = green; fail/failure/error = red; pending/in_progress = yellow
-  const lines = r.stdout.split('\n').filter(Boolean);
+  // Fallback: older gh without `--json`. Parse the tab-delimited plain output.
+  // Each line is "<check-name>\t<state>\t<link>"; pass/success = green.
+  const tr = jr.stdout ? jr : await gh('pr', 'checks', pr_link);
+  if (!tr.stdout) {
+    return { allowed: false, failing: [], detail: `gh pr checks produced no parseable output: ${tr.stderr}` };
+  }
+  const lines = tr.stdout.split('\n').filter(Boolean);
   const failing = [];
   for (const line of lines) {
     const parts = line.split('\t');
@@ -824,6 +920,230 @@ async function opEpicCloseCheck(body) {
   return { status: 'closed', epic_id };
 }
 
+/**
+ * register_context — create the single pinned "📋 Project Context" issue.
+ * Idempotent: if one already exists (label type:context), returns it as a noop.
+ * The issue mirrors the durable project context (problem, capabilities, stack,
+ * epics, roadmap, decisions) and is kept fresh by update_context calls.
+ */
+async function opRegisterContext(body) {
+  const { requester, summary } = body;
+  await ensureRepoName();
+
+  const existing = await findContextIssue();
+  if (existing) {
+    return { status: 'noop', detail: 'Context issue already exists', issue_url: existing.url };
+  }
+
+  const issueBody = [
+    `# ${CONTEXT_ISSUE_TITLE}`,
+    '',
+    '> Auto-maintained by the Administrator. Mirrors the durable project context.',
+    '> Updated automatically by the PRD, Epic Curator, Stack Picker, Scorer, and Tech agents.',
+    '',
+    '## Problem',
+    '',
+    summary || '_pending PRD_',
+    '',
+    '## Capabilities',
+    '',
+    '_pending PRD_',
+    '',
+    '## Stack',
+    '',
+    '_pending /sdlc-stack_',
+    '',
+    '## Epics',
+    '',
+    '_pending epic curation_',
+    '',
+    '## MVP roadmap',
+    '',
+    '_pending /sdlc-score_',
+    '',
+    '## Decisions',
+    '',
+    '_none yet_',
+  ].join('\n');
+
+  const r = await gh(
+    'issue', 'create',
+    '--repo', `${GH_OWNER}/${repoName()}`,
+    '--title', CONTEXT_ISSUE_TITLE,
+    '--body', issueBody,
+    '--assignee', '@me',
+    '--label', 'type:context',
+  );
+  if (!r.ok) {
+    if (r.stderr.includes('Label') && r.stderr.includes("doesn't exist")) {
+      throw Object.assign(new Error(`Missing label: ${r.stderr}`), { kind: 'missing_label' });
+    }
+    throw new Error(`gh issue create (context) failed: ${r.stderr}`);
+  }
+
+  const issueUrl = r.stdout.trim();
+
+  // Pin it so it stays discoverable; pinning is best-effort (repos cap pins at 3).
+  const node = await getIssueNode(issueUrl);
+  if (node?.number) {
+    await gh('issue', 'pin', String(node.number), '--repo', `${GH_OWNER}/${repoName()}`);
+  }
+
+  // Add to the board for visibility.
+  const itemId = await projectItemAdd(issueUrl);
+  if (itemId) await setProjectStatus(itemId, 'todo');
+
+  return { status: 'created', issue_url: issueUrl };
+}
+
+/**
+ * update_context — overwrite one named section of the context issue body.
+ * Creates the context issue first if it does not exist yet (so callers don't
+ * have to order register_context before their first update).
+ */
+async function opUpdateContext(body) {
+  const { section, summary, requester } = body;
+  await ensureRepoName();
+
+  let issue = await findContextIssue();
+  if (!issue) {
+    await opRegisterContext({ requester });
+    issue = await findContextIssue();
+    if (!issue) throw new Error('Failed to create context issue before update.');
+  }
+
+  const newBody = replaceSection(issue.body || `# ${CONTEXT_ISSUE_TITLE}\n`, section, summary);
+  await updateIssueBody(issue.number, newBody);
+
+  return { status: 'ok', section, issue_url: issue.url };
+}
+
+/**
+ * set_mvp_wave — tag an epic issue with exactly one mvp:<wave> label
+ * (mvp:mvp | mvp:wave-2 | mvp:wave-3), removing any other mvp:* label first.
+ * Emitted by the Scorer when it writes docs/mvp_roadmap.md.
+ */
+async function opSetMvpWave(body) {
+  const { epic_id, wave, requester } = body;
+  await ensureRepoName();
+
+  const epicIssue = await findEpicIssue(epic_id);
+  if (!epicIssue) throw new Error(`Epic issue not found for: ${epic_id}`);
+
+  const driverErr = singleDriverCheck(epicIssue, requester);
+  if (driverErr) throw Object.assign(new Error(driverErr), { kind: 'single_driver' });
+
+  const num = issueNumber(epicIssue);
+  const labels = (epicIssue.labels || []).map(l => (typeof l === 'string' ? l : l.name));
+  const targetLabel = `mvp:${wave}`;
+
+  if (labels.includes(targetLabel)) {
+    return { status: 'noop', detail: `Epic already tagged ${targetLabel}` };
+  }
+
+  const removeArgs = [];
+  for (const w of VALID_WAVES) {
+    const lbl = `mvp:${w}`;
+    if (lbl !== targetLabel && labels.includes(lbl)) removeArgs.push('--remove-label', lbl);
+  }
+
+  const r = await gh(
+    'issue', 'edit', String(num),
+    '--repo', `${GH_OWNER}/${repoName()}`,
+    '--add-label', targetLabel,
+    ...removeArgs,
+  );
+  if (!r.ok) {
+    if (r.stderr.includes('Label') && r.stderr.includes("doesn't exist")) {
+      throw Object.assign(new Error(`Missing label: ${r.stderr}`), { kind: 'missing_label' });
+    }
+    throw new Error(`gh issue edit (set_mvp_wave) failed: ${r.stderr}`);
+  }
+
+  return { status: 'ok', epic_id, wave };
+}
+
+/**
+ * create_project — bootstrap a brand-new product repo + board for a new project.
+ * Runs `gh repo create`, creates a Projects v2 board, and seeds the canonical
+ * labels + Status/Stage/Lane fields. Only for genuinely new products (an
+ * improvement to an existing platform reuses its repo and never calls this).
+ *
+ * Returns repo_url + project_number. The operator (or /sdlc-init) must persist
+ * GH_REPO and PROJECT_NUMBER into administrator/.env; this op also updates them
+ * in memory so subsequent ops in this process target the new repo/board.
+ */
+async function opCreateProject(body) {
+  const { repo, requester, description, private: isPrivate } = body;
+  if (!GH_OWNER) throw new Error('GH_OWNER must be set to create a project repo.');
+
+  // Strip any owner/ prefix — we always create under GH_OWNER.
+  const repoName_ = repo.includes('/') ? repo.split('/').pop() : repo;
+  const fullRepo  = `${GH_OWNER}/${repoName_}`;
+
+  // 1. Create the repository (private by default).
+  const visibility = isPrivate === false ? '--public' : '--private';
+  const createArgs = ['repo', 'create', fullRepo, visibility];
+  if (description) createArgs.push('--description', description);
+  const repoR = await gh(...createArgs);
+  if (!repoR.ok) {
+    if (repoR.stderr.includes('Name already exists') || repoR.stderr.includes('already exists')) {
+      throw new Error(`Repo ${fullRepo} already exists — refusing to recreate. Use the existing repo.`);
+    }
+    throw new Error(`gh repo create failed: ${repoR.stderr}`);
+  }
+  const repoUrl = `https://github.com/${fullRepo}`;
+
+  // 2. Create the Projects v2 board.
+  const projR = await gh(
+    'project', 'create',
+    '--owner', GH_OWNER,
+    '--title', `${repoName_} pipeline`,
+    '--format', 'json',
+  );
+  if (!projR.ok) throw new Error(`gh project create failed: ${projR.stderr}`);
+  const projData = parseJSON(projR.stdout);
+  const projectNumber = projData?.number ?? null;
+
+  // 3. Seed the canonical labels (idempotent — "already exists" is success).
+  const labelMisses = [];
+  for (const { name, color, desc } of CANONICAL_LABELS) {
+    const lr = await gh(
+      'label', 'create', name,
+      '--repo', fullRepo,
+      '--color', color,
+      '--description', desc,
+    );
+    if (!lr.ok && !lr.stderr.includes('already exists')) labelMisses.push(name);
+  }
+
+  // 4. Create Status / Stage / Lane single-select fields.
+  if (projectNumber) {
+    await gh('project', 'field-create', String(projectNumber), '--owner', GH_OWNER,
+      '--name', 'Status', '--data-type', 'SINGLE_SELECT',
+      '--single-select-options', 'Todo,In Progress,Done');
+    await gh('project', 'field-create', String(projectNumber), '--owner', GH_OWNER,
+      '--name', 'Stage', '--data-type', 'SINGLE_SELECT',
+      '--single-select-options', 'prd,epic,ba,stack,ux,tech,dev,test,security,blocked,done');
+    await gh('project', 'field-create', String(projectNumber), '--owner', GH_OWNER,
+      '--name', 'Lane', '--data-type', 'SINGLE_SELECT',
+      '--single-select-options', 'be,fe');
+  }
+
+  // 5. Point this process at the new repo/board so following ops target it.
+  _repoName   = repoName_;
+  _projectMeta = null;            // force re-discovery against the new board
+  if (projectNumber) PROJECT_NUM = String(projectNumber);
+
+  return {
+    status: 'created',
+    repo_url: repoUrl,
+    project_number: projectNumber,
+    labels_failed: labelMisses,
+    note: 'Persist GH_REPO and PROJECT_NUMBER into administrator/.env, then restart the service.',
+  };
+}
+
 // ── Op dispatcher ─────────────────────────────────────────────────────────────
 
 async function dispatch(body) {
@@ -835,6 +1155,10 @@ async function dispatch(body) {
     case 'flag_security':    return await opFlagSecurity(body);
     case 'gate_merge':       return await opGateMerge(body);
     case 'epic_close_check': return await opEpicCloseCheck(body);
+    case 'register_context': return await opRegisterContext(body);
+    case 'update_context':   return await opUpdateContext(body);
+    case 'set_mvp_wave':     return await opSetMvpWave(body);
+    case 'create_project':   return await opCreateProject(body);
     default: throw new Error(`Unknown op: ${body.op}`);
   }
 }
@@ -882,6 +1206,16 @@ function validate(body) {
   // Lane value validation
   if (body.lane && !VALID_LANES.has(body.lane)) {
     errors.push(`Invalid "lane": "${body.lane}". Must be one of: ${[...VALID_LANES].join(', ')}`);
+  }
+
+  // MVP wave validation (set_mvp_wave)
+  if (body.wave && !VALID_WAVES.has(body.wave)) {
+    errors.push(`Invalid "wave": "${body.wave}". Must be one of: ${[...VALID_WAVES].join(', ')}`);
+  }
+
+  // Context section validation (update_context)
+  if (body.section && body.op === 'update_context' && !CONTEXT_SECTIONS.has(body.section)) {
+    errors.push(`Invalid "section": "${body.section}". Must be one of: ${[...CONTEXT_SECTIONS].join(', ')}`);
   }
 
   return errors;
@@ -942,9 +1276,17 @@ const server = http.createServer(async (req, res) => {
       return json(res, 400, { status: 'error', detail: errors.join('; ') });
     }
 
-    // Check env config for ops that need board access
-    const needsBoard = true;
-    if (needsBoard && (!GH_OWNER || !PROJECT_NUM)) {
+    // Check env config for ops that need board access.
+    // create_project is the exception: it CREATES the board, so it needs only GH_OWNER
+    // (PROJECT_NUMBER is intentionally blank for a new product until this op returns it).
+    if (body.op === 'create_project') {
+      if (!GH_OWNER) {
+        return json(res, 503, {
+          status: 'error',
+          detail: 'GH_OWNER must be set in the environment before using create_project.',
+        });
+      }
+    } else if (!GH_OWNER || !PROJECT_NUM) {
       return json(res, 503, {
         status: 'error',
         detail: 'GH_OWNER and PROJECT_NUMBER must be set in the environment before using this op.',

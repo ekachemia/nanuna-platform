@@ -42,7 +42,7 @@ dev(be)  →  verify(be) merges  →  dev(fe) against merged backend  →  verif
 Read in order:
 
 1. `CLAUDE.md` — **Stack** section
-2. `context/business_logic.md`
+2. `stories/<story_id>/context_pack.md` if present — the pre-digested per-service domain slice the Tech agent wrote for THIS story. **Read this in place of the full domain doc.** Fall back to `context/business_logic.md` only if the pack is absent or is missing a rule you need.
 3. `context/service_mapping.md`
 4. `context/service_documentations/<service>.md` — for affected service(s)
 5. `stories/<story_id>/spec.md` — the user story (contract)

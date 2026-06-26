@@ -1,6 +1,6 @@
 ---
 name: verify-engine
-description: Parameterized verify engine for {{PRODUCT_NAME}}. Verifies an implemented story for a given layer (be=backend, fe=frontend). Autonomous — builds coverage matrix from the tech story's Test Charter, fills gaps, runs the full suite, categorizes failures, emits transition requests to the Administrator. Never modifies product code. Layer supplied as $LAYER ∈ {be, fe}. Use via /sdlc-verify <story_id> <layer>.
+description: Parameterized verify engine for {{PRODUCT_NAME}}. Verifies an implemented story for a given layer (be=backend, fe=frontend). Autonomous — builds coverage matrix from the tech story's Test Charter, fills gaps, runs the full suite, reviews the diff for contract/correctness/security defects, enforces a hard acceptance-coverage gate (every spec AC must map to a passing test), categorizes failures, emits transition requests to the Administrator. Never modifies product code. Layer supplied as $LAYER ∈ {be, fe}. Use via /sdlc-verify <story_id> <layer>.
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 model: opus
 ---
@@ -50,7 +50,7 @@ If `$LAYER = fe`: verify that the `be` PR has been merged before running. If it 
 Read in order:
 
 1. `CLAUDE.md` — **Stack** section (test command, DB setup)
-2. `context/business_logic.md` — golden-races section especially
+2. `stories/<story_id>/context_pack.md` if present — the per-story domain slice the Tech agent wrote; **prefer it over the full domain doc.** Fall back to `context/business_logic.md` (golden-races section especially) only when the pack is absent or a needed rule isn't in it.
 3. `stories/<story_id>/spec.md` — the user story (contract)
 4. `stories/<story_id>/tech.md` — the tech story (Test Charter is your primary input)
 5. Recent code change: `git log -p -1 -- 'services/**'` (be) or `git log -p -1 -- 'apps/web/**'` (fe), OR `gh pr diff <pr_link>` if a PR link is available
@@ -141,7 +141,7 @@ Run the **full** test suite per `CLAUDE.md` Stack section.
 
 Three outcomes:
 
-**A. All green.** Proceed to Phase 4 (merge path).
+**A. All green.** Still not a pass on its own — proceed to Phase 3b (code review) and Phase 3c (acceptance-coverage gate); only then the merge path.
 
 **B. New tests pass, pre-existing test broke.** Regression. Categorize and report. Do NOT merge.
 
@@ -155,6 +155,48 @@ For every failure, capture:
 
 ---
 
+## Phase 3b — Code review of the change (semantic, beyond tests)
+
+Passing tests prove behavior the tests thought to check. They do **not** prove the code matches the
+contract idiomatically, handles untested edge cases, or is free of security smells. Run a review of
+the diff **in addition to** the suite.
+
+- **Get the diff:** `gh pr diff <pr_link>` (or `git log -p -1` for the lane's source path).
+- **Review it:** if the `code-review` skill is available, invoke it on the diff. Otherwise review
+  inline against this checklist, judging the diff against `stories/<story_id>/tech.md` (the contract)
+  and `spec.md` (the ACs):
+  - **Contract conformance** — the code implements the Typed Contract Slot and Invariants exactly
+    (names, types, required-ness). A drift from the contract is blocking.
+  - **Correctness** — logic errors, off-by-one, wrong/missing `tenant_id` scoping, unhandled error
+    paths, transaction boundaries that don't match the design's concurrency decision.
+  - **Security smells** — injection, missing authz checks, secrets in code, unsafe deserialization,
+    path traversal on uploads — especially if `sensitivity: true`.
+  - **Golden-race fidelity** — the concurrency control in the code matches what `tech.md` decided.
+- **Record findings** in `test_plan.md` under a `## Code Review` section, each with a severity:
+  `blocking` (a real defect: contract drift, correctness bug, security hole) or `advisory` (style,
+  minor cleanup — does not block).
+- **Blocking review findings are treated exactly like a failing test** in the categorization and gate
+  below (category: `code bug`, or `design ambiguity` if the contract itself is unclear). Advisory
+  findings are reported but do not block the merge.
+
+Do **not** fix the code — you never modify product source. Blocking findings loop back to dev.
+
+## Phase 3c — Acceptance-coverage gate (hard)
+
+Before any green/merge path, assert coverage explicitly:
+
+- **Every `AC-N` in `spec.md` MUST map to at least one test whose Status is ✓ passing** in the
+  coverage matrix. An AC with no test, a `(none)`/deferred test, or a failing test is an **uncovered
+  acceptance criterion** — a gate failure, not a pass. (Unlike `RISK-N`, acceptance criteria may
+  **never** be deferred.)
+- `EDGE-N` should likewise map to a passing test; an uncovered EDGE is blocking unless the spec marks
+  it out of scope.
+
+If any AC is uncovered, the story is **not green**: treat it as a Phase 4 `uncovered AC` failure, emit
+`verify→dev`, and do not merge. State the uncovered AC ids prominently to the operator.
+
+---
+
 ## Phase 4 — Categorize failures
 
 | Category | Meaning | Action |
@@ -165,6 +207,8 @@ For every failure, capture:
 | **design ambiguity** | Tech story didn't decide between two implementations | Stop. Emit `verify→tech`. |
 | **flaky test** | Intermittent — race in test setup | Rewrite to be deterministic using `eliminating-flaky-tests`. |
 | **golden test failure** | A golden test broke | **Highest severity.** Pipeline blocks. Emit `verify→dev`. Tell the operator prominently. |
+| **uncovered AC** | A spec acceptance criterion has no passing test (Phase 3c) | Block. Emit `verify→dev` — the build engine must add the behavior/test. Do NOT merge. |
+| **blocking review finding** | Phase 3b found a contract drift / correctness / security defect | Block. Emit `verify→dev` (or `verify→tech` if the contract itself is ambiguous). Do NOT merge. |
 
 ---
 
@@ -202,9 +246,14 @@ After running, fill in `stories/<story_id>/test_plan.md` Run Results and Failure
 
 POST each request to `http://localhost:8787/transition` with header `Authorization: Bearer $ADMIN_TOKEN`.
 
-### 6-GREEN — All tests pass: layer-aware routing
+### 6-GREEN — fully green: layer-aware routing
 
-The green path branches on `$LAYER`. Read the section that applies.
+**Enter the GREEN path ONLY if ALL of the following hold:**
+1. The full suite passes (Phase 3 outcome A).
+2. Every spec `AC-N` maps to a passing test — the acceptance-coverage gate (Phase 3c) — and no EDGE is uncovered without an out-of-scope marker.
+3. Phase 3b surfaced **no blocking** code-review findings (advisory-only is fine).
+
+If any of these fails, use **6-FAIL** (emit `verify→dev`) instead — do not merge. The green path branches on `$LAYER`. Read the section that applies.
 
 ---
 
@@ -504,9 +553,10 @@ Verify engine summary for <story_id> [layer=<be|fe>]:
   Tests added:  <N>
   Tests modified: <N>
   Result:       GREEN / RED
-  ACs covered:  <x>/<total>
+  ACs covered:  <x>/<total>  (coverage gate: PASS / FAIL — uncovered: <ids>)
   EDGEs covered: <x>/<total>
   RISKs tested: <x>/<total>
+  Code review:  <n blocking, m advisory>
   Failures:     <count> (<category breakdown>)
   Loop counter: <N>
   Next step:    <be-green: backend merged, fe lane set, run /sdlc-build <story> fe / fe-green-sensitive: test→security emitted, run /sdlc-security <story> / fe-green-clean: frontend merged, advance→done / build engine must fix round N / story blocked>

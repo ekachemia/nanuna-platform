@@ -78,11 +78,18 @@ Shape:
   "requester":       "<github-login>",    // required on all ops
   "artifact_link":   "<url>",             // optional — artifact URL (advance)
   "pr_link":         "<url>",             // required by gate_merge; optional on advance
-  "summary":         "<text>"             // optional — appended to issue body section
+  "summary":         "<text>",            // optional — issue body section text (and section content for update_context)
+  "section":         "<name>",            // required by update_context — one of the context sections
+  "wave":            "mvp|wave-2|wave-3", // required by set_mvp_wave
+  "repo":            "<repo-name>",       // required by create_project
+  "description":     "<text>",            // optional — repo description (create_project)
+  "private":         true|false           // optional — repo visibility, default true (create_project)
 }
 ```
 
-Valid `stage` values: `prd`, `epic`, `ba`, `ux`, `tech`, `dev`, `test`, `security`, `blocked`, `done`.
+Valid `stage` values: `prd`, `epic`, `ba`, `stack`, `ux`, `tech`, `dev`, `test`, `security`, `blocked`, `done`.
+
+Valid `update_context` sections: `Problem`, `Capabilities`, `Stack`, `Epics`, `MVP roadmap`, `Decisions`.
 
 ---
 
@@ -97,6 +104,10 @@ Valid `stage` values: `prd`, `epic`, `ba`, `ux`, `tech`, `dev`, `test`, `securit
 | `flag_security` | `story_id`, `sensitive`, `requester` | Adds `security-required` label when `sensitive=true`; removes it when `false`. |
 | `gate_merge` | `story_id`, `pr_link`, `requester` | Runs `gh pr checks <pr_link>`; returns `{allowed:true}` only when every check is green; otherwise returns `{allowed:false, failing:[...]}`. |
 | `epic_close_check` | `epic_id`, `requester` | Lists sibling user-story issues; if all are `stage:done` or carry `dropped`, closes the epic issue and sets its project Status=Done; otherwise returns which stories remain open. |
+| `register_context` | `requester` | Creates the single pinned `📋 Project Context` issue (label `type:context`) with empty sections; pins it; adds it to the board. Idempotent — returns `{status:"noop"}` if one already exists. |
+| `update_context` | `section`, `summary`, `requester` | Overwrites one named section (`Problem` / `Capabilities` / `Stack` / `Epics` / `MVP roadmap` / `Decisions`) of the context issue with `summary`. Auto-creates the context issue first if absent. This is how the PRD, Curator, Stack, Scorer, and Tech agents keep the context issue fresh. |
+| `set_mvp_wave` | `epic_id`, `wave`, `requester` | Tags an **epic** issue with exactly one `mvp:<wave>` label (`mvp` / `wave-2` / `wave-3`), removing any other `mvp:*` first. Emitted by the Scorer. |
+| `create_project` | `repo`, `requester` | **New-project bootstrap.** Runs `gh repo create <GH_OWNER>/<repo>` (private by default), creates a Projects v2 board, and seeds the canonical labels + Status/Stage/Lane fields. Returns `{repo_url, project_number}`. Refuses if the repo already exists. The operator must persist `GH_REPO`/`PROJECT_NUMBER` into `.env` and restart. **Only for genuinely new products** — an improvement to an existing platform reuses its repo. |
 
 ---
 
@@ -132,7 +143,7 @@ The response includes `"loop_reset": true|false` to indicate whether a reset was
 
 ### Single-driver enforcement
 
-Every mutating op on an *existing* issue (i.e. all ops except `register_epic` and `register_story`) checks that `requester` matches the issue's current GitHub assignee. If they differ, the service returns `409 Conflict` with a `single_driver` detail. This prevents two agents or two humans from simultaneously driving the same story.
+Every mutating op that drives an *existing story or epic* (`advance`, `set_lane`, `flag_security`, `gate_merge`, `epic_close_check`, `set_mvp_wave`) checks that `requester` matches the issue's current GitHub assignee. If they differ, the service returns `409 Conflict` with a `single_driver` detail. This prevents two agents or two humans from simultaneously driving the same story. The creation ops (`register_epic`, `register_story`, `register_context`, `create_project`) and the shared-issue `update_context` op are exempt — they do not contend for a single driver.
 
 ### Label auto-creation is forbidden
 
@@ -185,7 +196,7 @@ These are accepted limitations of the reference implementation. Operators should
 
 2. **Sub-issue linkage uses GitHub's native sub-issue API, with a comment fallback.** When `register_story` is called, the service links the story as a native sub-issue of the parent epic via the GraphQL `addSubIssue` mutation, so GitHub shows it as a child of the epic. If that call fails (older `gh`, or the API is unavailable on the plan), it falls back to a plain comment on the epic (`Sub-story registered: <url>`) and sets `nested: false` in the response. `epic_close_check` finds siblings by searching story bodies for `Parent epic: <epic_id>`, so it works regardless of which path was taken.
 
-3. **`gh pr checks` output format (tab-delimited) varies across `gh` versions.** The `gate_merge` op parses `gh pr checks <pr_link>` output assuming `<name>\t<state>\t<link>` columns. This format is not guaranteed stable across `gh` CLI releases and may need adjusting if the column order or delimiter changes in a future version.
+3. **`gh pr checks` parsing.** `gate_merge` prefers `gh pr checks <pr_link> --json name,state,bucket` and decides on the normalized `bucket` field (green-only: every check must be in the `pass` bucket). Because `gh pr checks` exits non-zero when checks are failing/pending, the op parses stdout regardless of exit code. If `--json` is unavailable (older `gh`), it falls back to parsing the tab-delimited `<name>\t<state>\t<link>` plain output, which is less stable across `gh` releases.
 
 4. **`gh project item-add` JSON shape varies across `gh` versions.** The service attempts to extract the new item id from either `data.id` or `data.item.id` (whichever is present) because the response structure has differed between `gh` CLI versions. If neither field is present, the item is added to the board but its Status field is not set.
 
