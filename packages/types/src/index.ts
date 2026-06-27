@@ -50,3 +50,37 @@ export type VisitStatus = 'open' | 'closed' | 'settled';
 
 /** How a settled visit was paid. */
 export type PaymentMethod = 'desk' | 'wallet';
+
+// ---------------------------------------------------------------------------
+// Authz error contract (§3 authz spine — us_role_access_control)
+// ---------------------------------------------------------------------------
+
+/**
+ * Uniform authz failure shapes the API returns (see
+ * services/api/src/modules/identity/auth/authz.exception.ts). The FE binds to
+ * these to drive recovery UI — never to any leaked tenant data:
+ *  - 401 -> { status: 'session_expired' } -> /login?expired=1   (EDGE-4)
+ *  - 403 -> { status: 'forbidden' }        -> /403              (AC-6 / EDGE-1)
+ *
+ * A foreign row and a missing row both surface as `forbidden`, so the FE has no
+ * enumeration oracle either (EDGE-1): it must render identical, neutral copy.
+ */
+export type AuthzStatus = 'session_expired' | 'forbidden';
+
+export interface AuthzError {
+  status: AuthzStatus;
+}
+
+/**
+ * Narrow an unknown response body to an AuthzError. Returns null when the body
+ * is not one of the uniform authz shapes (so callers never branch on partial /
+ * spoofed payloads).
+ */
+export function parseAuthzError(body: unknown): AuthzError | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const status = (body as { status?: unknown }).status;
+  if (status === 'session_expired' || status === 'forbidden') {
+    return { status };
+  }
+  return null;
+}
