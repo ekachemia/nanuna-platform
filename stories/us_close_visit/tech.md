@@ -21,8 +21,9 @@ Close + mark-paid drive the spine through `open → closed → settled` (§10). 
 `reception_admin` finalizes the tab by summing every non-voided `LINE_ITEMS` row into a VAT-inclusive
 `VISITS.total_gel` (GEL, integer minor units, no separate VAT line — §M+1), moves the visit to
 `closed`, and emits **`billing.visit.closed`** (unchanged) — but **billing never moves money** (D-1).
-**Mark-paid (desk)** is the MVP settlement: a `reception_admin` action on a `closed` visit that
-records `payment_method='desk'` + `settled_by` + `settled_at`, moves the visit `closed → settled`, and
+**Mark-paid (desk)** is the MVP settlement: an action on a `closed` visit — available to **both the
+mother for her own visit** (`visit.mother_id = auth.uid()`) **and a `reception_admin`/`admin` for any
+visit** — that records `payment_method='desk'` + `settled_by` + `settled_at`, moves the visit `closed → settled`, and
 emits **`billing.visit.settled`** (the event the receipt fires on). The full itemized VAT-inclusive
 tab is still **calculated** in-app; only the money movement is out-of-app (the mother pays at the desk
 on the venue terminal). Two hard rules drive close: **(1) the §10 safety gate — close is blocked while
@@ -37,11 +38,15 @@ true: this is the money-finalization + settlement act and the safety gate.
 
 ## Proposed Approach
 
-- **NestJS `billing` module** exposes two operator endpoints:
-  - `POST /v1/billing/visits/:id/close` — finalize the tab, `open → closed`.
+- **NestJS `billing` module** exposes two endpoints with **different authz**:
+  - `POST /v1/billing/visits/:id/close` — finalize the tab, `open → closed`. **Operator-only**
+    (`reception_admin`/`admin`) (§3, AC-5).
   - `POST /v1/billing/visits/:id/mark-paid` — record desk payment, `closed → settled` (MVP settlement).
-  The role guard admits only `reception_admin`/`admin` (§3, AC-5); `closed_by` / `settled_by` come
-  from the session.
+    **Both the mother (only for her own visit, `visit.mother_id = auth.uid()`) and a
+    `reception_admin`/`admin` (any visit)** may call it (§3). A mother attempting mark-paid on another
+    mother's visit ⇒ `403` (RLS own-row + a service-layer ownership re-check).
+  `closed_by` / `settled_by` come from the session — `settled_by` records whoever marked it paid
+  (the mother herself or the operator).
 - **Close runs in one DB transaction:**
   1. **Lock + state check:** `SELECT … FROM visits WHERE id=:id FOR UPDATE`. If the visit is not
      `status='open'` (already `closed`/`settled`), return an **idempotent no-op** (AC-5,
@@ -113,7 +118,8 @@ export interface ChildrenInCareError {
 }
 
 // POST /v1/billing/visits/:id/mark-paid  — record desk payment (closed → settled), MVP settlement
-// (no request body beyond the path id; actor from session)
+// Callers: the mother for HER OWN visit (visit.mother_id = auth.uid()) OR reception_admin/admin (any visit).
+// (no request body beyond the path id; actor — the mother or the operator — from session → settled_by)
 
 export interface MarkVisitPaidResponse {
   visit: VisitDto;            // status now 'settled'; payment_method='desk', settled_by/settled_at set
@@ -167,14 +173,18 @@ export interface BillingVisitSettledEvent {
 - Concurrent closes / concurrent mark-paids transition + emit **exactly once** (conditional
   `WHERE status='open'` / `WHERE status='closed'` updates + visit-derived idempotency keys)
   (EDGE-2, §M+3.4).
-- On settle, `VISITS.payment_method='desk'` (MVP), `settled_by` = the authenticated operator,
-  `settled_at` = now. `billing.visit.settled` is emitted once with the visit-derived
-  `idempotency_key = visit:<id>:settle`.
+- On settle, `VISITS.payment_method='desk'` (MVP), `settled_by` = **whoever marked it paid** — the
+  mother herself (for her own visit) or the operator — taken from the session, `settled_at` = now.
+  `billing.visit.settled` is emitted once with the visit-derived `idempotency_key = visit:<id>:settle`.
 - Billing **finalizes** the total (close) and **records desk payment** (mark-paid); it **never
   charges** the wallet in MVP (D-1). Wave 2's wallet auto-charge (`us_settle_visit`) performs the same
   `closed → settled` transition and emits the same `billing.visit.settled` (`payment_method='wallet'`).
-- `closed_by` / `settled_by` are the authenticated operator; only `reception_admin`/`admin` may close
-  or mark-paid (§3, AC-5).
+- **Close is operator-only** — only `reception_admin`/`admin` may close (§3, AC-5); `closed_by` is the
+  authenticated operator.
+- **Mark-paid is authorized for the mother on her own visit OR an operator on any visit** — a mother may
+  mark-paid a visit where `visit.mother_id = auth.uid()`; `reception_admin`/`admin` may mark-paid any
+  visit; a mother on another mother's visit ⇒ `403` (RLS own-row + service-layer ownership re-check, §3).
+  `settled_by` records whichever of them performed it.
 
 ## Schema Changes
 
@@ -193,7 +203,7 @@ export interface BillingVisitSettledEvent {
 |---|---|---|---|
 | `public.visits` | `payment_method` | `text` / enum `{ 'desk', 'wallet' }`, **nullable** | null until settled; `'desk'` in MVP (desk mark-paid), `'wallet'` in Wave 2 (wallet auto-charge). |
 | `public.visits` | `settled_at` | `timestamptz null` | set at mark-paid (the `closed → settled` transition). |
-| `public.visits` | `settled_by` | `uuid null` → `public.users` | the operator who marked the visit paid (MVP); null until settled. FK to USERS. |
+| `public.visits` | `settled_by` | `uuid null` → `public.users` | whoever marked the visit paid — the **mother** (own visit) or an **operator** (MVP); null until settled. FK to USERS. |
 
 **`visit_status` enum** is now `open | closed | settled` (the canonical §10 lifecycle).
 `payment_pending` is **reserved for Wave 2** (auto-charge-failed sub-state) and is **not used in MVP**
@@ -230,7 +240,9 @@ and childcare. If the non-voided partial index on `line_items` is not yet presen
 
 ### Happy path
 - Close an `open` visit (no children in care) with several non-voided line items ⇒ `total_gel` = sum of non-voided amounts (VAT-inclusive, tetri), `status='closed'`, `closed_at`/`closed_by` set, `AUDIT_LOG visit.closed` (before/after) written, `billing.visit.closed` emitted with `idempotencyKey=visit:<id>:close`. (AC-1)
-- **Mark-paid (desk) happy path:** mark a `closed` visit paid ⇒ `status='settled'`, `payment_method='desk'`, `settled_by`/`settled_at` set, `AUDIT_LOG visit.settled` (before/after) written, **`billing.visit.settled` emitted exactly once** with `{ visit_id, mother_id, total_gel, payment_method:'desk', idempotency_key:'visit:<id>:settle' }`. (AC-2)
+- **Mark-paid (desk) by the mother on her OWN visit:** the mother (`visit.mother_id = auth.uid()`) marks her `closed` visit paid ⇒ `status='settled'`, `payment_method='desk'`, `settled_by` = the **mother's** id, `settled_at` set, `AUDIT_LOG visit.settled` (before/after) written, **`billing.visit.settled` emitted exactly once** with `{ visit_id, mother_id, total_gel, payment_method:'desk', idempotency_key:'visit:<id>:settle' }`. (AC-2)
+- **Mark-paid (desk) by reception on any visit:** a `reception_admin` marks a `closed` visit paid ⇒ `status='settled'`, `payment_method='desk'`, `settled_by` = the **operator's** id, `settled_at` set, `billing.visit.settled` emitted exactly once. (AC-2)
+- **Mother CANNOT mark-paid another mother's visit:** a mother calls mark-paid on a `closed` visit where `visit.mother_id != auth.uid()` ⇒ `403`, no transition, no `billing.visit.settled`, no audit. (§3 ownership)
 - Close a visit with **no** non-voided line items ⇒ `total_gel = 0`, visit `closed`, zero total recorded in audit; a subsequent mark-paid settles for 0. (AC-4)
 
 ### Boundary / edge cases
@@ -243,7 +255,8 @@ and childcare. If the non-voided partial index on `line_items` is not yet presen
 - **Child still `in_care` blocks close (the §10 safety gate):** a visit with ≥1 `custody_records.status='in_care'` ⇒ `409 children_in_care` naming the children; visit stays `open`; no total; no event; no `visit.closed` audit. — the most important negative path. (AC-3, EDGE-1)
 - A child slips into `in_care` between review and confirm ⇒ same safety-gate rejection (the gate is re-checked inside the close transaction). (EDGE-1)
 - **Settle-before-close rejected:** mark-paid on a still-`open` visit ⇒ `409 visit_not_closed`; no transition, no `billing.visit.settled`, no audit. (the §10 lifecycle order; EDGE-7)
-- Non-operator (`mother`/`nanuna`) close **or** mark-paid ⇒ `403`, no change. (AC-5)
+- Non-operator (`mother`/`nanuna`) **close** ⇒ `403`, no change (close stays operator-only — AC-5). Note: mark-paid is **not** operator-only — a mother may mark-paid her own visit (covered above); only a mother on **another** mother's visit gets `403`.
+- **Idempotent re-mark across callers:** after the mother marks her own visit paid, a second mark-paid (by the mother or by an operator) ⇒ no-op, `settled_by`/`payment_method`/`settled_at` unchanged, no second `billing.visit.settled`, no duplicate audit. (AC-5, EDGE-6)
 - **Concurrent close of the same visit:** two parallel transactions; the total is finalized and `billing.visit.closed` emitted **once**; the loser's conditional update hits 0 rows and resolves to the no-op (AC-5). — **concurrency test with real parallel transactions** (EDGE-2). See `writing-concurrency-tests`.
 - **Concurrent mark-paid of the same visit:** two parallel transactions; `status` flips to `settled` and **`billing.visit.settled` is emitted exactly once**; the loser's conditional `WHERE status='closed'` update hits 0 rows and resolves to the no-op; the visit-derived idempotency key guarantees no double settlement. — **concurrency test with real parallel transactions** (EDGE-2, §M+3.4). See `writing-concurrency-tests`.
 
@@ -252,7 +265,7 @@ and childcare. If the non-voided partial index on `line_items` is not yet presen
 | Dependency | Test approach | Notes |
 |---|---|---|
 | childcare (`custody_records` in-care read) | real (shared DB) | the safety gate; seed in_care + released records (AC-3) |
-| identity (operator role) | real | role guard (AC-5) |
+| identity (role + ownership) | real | close: operator-only role guard (AC-5); mark-paid: mother-owns-visit OR operator (§3 ownership re-check + RLS) |
 | Event bus (`billing.visit.closed`) | stub / capture | assert emitted once on real close, key `visit:<id>:close`; NOT on no-op |
 | Event bus (`billing.visit.settled`) | stub / capture | assert emitted **exactly once** on real mark-paid, key `visit:<id>:settle`, `payment_method:'desk'`; NOT on re-mark/no-op |
 | payments (wallet charge) | not in scope (Wave 2) | assert MVP settle moves no money — desk-paid; Wave 2 `us_settle_visit` emits the same `billing.visit.settled` |
@@ -274,12 +287,13 @@ and childcare. If the non-voided partial index on `line_items` is not yet presen
 | Double settlement / duplicate `billing.visit.settled` under concurrent mark-paid | med | high | Conditional `WHERE status='closed'` update + visit-derived idempotency key `visit:<id>:settle` (§M+3.4, EDGE-2); the receipt is also de-duped downstream |
 | Settling an unclosed (un-finalized) visit | low | high | Mark-paid requires `status='closed'`; an `open` visit is rejected `409 visit_not_closed` (EDGE-7) — and the §10 in-care gate is enforced indirectly because settle requires `closed` |
 | Voided item slipping into the total (overcharge) | low | med | Sum filters `voided_at IS NULL` at close time (AC-1) |
-| Non-operator closes / marks a tab paid | low | high | Role guard operator-only; `closed_by`/`settled_by` from session (§3, AC-5) |
-| Mother closes / marks her own tab paid to dodge a charge | low | med | Mothers cannot close or mark-paid (operator-only); RLS read-only for mother |
+| Non-operator **closes** a tab | low | high | Close is operator-only; role guard; `closed_by` from session (§3, AC-5) |
+| Mother marks **another** mother's visit paid (IDOR) | low | med | Mark-paid ownership check (`visit.mother_id = auth.uid()`) + RLS own-row → `403`; only operators mark-paid across mothers (§3) |
+| Mother marks her own visit paid without actually paying (desk-payment fraud) | low | med | MVP money is collected at the desk regardless of who clicks; `settled_by` records the actor + `AUDIT_LOG visit.settled`; reconciliation is a desk/billing control, not a code block (mother-mark is an allowed action) |
 | Re-close / re-mark duplicating audit or re-emitting events | low | med | Idempotent no-op on non-`open` close and on `settled` mark-paid (AC-5/EDGE-5/EDGE-6) |
 
 ### Controls required
-- Operator-only role guard; `closed_by` / `settled_by` from session.
+- Close: operator-only role guard. Mark-paid: mother-owns-visit OR operator (ownership re-check + RLS). `closed_by` / `settled_by` from session (settled_by = whoever marked it paid).
 - In-transaction in-care safety gate (hard block) on close; mark-paid requires `status='closed'`.
 - Conditional state-transition updates (`WHERE status='open'` for close, `WHERE status='closed'` for
   mark-paid) + visit-derived idempotency keys for exactly-once.
@@ -347,6 +361,11 @@ Considered and rejected: parking the visit at `payment_pending` after close with
 **Chosen: Wave 2 (`us_settle_visit`) replaces the desk mark-paid with an exactly-once wallet auto-charge that performs the same `closed → settled` transition (`payment_method='wallet'`) and emits the same `billing.visit.settled` (same visit-derived idempotency key, §M+3.4).**
 Rationale: downstream consumers (notably `us_receipt_email`) bind to `billing.visit.settled` once and never change when wallet payment ships — only the producer of the transition swaps (desk action → auto-charge). The desk mark-paid remains as a Wave-2 fallback.
 Considered and rejected: a distinct Wave 2 event (`payments.visit.settled`) — would force the receipt + any other consumer to re-anchor, and split one settlement concept across two event names.
+
+### D-6: Mark-paid is authorized for the mother (own visit) AND reception (any visit)
+**Chosen: a mother may mark-paid a visit where `visit.mother_id = auth.uid()`; `reception_admin`/`admin` may mark-paid any visit. Close stays operator-only.**
+Rationale (per the approved §3/§10 refinement in business_logic.md): the desk-payment act is a settlement record, not a money-moving privilege — in MVP money is collected at the desk regardless of who marks it. Letting the mother mark her own visit paid supports a mother-driven self-settle flow without weakening the safety/finalization gate (close, which sums the tab and enforces the in-care block, remains operator-only). `settled_by` records whoever performed it, and the ownership re-check (+ RLS) stops a mother touching another mother's visit (`403`).
+Considered and rejected: reception-only mark-paid (the prior model — blocks a mother-driven self-settle and adds desk friction); letting the mother also **close** her own visit (would let her finalize her own tab and bypass the operator-run §10 in-care safety gate).
 
 ## Challenges back to BA
 (none — verdict: ready. Spec Q-1 (settlement / desk-payment workflow) resolved here as the MVP desk

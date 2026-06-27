@@ -17,15 +17,16 @@ Pre-digested domain slice for build/verify/security. Read this instead of all of
   - `status booking_status` — transitions: `booked → cancelled`, `booked → no_show`, `no_show → booked`
     (reverse, EDGE-5), and reschedule (stays `booked`, window/resource changes). `in_progress`/`done`
     are **not** cancel/reschedule-able here (EDGE-4).
-  - `cancellation_fee_gel numeric(10,2) NULL` — set to the **config flat fee** on late-cancel/no-show
-    (Q-1/D-2); NULL when free.
+  - `cancellation_fee_gel numeric(10,2) NULL` — set to **50% of the booked service price**
+    (`round(service.price_gel * 0.5)`, tetri — D-2) on late-cancel/no-show; NULL when free.
   - the two `EXCLUDE` constraints (provider + room) re-validate on reschedule `UPDATE` (§M+3.1).
 - **`public.audit_log`** (shared, from `us_mother_signup`).
 
 ### The 24h rule + fee (§5, §M+1)
 **Free cancellation iff `(start_at - now()) >= 24h`** (inclusive at exactly 24h — D-1, EDGE-2),
-evaluated against **server time**; otherwise `cancellation_fee_gel = config`. The fee **amount is OPEN**
-(Q-1) — read from config, never hardcoded. **No money moves in scheduling** (D-4): scheduling records
+evaluated against **server time**; otherwise `cancellation_fee_gel = round(service.price_gel * 0.5)` —
+**50% of the booked service price** (integer tetri — D-2), computed from the booking's service, never a
+flat/config amount and never hardcoded. **No money moves in scheduling** (D-4): scheduling records
 the fee + emits `scheduling.booking.cancelled`; billing creates the LINE_ITEM (OOS-1/OOS-2); payments
 charges at settlement (§10, Q-2).
 
@@ -47,7 +48,7 @@ original is untouched on conflict.
 - Owner (`mother_id = auth.uid()`, §3) or operator (`reception_admin`); a mother only on her own bookings (AC-6, RLS).
 - No-show + reverse are operator-only (AC-3, EDGE-5).
 - Cancel/reschedule require `status='booked'` (EDGE-4).
-- Free cancel iff ≥24h before `start_at` (inclusive — D-1, EDGE-2), server-time; else config fee.
+- Free cancel iff ≥24h before `start_at` (inclusive — D-1, EDGE-2), server-time; else fee = 50% of the booked service price (`round(service.price_gel * 0.5)`, tetri — D-2).
 - Cancelled/no_show free the provider/room window (outside the `EXCLUDE` partial WHERE, AC-1).
 - Reschedule re-runs §M+3.1 + horizon/lead, atomic; original unchanged on conflict (EDGE-1, AC-4/AC-5).
 - Cancel is idempotent — re-cancel = no-op, no second fee, no duplicate audit (EDGE-3).
@@ -62,4 +63,4 @@ original is untouched on conflict.
 | scheduling → billing | billing service | event `scheduling.booking.cancelled` (+ fee) | billing creates/reverses the fee LINE_ITEM (OOS-1/OOS-2) — not implemented here. |
 | scheduling → payments | payments service | (none directly) | the fee is charged at settlement (§10, Q-2) — cross-service, OOS-1. |
 | scheduling (internal) | `us_book_appointment` | shared `BOOKINGS` + `EXCLUDE` constraints | reschedule re-uses the §M+3.1 constraints (DEP-1). |
-| config | `BookingFeeConfig` | config value | late-cancel/no-show flat fee amount (Q-1/D-2), set by the business. |
+| scheduling (internal) | `SERVICES` / booking `service_id` | DB read | the booked `service.price_gel` — the fee is computed as 50% of it (D-2). |

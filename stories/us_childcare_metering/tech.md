@@ -22,7 +22,8 @@ chain of custody is the childcare meter. It is **headless** (no operator UI of i
 triggered by the in-process `childcare.custody.released` event (emitted by `us_child_release`), it
 computes `metered_minutes` **exactly once** from the authoritative `check_in_at`/`check_out_at`
 timestamps (§M+3.4) under the §8 increment rules — **round up to the next 30 min, minimum 30 min, per
-child** — sets `billed_gel` from the configured hourly rate (§M+1), and creates a `childcare`
+child** — sets `billed_gel` from the configurable hourly rate (default **₾20/child-hour = 2000 tetri**,
+env `CHILDCARE_RATE_TETRI` — §M+1, D-5b), and creates a `childcare`
 `LINE_ITEMS` row on the mother's open VISIT. Per the locked service decomposition (D-3 / Flow 2)
 **billing owns LINE_ITEMS**; childcare is the producer. The whole compute-and-post runs in **one DB
 transaction** so the metered value and its line item are atomic (§M+3.4 compute-once). Exactly-once is
@@ -52,7 +53,11 @@ mandatory tests.
      (ceil to a minute). `metered_minutes = max(30, ceil(elapsed / 30) * 30)` — round **up** to the
      next 30-min bucket, floor of 30. A duration exactly on a boundary (e.g. 60m) bills that bucket,
      not the next (only times *over* a boundary round up). `billed_gel = (metered_minutes / 60) *
-     rate_gel` (env/config `CHILDCARE_HOURLY_RATE_GEL`, Q-1), VAT-inclusive (§M+1), 2-dp GEL.
+     rate` (env/config `CHILDCARE_RATE_TETRI`, default 2000 = ₾20/child-hour — D-5b), VAT-inclusive (§M+1), 2-dp GEL.
+     - **Rate (§M+1):** the childcare rate has a **default of ₾20 per child-hour (= 2000 tetri),
+       configurable**. Metering reads the configurable rate at runtime — a settings/config value
+       (env `CHILDCARE_RATE_TETRI`, **default 2000**); the default is applied when no override is set,
+       never hardcoded into the compute. `billed_gel = (metered_minutes / 60) * rate` from that rate.
   4. **Create the childcare line item (AC-3, billing-owned):** insert `LINE_ITEMS {visit_id, type:
      'childcare', source_ref: custody_id, description: "Childcare — <child name>, <rounded duration>",
      amount_gel: billed_gel}`. The **partial unique index** on `(source_ref) WHERE type='childcare'`
@@ -160,6 +165,7 @@ export interface ChildcareLineItem {
 - 60m00s ⇒ 60 (own bucket, not 90); 60m01s ⇒ 90. (EDGE-3)
 - 1h05m ⇒ 90 (round up). (AC-2 example)
 - `billedGel(90, rate)` = 1.5 × rate, 2-dp GEL. (AC-2)
+- **Default rate:** with no rate override (`CHILDCARE_RATE_TETRI` unset ⇒ default 2000 = ₾20/child-hour), a 45-min stay ⇒ `metered_minutes` rounds to 60 ⇒ `billed_gel = ₾20` (2000 tetri). Confirms the documented default rate yields the right amount. (§M+1)
 
 ### Failure modes
 - **EDGE-1 concurrent/retried metering (MANDATORY, non-skippable):** the released event fires twice (release + retry) for the **same** record, **real parallel transactions** — `metered_minutes` computed exactly once (guarded UPDATE) **and** exactly one `childcare` line item exists (partial unique index). Assert no double charge and exactly one money audit. (§M+3.4)
@@ -210,9 +216,11 @@ table; ownership is documented (the line item is conceptually billing's, produce
 billing later prefers an event-only seam (childcare emits, a billing handler inserts), the contract
 (event payload + idempotency key) already supports that refactor.
 
-### RISK-2 (low): Hourly rate is an OPEN priced value
-`CHILDCARE_HOURLY_RATE_GEL` is human-owned and OPEN (§M+1, Q-1). Blast radius: amount only. Mitigation:
-read at metering time from config; `billed_gel` reflects whatever rate is set; no rate is hardcoded.
+### RISK-2 (low): Hourly rate is a configurable priced value (with a default)
+The childcare rate is configurable (env `CHILDCARE_RATE_TETRI`) with a **default of 2000 tetri =
+₾20/child-hour** (§M+1, D-5b). Blast radius: amount only. Mitigation: read at metering time from config,
+falling back to the documented default; `billed_gel` reflects whatever rate is set; no rate is hardcoded
+into the compute.
 
 ## Non-Functional Requirements
 - **NFR-1**: Metering handler completes < 300ms per record (one compute + one insert + one audit).
@@ -221,7 +229,7 @@ read at metering time from config; `billed_gel` reflects whatever rate is set; n
 ## Dependencies
 - **DEP-1**: `us_child_release` emits `childcare.custody.released` with authoritative timestamps.
 - **DEP-2**: billing `LINE_ITEMS` + `VISITS` tables exist (the childcare line item lands there); the partial unique index migration is gated on the `line_items` table.
-- **DEP-3**: `CHILDCARE_HOURLY_RATE_GEL` configured (Q-1, human-owned §M+1).
+- **DEP-3**: the childcare rate is read from config (env `CHILDCARE_RATE_TETRI`) with a **default of 2000 tetri = ₾20/child-hour** when unset (§M+1, D-5b); no separate config source is required to bill.
 - **DEP-4**: billing `us_close_visit` enforces the close-block reading the childcare `in_care` state (AC-5, §10).
 
 ## Decisions Log
@@ -244,6 +252,11 @@ childcare is a producer. Cross-service write documented (RISK-1).
 **Chosen: partial UNIQUE on `LINE_ITEMS(source_ref) WHERE type='childcare'`** (§M+3.4, EDGE-1).
 Rationale (per locked decision): a declarative guarantee no retry can create a second childcare line item.
 
+### D-5b: Childcare rate defaults to ₾20 per child-hour, configurable
+**Chosen: read the rate from config (env `CHILDCARE_RATE_TETRI`) with a **default of 2000 tetri = ₾20 per child-hour**; the default applies when no override is set.**
+Rationale (per the approved §8/§M+1 refinement in business_logic.md): the rate is no longer fully OPEN — there is a concrete launch default (₾20/child-hour) so metering produces correct amounts out of the box, while staying configurable for the business to override. The rate is read at runtime, never hardcoded into the compute.
+Considered and rejected: a fully-OPEN/no-default rate (the prior model — metering could not bill without an explicit value); hardcoding ₾20 in code (loses configurability).
+
 ### D-5: Meter at release (v1), with the close-block as the safety net
 **Chosen: meter at release; the §10 close-block guarantees release-then-meter happens before settlement** (resolves spec Q-2).
 Rationale (per locked decision + §8/§10): v1 meters at release; no separate close-time metering pass is
@@ -251,7 +264,8 @@ needed because close is blocked while any child is `in_care`, so every child is 
 first. Considered: a fallback metering sweep at close (deferred — the close-block makes it unnecessary).
 
 ## Challenges back to BA
-(none — verdict: ready. Spec Q-1 (hourly rate) is human-owned/OPEN and read at runtime (D-5/RISK-2);
+(none — verdict: ready. Spec Q-1 (hourly rate) is resolved with a configurable rate defaulting to
+₾20/child-hour (= 2000 tetri, `CHILDCARE_RATE_TETRI`), read at runtime (D-5b/RISK-2);
 Q-2 resolved as D-5 (meter at release, close-block net). The exactly-once parallel-transaction test
 (EDGE-1) is mandatory and non-skippable. Sensitivity false, but this is a money path — the
 exactly-once + rounding tests are the correctness gate.)

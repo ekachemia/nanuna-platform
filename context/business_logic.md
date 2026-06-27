@@ -4,10 +4,11 @@
 > ("§7 says…"); keep numbering stable — append new sections rather than renumbering old ones.
 > `<!-- human-only -->` and append-only conventions apply once the pipeline is running.
 >
-> **Open decisions** (not yet finalized — flagged inline as **OPEN**): the cancellation **fee
-> amount** (§5) and the **payment processor** (§M+4).
-> *(Resolved during BA: Nanuna-to-child ratio cap = **2** (§7); cancellation window = **24h** with a
-> **flat fee** (§5); child-in-care **blocks visit close** (§10).)*
+> **Open decisions** (not yet finalized — flagged inline as **OPEN**): the **payment processor** (§M+4, Wave 2).
+> *(Resolved: Nanuna-to-child ratio cap = **2** (§7); cancellation window = **24h**, fee = **50% of the
+> service price** (§5); childcare rate default **₾20/child-hour**, configurable (§8/§M+1); child-in-care
+> **blocks visit close** (§10); MVP has **no in-app payment** — visit total is calculated and the visit is
+> **marked paid** by the mother or reception → `settled` (§10).)*
 
 ---
 
@@ -75,8 +76,8 @@ the catalog may carry a default duration as a hint but does not fix the slot.
 - **Booking lifecycle:** `booked → in_progress → done`, with `cancelled` and `no_show` as
   terminal exits. A walk-in is created already at/near `in_progress`.
 - **Cancellation / no-show:** **free cancellation up to 24h before the appointment; later
-  cancellation or a no-show incurs a flat fee** charged to the wallet. **OPEN:** the flat-fee
-  **amount** (configurable).
+  cancellation or a no-show incurs a fee of 50% of the booked service price**, added as a line item
+  on the visit (collected at settlement; MVP = desk).
 - **Childcare is optional per visit:** a mother may visit for services/café with **no child in
   care**, or with a child in care; the visit model works either way.
 
@@ -128,10 +129,11 @@ total is then **paid** and the visit becomes `settled`.
 
 - **Payment model by release wave:**
   - **MVP — desk payment.** There is no in-app charge. The mother pays at the desk (cash/card on the
-    venue's own terminal); `reception_admin` **marks the visit paid**, which records
-    `payment_method = 'desk'` + `settled_by` + `settled_at` and moves the visit `closed → settled`,
-    emitting `billing.visit.settled`. Everything is still **calculated** in-app (the full itemized
-    VAT-inclusive tab); only the money movement is out-of-app.
+    venue's own terminal). The visit is then **marked paid** — by **either the mother (in her app) or
+    `reception_admin` (at the desk)** — which records `payment_method = 'desk'` + `settled_by`
+    (whoever marked it) + `settled_at` and moves the visit `closed → settled`, emitting
+    `billing.visit.settled`. Everything is still **calculated** in-app (the full itemized VAT-inclusive
+    tab); only the money movement is out-of-app.
   - **Wave 2 — in-app wallet.** Close triggers an exactly-once auto-charge of the card-on-file
     (`payment_method = 'wallet'`), emitting the same `billing.visit.settled` on success. The desk
     mark-paid path remains as a fallback (`payment_pending` → manual).
@@ -179,9 +181,9 @@ All money is **GEL (₾)** in v1; **currency travels with every money column**. 
 
 - **Services:** priced per SERVICE (`price_gel`), VAT-inclusive.
 - **Childcare:** **per child, per hour**, rounded **up to 30 min**, **min 30 min** (§8). One
-  hourly rate (a priced value; configurable).
+  hourly rate (configurable; **default ₾20/child-hour**).
 - **Café / retail:** priced per CATALOG_ITEM.
-- **Cancellation/no-show fee:** charged to the wallet per §5 (**OPEN** fee value).
+- **Cancellation/no-show fee:** **50% of the booked service price** per §5, added as a line item.
 - **Tax:** prices are **VAT-inclusive** (Georgia standard rate, currently 18%); not line-itemed
   separately. **No tips** in v1.
 - **Settlement:** all of a visit's non-voided LINE_ITEMS sum to `VISITS.total_gel`, charged once

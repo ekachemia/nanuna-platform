@@ -20,7 +20,7 @@ Headless story — no operator UI of its own (UX DL-1). **Money path** (sensitiv
 
 ### The metering rules (§8 / §M+1)
 - `elapsed = ceil((check_out_at - check_in_at) / 1 min)`; `metered_minutes = max(30, ceil(elapsed/30)*30)` — **round up to 30, minimum 30**. Boundary (e.g. 60m) bills its own bucket, not the next (EDGE-3).
-- `billed_gel = (metered_minutes/60) * CHILDCARE_HOURLY_RATE_GEL`, VAT-inclusive, 2-dp GEL. Rate is OPEN/human-owned (§M+1, Q-1) — read at runtime, never hardcoded.
+- `billed_gel = (metered_minutes/60) * rate`, VAT-inclusive, 2-dp GEL. Rate is **configurable** (env `CHILDCARE_RATE_TETRI`) with a **default of 2000 tetri = ₾20/child-hour** (§M+1, D-5b) — read at runtime, default applied when unset, never hardcoded into the compute. E.g. 45 min → rounds to 1h → ₾20 (2000 tetri) at the default rate.
 - **Per child:** one event → one metered value → one line item. Two children for one hour = two child-hours / two rows (AC-4).
 
 ### Exactly-once (§M+3.4) — the core correctness guarantee
