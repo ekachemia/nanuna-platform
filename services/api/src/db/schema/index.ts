@@ -1,0 +1,6 @@
+/**
+ * Drizzle schema barrel — drizzle.config.ts points here.
+ * Add new per-service tables as their stories land.
+ */
+export * from './users.js';
+export * from './audit-log.js';

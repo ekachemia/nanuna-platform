@@ -39,3 +39,13 @@ ehthumbs.db
 .DS_Store
 administrator/node_modules/
 administrator/.env
+
+# Monorepo build / tooling (V2 product code)
+.next/
+.turbo/
+.env.local
+coverage/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/

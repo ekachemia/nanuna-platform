@@ -94,6 +94,26 @@ Web app (responsive), Georgian + English:
 - Booking double-book rate (target ~0 — no two bookings on the same provider/room/slot)
 - Custody-log integrity — every check-in has a matching check-out; no orphaned custody records
 
+## High-level capabilities
+
+Named functional building blocks (each: the role that performs it → the state it changes).
+Epics derive from these (`derived_from: <capability>`).
+
+- **C1 — Accounts & identity** — *mother* (email/password signup + verification, login) and *reception_admin* (staff/role provisioning); changes `USERS`/auth state.
+- **C2 — Child profile management** — *mother* (and *reception_admin* on her behalf) creates/edits a child profile (DOB, allergies/medical, special needs, photo); changes `CHILDREN`.
+- **C3 — Service catalog & resources** — *reception_admin* maintains treatments, providers, rooms; changes `SERVICES`/`PROVIDERS`/`ROOMS`.
+- **C4 — Booking (appointments + walk-ins)** — *mother* / *reception_admin* book services under provider/room availability; changes `BOOKINGS`.
+- **C5 — Visit lifecycle** — *reception_admin* opens (on arrival) and closes (at departure) the single open visit; changes `VISITS`.
+- **C6 — Child custody & care** — *reception_admin*/*nanuna* check a child in, assign a Nanuna (ratio-capped), and release to the registered mother only; changes `CUSTODY_RECORDS`.
+- **C7 — Metered childcare billing** — *system*/*reception_admin* meters per-child time (30-min round-up, 30-min min) into a charge; changes `LINE_ITEMS` (childcare).
+- **C8 — Café & retail charges** — *reception_admin* posts café/retail items to the open tab; changes `CATALOG_ITEMS`/`LINE_ITEMS` (cafe/retail).
+- **C9 — Wallet & settlement** — *mother* adds card-on-file; *reception_admin* closes the visit; *system* auto-charges exactly-once (retry-then-flag); changes `WALLETS`/`PAYMENTS`/`VISITS`.
+- **C10 — Refunds & voids** — *reception_admin*/admin voids line items pre-settlement and refunds post-settlement; changes `LINE_ITEMS`/`REFUNDS`.
+- **C11 — Caregiver dashboard** — *nanuna* views assigned children with allergies/special needs and logs activity; reads `CHILDREN`/`CUSTODY_RECORDS`.
+- **C12 — Transactional email** — *system* sends verification, booking confirmation, and settlement-receipt emails; changes `NOTIFICATIONS`.
+
+> Cross-cutting (woven into every relevant story, not a standalone capability): **audit logging** (`AUDIT_LOG`, §M+2) and **tenant scoping** (`mother_id` spine, §3).
+
 ## Constraints
 
 - **Compliance:** none confirmed yet — **but** children's health/allergy data and card data are inherently sensitive. Childcare licensing/safeguarding rules and Georgia's *Law on Personal Data Protection* should be confirmed with counsel before launch. Treat as an open constraint, not "none."

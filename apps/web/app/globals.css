@@ -1,0 +1,259 @@
+/*
+ * Nanuna — Coral Crush design system.
+ * Token source of truth: brand/coral_crush.md
+ * Teal = structure · Coral = action · Peach = warmth · Error ≠ coral.
+ * Webfonts (FiraGO body + Noto Serif Georgian display) load later; until then the
+ * font stack below falls back to a Georgian-capable system family.
+ */
+
+:root {
+  /* ---- Core palette (founder-provided) ---- */
+  --color-peach: #ffded2;   /* soft tint */
+  --color-coral: #ff7a59;   /* accent — primary CTAs */
+  --color-accent: #ff7a59;  /* alias of coral */
+  --color-salmon: #f0a28c;  /* secondary fill / coral bridge */
+  --color-teal: #0e8c8b;    /* primary — nav, headers, links */
+  --color-primary: #0e8c8b; /* alias of teal */
+
+  /* ---- Brand scales (states) ---- */
+  --color-primary-hover: #0a6e6d; /* teal-700 */
+  --color-primary-tint: #e0f0ef;  /* teal-50 */
+  --color-accent-hover: #e85c3c;  /* coral-700 */
+  --color-accent-tint: #ffe7df;   /* coral-50 */
+
+  /* ---- Neutrals (warm-toned) ---- */
+  --color-ink: #0c2b2b;     /* primary text */
+  --color-body: #3d4b4a;    /* body / secondary text */
+  --color-muted: #7e8c8a;   /* tertiary / placeholders */
+  --color-border: #ece0d9;  /* hairlines, input borders */
+  --color-surface: #ffffff; /* cards, sheets */
+  --color-bg: #fff8f4;      /* app background (warm off-white) */
+
+  /* ---- Semantic ---- */
+  --color-success: #2e9e7a;
+  --color-warning: #e8a33d;
+  --color-error: #d64545;
+  --color-info: #0e8c8b;
+
+  /* Status-pill fills (domain state machines) */
+  --pill-settled-bg: #e3f3ec;
+  --pill-pending-bg: #fbefd8;
+  --pill-error-bg: #fbe3e3;
+
+  /* ---- Spacing (4pt scale) ---- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation (warm-tinted shadows) ---- */
+  --elev-1: 0 1px 2px rgba(12, 43, 43, 0.06), 0 1px 3px rgba(12, 43, 43, 0.08);
+  --elev-2: 0 4px 12px rgba(12, 43, 43, 0.08);
+  --elev-3: 0 12px 28px rgba(12, 43, 43, 0.12);
+
+  /* ---- Typography ---- */
+  /* Production target: "Noto Serif Georgian" (display) + "FiraGO" (body), both cover ქართული.
+     Until webfonts load, fall back to a Georgian-capable system stack. */
+  --font-display: "Noto Serif Georgian", "Noto Serif", Georgia, serif;
+  --font-body: "FiraGO", "Noto Sans Georgian", system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---- Basic reset ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  margin: 0 0 var(--space-16);
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+}
+h2 {
+  font-size: 26px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 20px;
+  font-weight: 600;
+  font-family: var(--font-body);
+}
+
+p {
+  margin: 0 0 var(--space-16);
+  color: var(--color-body);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- Accessible focus (WCAG AA) ---- */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Utility kit (starter components matching the tokens) ---- */
+
+/* Coral = action: the single most important action on a screen. */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-1);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+/* Teal = structure: secondary / navigational actions. */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-secondary:hover {
+  background-color: var(--color-primary-tint);
+  color: var(--color-primary-hover);
+  text-decoration: none;
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-24);
+  box-shadow: var(--elev-1);
+}
+
+/* Status pill — see brand/coral_crush.md "Status pills". */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-tint);
+  color: var(--color-primary-hover);
+}
+.pill--open {
+  background-color: var(--color-accent-tint);
+  color: var(--color-accent-hover);
+}
+.pill--settled {
+  background-color: var(--pill-settled-bg);
+  color: var(--color-success);
+}
+.pill--pending {
+  background-color: var(--pill-pending-bg);
+  color: var(--color-warning);
+}
+.pill--error {
+  background-color: var(--pill-error-bg);
+  color: var(--color-error);
+}
+
+/* Form controls */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+.field label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-body);
+}
+.field input {
+  padding: var(--space-12) var(--space-16);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.field input:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}

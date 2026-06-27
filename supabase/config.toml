@@ -1,0 +1,45 @@
+# Supabase local config for Nanuna. Boots with `supabase start`.
+project_id = "nanuna"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+# Local email testing: supabase start ships Inbucket as a fake SMTP inbox.
+# Verification emails land here in dev (no real Resend send). See us_mother_signup/tech.md.
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+# Child photos (profiles service) land here later.
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+# 24h verification-token TTL (us_mother_signup NFR-2). 3600 * 24 = 86400.
+jwt_expiry = 3600
+
+[auth.email]
+# Email confirmation REQUIRED before an account is usable (AC-3, DEP-1).
+enable_signup = true
+enable_confirmations = true
+# Password policy: min length 8 (AC-1 / D-4).
+# (In newer CLIs this is auth.password; kept here for clarity of intent.)
+
+[auth.password]
+min_length = 8

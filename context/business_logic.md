@@ -4,8 +4,10 @@
 > ("§7 says…"); keep numbering stable — append new sections rather than renumbering old ones.
 > `<!-- human-only -->` and append-only conventions apply once the pipeline is running.
 >
-> **Open decisions** (not yet finalized — flagged inline as **OPEN**): the Nanuna-to-child ratio
-> number (§7), the cancellation window + fee values (§5), and the payment processor (§M+4).
+> **Open decisions** (not yet finalized — flagged inline as **OPEN**): the cancellation **fee
+> amount** (§5) and the **payment processor** (§M+4).
+> *(Resolved during BA: Nanuna-to-child ratio cap = **2** (§7); cancellation window = **24h** with a
+> **flat fee** (§5); child-in-care **blocks visit close** (§10).)*
 
 ---
 
@@ -41,7 +43,7 @@ meter. Everything else in the schema follows from this.
 
 ## §3 — Roles & multi-tenancy
 
-- **Canonical roles (v1):** `mother` (customer, self-service), `reception_admin` (operator backbone), `nanuna` (caregiver). Service providers and café staff have **no logins in v1** — `reception_admin` acts for them. The epic-curator and BA classify every story onto one of these roles.
+- **Canonical roles (v1):** `mother` (customer, self-service), `reception_admin` (operator backbone), `nanuna` (caregiver), and `admin` (elevated reception_admin: provisions staff accounts, issues refunds). Service providers and café staff have **no logins in v1** — `reception_admin` acts for them. The epic-curator and BA classify every story onto one of these roles. *(Note: `admin` added 2026-06-26 during tech design to back `us_staff_accounts`/`us_refund`; role enum is `{mother, reception_admin, nanuna, admin}`.)*
 - **Tenancy spine:** v1 is a **single location**, so there is **no `location_id` scope yet**. The ownership spine is **`mother_id`** — a mother's children, visits, wallet, line items, and custody records all belong to her. **Every query that reads a mother's own data must scope by the authenticated mother's id** (derived from the session, never client input). Operator roles (`reception_admin`, `nanuna`) are explicitly authorized to read across mothers within their duties (e.g. reception sees today's visits; a Nanuna sees her assigned children only). A future second location will require introducing `location_id` scoping — a planned migration, **out of scope for v1**.
 
 ## §4 — Onboarding & profiles  *(Phase)*
@@ -72,9 +74,9 @@ the catalog may carry a default duration as a hint but does not fix the slot.
   same **room** for overlapping time windows (the no-double-book golden race, §M+3.1).
 - **Booking lifecycle:** `booked → in_progress → done`, with `cancelled` and `no_show` as
   terminal exits. A walk-in is created already at/near `in_progress`.
-- **Cancellation / no-show:** **free cancellation up to a cutoff window before the appointment;
-  later cancellation or a no-show incurs a fee** charged to the wallet. **OPEN:** the exact
-  **window** (e.g. 24h) and **fee amount** are not yet decided — treat as configurable values.
+- **Cancellation / no-show:** **free cancellation up to 24h before the appointment; later
+  cancellation or a no-show incurs a flat fee** charged to the wallet. **OPEN:** the flat-fee
+  **amount** (configurable).
 - **Childcare is optional per visit:** a mother may visit for services/café with **no child in
   care**, or with a child in care; the visit model works either way.
 
@@ -92,10 +94,9 @@ attaches new activity to the existing open visit rather than opening a second.
 (§M+3.5). Each event (check-in, assignment, release) is logged with who/which child/which
 Nanuna/when (§M+2).
 
-- **Ratio cap:** the system **enforces** a maximum number of children per Nanuna — assigning a
-  child to a Nanuna already at capacity is **blocked** (a real concurrency check, §M+3.3 /
-  §M+3.6). **OPEN:** the cap **number** is not yet decided (candidates 2–5); treat as a
-  configurable limit the assignment check reads.
+- **Ratio cap:** the system **enforces** a maximum of **2 children per Nanuna** (1:2,
+  configurable) — assigning a child to a Nanuna already at capacity is **blocked** (a real
+  concurrency check, §M+3.3 / §M+3.6). **Assignment auto-selects** the next under-capacity Nanuna.
 - **Multiple children:** a mother may have several children in care simultaneously; **each child
   has its own custody record** and meters independently.
 - **What a Nanuna sees:** only her **assigned** children, with their allergies/medical notes and
@@ -122,8 +123,22 @@ have no logins in v1 — reception posts on their behalf.) Corrections before se
 
 ## §10 — Settlement  *(Phase)*
 
-When the mother is leaving, **`reception_admin` closes the visit**, which finalizes the tab and
-**auto-charges the wallet** for the total.
+When the mother is leaving, **`reception_admin` closes the visit**, which finalizes the tab; the
+total is then **paid** and the visit becomes `settled`.
+
+- **Payment model by release wave:**
+  - **MVP — desk payment.** There is no in-app charge. The mother pays at the desk (cash/card on the
+    venue's own terminal); `reception_admin` **marks the visit paid**, which records
+    `payment_method = 'desk'` + `settled_by` + `settled_at` and moves the visit `closed → settled`,
+    emitting `billing.visit.settled`. Everything is still **calculated** in-app (the full itemized
+    VAT-inclusive tab); only the money movement is out-of-app.
+  - **Wave 2 — in-app wallet.** Close triggers an exactly-once auto-charge of the card-on-file
+    (`payment_method = 'wallet'`), emitting the same `billing.visit.settled` on success. The desk
+    mark-paid path remains as a fallback (`payment_pending` → manual).
+- **Visit status:** `open → closed` (tab finalized) `→ settled` (paid, by desk mark-paid in MVP or
+  wallet auto-charge in Wave 2).
+- **Close is blocked while any child is still in care** — every custody record on the visit must be
+  released (child checked out) before the visit can close. Safety release stays an explicit act.
 
 - **Tax:** prices are **VAT-inclusive** (Georgia standard rate); **no tips** in v1.
 - **Charge-failure handling:** the system **auto-retries** the charge a few times; if it still

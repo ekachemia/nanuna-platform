@@ -297,7 +297,64 @@ See `administrator/README.md` for the full HTTP API, request envelope schema, an
 
 ## Stack
 
-**TBD.** Run `/sdlc-stack` once — after your first story clears BA — to choose and record the stack here. Until this section is filled, the build/verify agents abort with a clear message.
+**Chosen 2026-06-26 via `/sdlc-stack`.** TypeScript everywhere, API-first (a future native mobile app reuses the same backend), Supabase/Postgres data layer. The build/verify/security/tech agents consume this section directly.
+
+### Languages & frameworks
+
+| Layer | Choice |
+|---|---|
+| **Language** | TypeScript (Node 20+) across backend, frontend, and shared packages |
+| **Backend** | NestJS — one module per service (`identity`, `profiles`, `scheduling`, `childcare`, `billing`, `payments`, `notifications`); DI + guards enforce the §3 role/tenant authz spine |
+| **Frontend** | Next.js (React) — App Router; i18n for **Georgian + English**; target **WCAG AA** |
+| **Database** | Supabase (managed **Postgres**) — also auth, storage (child photos), and RLS reinforcing §3 tenant scoping |
+| **Data access / migrations** | **Drizzle ORM** (drizzle-kit) — SQL emitted to `supabase/migrations/`; used for the partial-unique / exclusion constraints the golden races need (§M+3.1/3.2/3.3/3.6) |
+| **Monorepo** | **pnpm** workspaces + **Turborepo** task caching |
+| **Testing** | **Vitest** (unit/integration, backend + frontend) + **Playwright** (e2e web flows); concurrency/golden-race tests use real parallel transactions |
+
+### Commands (consumed by build/verify agents)
+
+```
+# Package manager
+pnpm install
+
+# DB setup (clean local Postgres with all migrations applied) — run before the suite
+supabase start            # boots local Supabase (Postgres) once
+supabase db reset         # drops + recreates the DB and applies supabase/migrations/ (+ seed)
+
+# Generate a migration from Drizzle schema changes
+pnpm drizzle-kit generate # writes SQL into supabase/migrations/
+
+# Test command (full suite)
+pnpm test                 # Vitest unit + integration across the workspace
+pnpm test:e2e             # Playwright end-to-end (web)
+```
+
+> **Canonical for agents:** **DB-setup command** = `supabase db reset` (after `supabase start`). **Test command** = `pnpm test` (add `pnpm test:e2e` for browser flows).
+
+### Hosting / infra
+
+- **Frontend:** Next.js on **Vercel**.
+- **Backend API:** NestJS is a long-running Node server → deployed as a **container on Fly.io** (default; revisable — *not* Vercel serverless or Supabase Edge Functions). 
+- **Data/auth/storage:** **Supabase**.
+
+### Third-party services
+
+- **Email (transactional):** **Resend** — v1's only notification channel (verification, booking confirmation + 2h reminder, settlement receipt). TS SDK + React Email templating.
+- **Payment processor:** **DEFERRED — undecided.** Must support **GEL** + **card tokenization** (PCI: store only an opaque token). Resolve via `/sdlc-research <processor>` then update this section. The `epic_wallet_payments` stories are `blocked_on: stack` until then.
+
+### Decisions log
+
+| Decision | Chosen | Rationale | Rejected |
+|---|---|---|---|
+| Backend | TypeScript + NestJS | Modules map onto the 7 services; shared types with FE + future mobile; built-in DI/guards for §3 authz | TS+Fastify (more wiring); Python+FastAPI (splits language from FE/mobile) |
+| Frontend | Next.js (React) | SSR/routing/i18n built in (Georgian+English), Vercel-native, large ecosystem | Remix (smaller ecosystem); React+Vite SPA (no SSR, more wiring) |
+| Database | Supabase (Postgres) | Template already targets `supabase/migrations/`; managed PG + auth + storage + RLS for §3; least ops | Self-managed Postgres (more infra, diverges from template) |
+| Data access | Drizzle ORM | TS-first, thin, SQL-like; strong on advanced PG constraints the golden races need | Prisma (weaker exclusion/partial-unique); raw SQL (less type safety) |
+| Hosting | Vercel + Supabase (+ Fly.io for the API) | Least ops for a single-location v1; API needs a long-running container host | Containers-only (more setup); AWS (overkill for v1) |
+| Email | Resend | Best TS DX + templating for the notifications service | Postmark (more setup); SES (rawer DX); defer (would block notifications epic) |
+| Monorepo | pnpm + Turborepo | Fast, disk-efficient, task caching across apps/services/packages | npm workspaces (no caching); Nx (heavier) |
+| Testing | Vitest + Playwright | Fast TS-native unit/integration + real e2e; supports parallel-transaction race tests | Jest+Playwright (slower in TS/ESM); Vitest-only (no e2e) |
+| Payment processor | **Deferred to `/sdlc-research`** | PRD §8 says research later; needs GEL + PCI tokenization verification | Picking Stripe/BoG/TBC blind before research |
 
 ---
 

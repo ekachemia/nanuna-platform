@@ -1,0 +1,21 @@
+{
+  "name": "@nanuna/types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared TypeScript types for the Nanuna monorepo (backend + frontend + future mobile)",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"no tests in @nanuna/types\" && exit 0",
+    "lint": "echo \"no lint config in @nanuna/types\" && exit 0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}
