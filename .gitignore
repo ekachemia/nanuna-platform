@@ -49,3 +49,7 @@ coverage/
 # Supabase local
 supabase/.branches/
 supabase/.temp/
+
+# Playwright output
+test-results/
+playwright-report/
