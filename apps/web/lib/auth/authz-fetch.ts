@@ -61,7 +61,10 @@ export async function authzFetch(
   init: RequestInit | undefined,
   deps: AuthzFetchDeps,
 ): Promise<Response> {
-  const res = await deps.fetch(input, init);
+  // Call unbound: browsers throw "Illegal invocation" if the global fetch runs
+  // with a non-window `this` (it would here, since fetch lives on the deps object).
+  const doFetch = deps.fetch;
+  const res = await doFetch(input, init);
 
   if (res.status === 401 || res.status === 403) {
     const authz = parseAuthzError(await safeJson(res));
