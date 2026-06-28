@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { IdentityController } from './identity.controller.js';
 import { IdentityService } from './identity.service.js';
+import { StaffController } from './staff.controller.js';
+import { StaffService } from './staff.service.js';
 import { SUPABASE_ADMIN, createSupabaseAdmin } from './supabase-admin.js';
 import {
   AccessDeniedAuditService,
@@ -22,10 +24,12 @@ import {
  * These are EXPORTED so every other module enforces the same matrix (D-3/D-4).
  */
 @Module({
-  controllers: [IdentityController],
+  controllers: [IdentityController, StaffController],
   providers: [
     // us_mother_signup: signup/resend logic + the server-side Supabase admin client.
     IdentityService,
+    // us_staff_accounts: admin staff provisioning + role change (last-admin guard).
+    StaffService,
     { provide: SUPABASE_ADMIN, useFactory: createSupabaseAdmin },
     JwtVerifier,
     JwtAuthGuard,

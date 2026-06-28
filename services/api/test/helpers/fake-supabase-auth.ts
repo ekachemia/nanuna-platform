@@ -13,6 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  *   - auth.verifyOtp
  *   - auth.updateUser
  *   - auth.admin.createUser / deleteUser / generateLink / getUserById
+ *   - auth.admin.inviteUserByEmail / updateUserById (us_staff_accounts)
  *
  * The DB-level facts (login_attempts counter, lockout window, audit rows) are
  * still exercised against the live dev Postgres in the DB tests; only the auth
@@ -35,6 +36,8 @@ export interface FakeSupabaseAuth {
   /** Seed / inspect the fake's user store. */
   users: Map<string, FakeAuthUser>;
   addUser(u: FakeAuthUser): void;
+  /** The most recent invite token minted by inviteUserByEmail (us_staff_accounts). */
+  readonly lastInviteToken: string | null;
 }
 
 function authError(message: string, status = 400) {
@@ -47,11 +50,24 @@ function authError(message: string, status = 400) {
  * clients from env; in fake mode those are routed through the same store via the
  * `anonFactory` the service accepts in tests (see IdentityService constructor).
  */
-export function makeFakeSupabaseAuth(): FakeSupabaseAuth {
+/**
+ * Options for the fake. `onInvite` lets a DB-fact test back the invited user with
+ * a REAL auth.users row (so the handle_new_user trigger mints public.users and the
+ * FKs hold) while keeping the auth API itself in-memory — exactly mirroring the
+ * production invite path (inviteUserByEmail creates auth.users → trigger). It must
+ * return the real UUID id the row was created with.
+ */
+export interface FakeAuthOptions {
+  onInvite?: (email: string, role: string) => Promise<string>;
+}
+
+export function makeFakeSupabaseAuth(options: FakeAuthOptions = {}): FakeSupabaseAuth {
   const users = new Map<string, FakeAuthUser>();
   const calls: string[] = [];
   /** token_hash -> userId, minted by generateLink(recovery), single-use. */
   const recoveryTokens = new Map<string, string>();
+  /** invite token_hash -> userId, minted by inviteUserByEmail, single-use (us_staff_accounts EDGE-3). */
+  const inviteTokens = new Map<string, string>();
   /** access_token -> userId, minted by a successful verifyOtp(recovery). */
   const recoverySessions = new Map<string, string>();
 
@@ -62,21 +78,72 @@ export function makeFakeSupabaseAuth(): FakeSupabaseAuth {
   }
 
   const adminApi = {
-    async createUser(attrs: { email: string; password: string; email_confirm?: boolean }) {
+    async createUser(attrs: {
+      email: string;
+      password?: string;
+      email_confirm?: boolean;
+      app_metadata?: { role?: string };
+    }) {
       calls.push('admin.createUser');
       const email = attrs.email.trim().toLowerCase();
       if (findByEmail(email)) {
         return { data: { user: null }, error: authError('User already registered') };
       }
       const id = `fake-${Math.random().toString(36).slice(2, 12)}`;
+      const role = attrs.app_metadata?.role ?? 'mother';
       users.set(id, {
         id,
         email,
-        password: attrs.password,
+        password: attrs.password ?? '',
         emailConfirmed: attrs.email_confirm ?? false,
-        role: 'mother',
+        role,
       });
-      return { data: { user: { id, email, email_confirmed_at: attrs.email_confirm ? new Date().toISOString() : null } }, error: null };
+      return {
+        data: {
+          user: {
+            id,
+            email,
+            email_confirmed_at: attrs.email_confirm ? new Date().toISOString() : null,
+            app_metadata: { role },
+          },
+        },
+        error: null,
+      };
+    },
+    /**
+     * us_staff_accounts AC-1: provision a staff account. Creates an unconfirmed
+     * user with no usable password (admin never types it, D-2) and the server-set
+     * role in app_metadata, and mints a single-use invite token (EDGE-3) the
+     * invitee redeems via verifyOtp({type:'invite'}).
+     */
+    async inviteUserByEmail(
+      email: string,
+      inviteOpts?: { data?: Record<string, unknown>; app_metadata?: { role?: string } },
+    ) {
+      calls.push('admin.inviteUserByEmail');
+      const norm = email.trim().toLowerCase();
+      if (findByEmail(norm)) {
+        return { data: { user: null }, error: authError('User already registered') };
+      }
+      const role = inviteOpts?.app_metadata?.role ?? 'mother';
+      // If the test wired a DB-seeding hook, create the REAL auth.users row (the
+      // trigger mints public.users) and use its UUID id; else a synthetic id.
+      const id = options.onInvite
+        ? await options.onInvite(norm, role)
+        : `fake-${Math.random().toString(36).slice(2, 12)}`;
+      users.set(id, { id, email: norm, password: '', emailConfirmed: false, role });
+      // Mint the invite token (rotates on re-issue: any prior token is left dangling,
+      // but we model re-issue by minting a fresh one — prior is no longer returned).
+      const tokenHash = `invite-${Math.random().toString(36).slice(2, 14)}`;
+      inviteTokens.set(tokenHash, id);
+      lastInviteToken = tokenHash;
+      return {
+        data: {
+          user: { id, email: norm, email_confirmed_at: null, app_metadata: { role } },
+          properties: { hashed_token: tokenHash },
+        },
+        error: null,
+      };
     },
     async deleteUser(id: string) {
       calls.push('admin.deleteUser');
@@ -145,12 +212,15 @@ export function makeFakeSupabaseAuth(): FakeSupabaseAuth {
     },
     async verifyOtp(params: { type: string; token_hash: string }) {
       calls.push(`verifyOtp:${params.type}`);
-      const userId = recoveryTokens.get(params.token_hash);
+      // recovery (us_mother_login reset) and invite (us_staff_accounts set-password)
+      // both exchange a single-use token_hash for a short-lived session on THIS client.
+      const tokenStore = params.type === 'invite' ? inviteTokens : recoveryTokens;
+      const userId = tokenStore.get(params.token_hash);
       if (!userId) {
         return { data: { session: null, user: null }, error: authError('Token has expired or is invalid', 401) };
       }
-      // Single-use: consume the token, mint a recovery session bound to this fake.
-      recoveryTokens.delete(params.token_hash);
+      // Single-use: consume the token, mint a session bound to this fake.
+      tokenStore.delete(params.token_hash);
       const accessToken = `recovery-jwt-${userId}-${Math.random().toString(36).slice(2, 8)}`;
       recoverySessions.set(accessToken, userId);
       // verifyOtp sets the session internally on this client (real GoTrue does too).
@@ -173,12 +243,18 @@ export function makeFakeSupabaseAuth(): FakeSupabaseAuth {
       }
       const u = users.get(currentSessionUserId);
       if (!u) return { data: { user: null }, error: authError('not found', 404) };
-      if (attrs.password) u.password = attrs.password;
+      if (attrs.password) {
+        u.password = attrs.password;
+        // Accepting an invite + setting a password makes the account usable
+        // (Supabase sets email_confirmed_at on invite acceptance). AC-2.
+        u.emailConfirmed = true;
+      }
       return { data: { user: { id: u.id, email: u.email } }, error: null };
     },
   };
 
   let currentSessionUserId: string | null = null;
+  let lastInviteToken: string | null = null;
 
   const client = { auth } as unknown as SupabaseClient;
 
@@ -188,6 +264,10 @@ export function makeFakeSupabaseAuth(): FakeSupabaseAuth {
     users,
     addUser(u: FakeAuthUser) {
       users.set(u.id, { ...u, email: u.email.trim().toLowerCase() });
+    },
+    /** The most recent invite token minted by inviteUserByEmail (us_staff_accounts EDGE-3 tests). */
+    get lastInviteToken() {
+      return lastInviteToken;
     },
   };
 }
