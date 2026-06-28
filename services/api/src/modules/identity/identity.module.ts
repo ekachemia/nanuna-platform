@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { IdentityController } from './identity.controller.js';
+import { IdentityService } from './identity.service.js';
+import { SUPABASE_ADMIN, createSupabaseAdmin } from './supabase-admin.js';
 import {
   AccessDeniedAuditService,
   AdminGuard,
@@ -22,6 +24,9 @@ import {
 @Module({
   controllers: [IdentityController],
   providers: [
+    // us_mother_signup: signup/resend logic + the server-side Supabase admin client.
+    IdentityService,
+    { provide: SUPABASE_ADMIN, useFactory: createSupabaseAdmin },
     JwtVerifier,
     JwtAuthGuard,
     RolesGuard,
