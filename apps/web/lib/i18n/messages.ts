@@ -141,6 +141,75 @@ export const messages = {
     'reset.failed.title': 'ბმული აღარ მოქმედებს',
     'reset.failed.body': 'ეს ბმული ვადაგასულია ან უკვე გამოყენებულია.',
     'reset.failed.requestNew': 'ახალი ბმულის მოთხოვნა',
+
+    // --- us_staff_accounts: staff list (admin) ---
+    'staff.list.title': 'პერსონალი',
+    'staff.list.subtitle': 'ნახეთ პერსონალის ანგარიშები და როლები.',
+    'staff.list.create': 'ანგარიშის შექმნა',
+    'staff.list.loading': 'იტვირთება...',
+    'staff.list.empty': 'პერსონალის ანგარიშები ჯერ არ არის. შექმენით პირველი.',
+    'staff.list.error': 'პერსონალის ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'staff.list.retry': 'ხელახლა ცდა',
+    'staff.list.col.email': 'ელფოსტა',
+    'staff.list.col.role': 'როლი',
+    'staff.list.col.status': 'სტატუსი',
+    'staff.list.col.actions': 'მოქმედებები',
+    // Role labels.
+    'staff.role.reception_admin': 'მიმღების ადმინისტრატორი',
+    'staff.role.nanuna': 'ნანუნა',
+    'staff.role.admin': 'ადმინისტრატორი',
+    // Account status labels.
+    'staff.status.invite_pending': 'მოწვევა მოლოდინში',
+    'staff.status.active': 'აქტიური',
+
+    // --- us_staff_accounts: role-change control (AC-4) ---
+    'staff.role.change.label': 'როლის შეცვლა',
+    'staff.role.change.save': 'შენახვა',
+    'staff.role.change.saving': 'ინახება...',
+    'staff.role.change.success': 'როლი განახლდა.',
+    'staff.role.change.lastAdmin': 'ბოლო ადმინისტრატორის როლის შეცვლა შეუძლებელია.',
+    'staff.role.change.notFound': 'ეს ანგარიში ვერ მოიძებნა.',
+    'staff.role.change.error': 'როლის შეცვლა ვერ მოხერხდა. სცადეთ ხელახლა.',
+
+    // --- us_staff_accounts: create-staff form (AC-1 / EDGE-1) ---
+    'staff.create.title': 'პერსონალის ანგარიშის შექმნა',
+    'staff.create.subtitle': 'შეიყვანეთ ელფოსტა და აირჩიეთ როლი. მოწვევის ბმული გაიგზავნება ელფოსტაზე.',
+    'staff.create.email.label': 'ელფოსტა',
+    'staff.create.role.label': 'როლი',
+    'staff.create.submit': 'მოწვევის გაგზავნა',
+    'staff.create.submitting': 'იგზავნება...',
+    'staff.create.cancel': 'გაუქმება',
+    'staff.create.back': 'პერსონალი',
+    'staff.create.error.emailRequired': 'ელფოსტა სავალდებულოა.',
+    'staff.create.error.emailInvalid': 'შეიყვანეთ სწორი ელფოსტა.',
+    'staff.create.error.roleRequired': 'აირჩიეთ როლი.',
+    'staff.create.error.emailInUse': 'ეს ელფოსტა უკვე გამოყენებულია.',
+    'staff.create.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Invite-sent confirmation.
+    'staff.create.sent.title': 'მოწვევა გაიგზავნა',
+    'staff.create.sent.body': 'მოწვევის ბმული გაიგზავნა ელფოსტაზე პაროლის დასაყენებლად.',
+    'staff.create.sent.backToList': 'პერსონალის სიაში დაბრუნება',
+    'staff.create.sent.another': 'კიდევ ერთის შექმნა',
+
+    // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
+    'staff.accept.title': 'დააყენეთ თქვენი პაროლი',
+    'staff.accept.subtitle': 'შექმენით პაროლი ანგარიშზე წვდომის დასაწყებად.',
+    'staff.accept.password.label': 'პაროლი',
+    'staff.accept.password.hint': 'მინიმუმ 8 სიმბოლო.',
+    'staff.accept.confirm.label': 'გაიმეორეთ პაროლი',
+    'staff.accept.submit': 'პაროლის დაყენება',
+    'staff.accept.submitting': 'მიმდინარეობს...',
+    'staff.accept.region': 'პაროლის დაყენება',
+    'staff.accept.error.passwordTooShort': 'პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო.',
+    'staff.accept.error.confirmMismatch': 'პაროლები არ ემთხვევა.',
+    'staff.accept.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Success — account usable.
+    'staff.accept.success.title': 'პაროლი დაყენდა',
+    'staff.accept.success.body': 'თქვენი ანგარიში გააქტიურდა. ახლა შეგიძლიათ შეხვიდეთ.',
+    'staff.accept.success.login': 'შესვლა',
+    // Invite expired / used (EDGE-3).
+    'staff.accept.expired.title': 'მოწვევას ვადა გაუვიდა',
+    'staff.accept.expired.body': 'ეს მოწვევის ბმული ვადაგასულია ან უკვე გამოყენებულია. სთხოვეთ ადმინისტრატორს ხელახლა გამოგზავნა.',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -261,6 +330,76 @@ export const messages = {
     'reset.failed.title': 'This link is no longer valid',
     'reset.failed.body': 'This reset link has expired or has already been used.',
     'reset.failed.requestNew': 'Request a new link',
+
+    // --- us_staff_accounts: staff list (admin) ---
+    'staff.list.title': 'Staff',
+    'staff.list.subtitle': 'View staff accounts and their roles.',
+    'staff.list.create': 'Create account',
+    'staff.list.loading': 'Loading…',
+    'staff.list.empty': 'No staff accounts yet. Create the first one.',
+    'staff.list.error': "Couldn't load staff. Please try again.",
+    'staff.list.retry': 'Try again',
+    'staff.list.col.email': 'Email',
+    'staff.list.col.role': 'Role',
+    'staff.list.col.status': 'Status',
+    'staff.list.col.actions': 'Actions',
+    // Role labels.
+    'staff.role.reception_admin': 'Reception admin',
+    'staff.role.nanuna': 'Nanuna',
+    'staff.role.admin': 'Admin',
+    // Account status labels.
+    'staff.status.invite_pending': 'Invite pending',
+    'staff.status.active': 'Active',
+
+    // --- us_staff_accounts: role-change control (AC-4) ---
+    'staff.role.change.label': 'Change role',
+    'staff.role.change.save': 'Save',
+    'staff.role.change.saving': 'Saving…',
+    'staff.role.change.success': 'Role updated.',
+    'staff.role.change.lastAdmin': "The last admin's role can't be changed.",
+    'staff.role.change.notFound': "This account couldn't be found.",
+    'staff.role.change.error': "Couldn't change the role. Please try again.",
+
+    // --- us_staff_accounts: create-staff form (AC-1 / EDGE-1) ---
+    'staff.create.title': 'Create a staff account',
+    'staff.create.subtitle': 'Enter an email and pick a role. An invite link will be emailed.',
+    'staff.create.email.label': 'Email',
+    'staff.create.role.label': 'Role',
+    'staff.create.submit': 'Send invite',
+    'staff.create.submitting': 'Sending…',
+    'staff.create.cancel': 'Cancel',
+    'staff.create.back': 'Staff',
+    'staff.create.error.emailRequired': 'Email is required.',
+    'staff.create.error.emailInvalid': 'Enter a valid email address.',
+    'staff.create.error.roleRequired': 'Select a role.',
+    'staff.create.error.emailInUse': 'This email is already in use.',
+    'staff.create.error.server': 'Something went wrong. Please try again.',
+    // Invite-sent confirmation.
+    'staff.create.sent.title': 'Invite sent',
+    'staff.create.sent.body': 'An invite link was emailed so they can set their password.',
+    'staff.create.sent.backToList': 'Back to staff list',
+    'staff.create.sent.another': 'Create another',
+
+    // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
+    'staff.accept.title': 'Set your password',
+    'staff.accept.subtitle': 'Create a password to start using your account.',
+    'staff.accept.password.label': 'Password',
+    'staff.accept.password.hint': 'At least 8 characters.',
+    'staff.accept.confirm.label': 'Confirm password',
+    'staff.accept.submit': 'Set password',
+    'staff.accept.submitting': 'Saving…',
+    'staff.accept.region': 'Set password',
+    'staff.accept.error.passwordTooShort': 'Password must be at least 8 characters.',
+    'staff.accept.error.confirmMismatch': 'Passwords do not match.',
+    'staff.accept.error.server': 'Something went wrong. Please try again.',
+    // Success — account usable.
+    'staff.accept.success.title': 'Password set',
+    'staff.accept.success.body': 'Your account is active. You can now log in.',
+    'staff.accept.success.login': 'Log in',
+    // Invite expired / used (EDGE-3).
+    'staff.accept.expired.title': 'Invite expired',
+    'staff.accept.expired.body':
+      'This invite link has expired or has already been used. Ask an admin to re-send it.',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
