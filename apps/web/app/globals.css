@@ -257,3 +257,18 @@ img {
   outline-offset: 1px;
   border-color: var(--color-primary);
 }
+/* Invalid input (aria-invalid set by the field component). */
+.field input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Small helper text under a field. */
+.field-hint {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+/* Inline validation / error message under a field. */
+.field-error {
+  font-size: 13px;
+  color: var(--color-error);
+}
