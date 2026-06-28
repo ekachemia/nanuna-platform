@@ -4,6 +4,9 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -17,9 +20,11 @@ import {
   RolesGuard,
 } from '../identity/auth/index.js';
 import {
+  type ArchiveChildResponse,
   type ChildResponse,
   CreateChildRequest,
   type ListChildrenResponse,
+  UpdateChildRequest,
 } from './dto/child.dto.js';
 
 /**
@@ -56,5 +61,37 @@ export class ProfilesController {
   @HttpCode(HttpStatus.OK)
   listChildren(@CurrentPrincipal() principal: Principal): Promise<ListChildrenResponse> {
     return this.profiles.listChildren(principal);
+  }
+
+  /**
+   * us_edit_child_profile AC-1/AC-2 + EDGE-1/EDGE-3/EDGE-4. Partial edit of an
+   * owned, active child. The merged result is re-validated under the create rules;
+   * an invalid merge → 400 with field errors and no write. Sensitive-field edits
+   * are audited with redacted before/after (§M+2). 200 OK. A non-owned/missing id
+   * → 404 with no disclosure (the row is scoped to the session mother_id).
+   */
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  updateChild(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(UpdateChildRequest)) body: UpdateChildRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ChildResponse> {
+    return this.profiles.updateChild(id, body, principal);
+  }
+
+  /**
+   * us_edit_child_profile AC-3/AC-4/AC-5 + EDGE-1/EDGE-2. Archive (soft-delete) an
+   * owned child: sets archived_at, retains the row so history resolves; blocked
+   * while the child has an open in_care CUSTODY_RECORD (child_in_care); idempotent
+   * re-archive (already_archived). 200 OK with the outcome. 404 if not owned.
+   */
+  @Post(':id/archive')
+  @HttpCode(HttpStatus.OK)
+  archiveChild(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ArchiveChildResponse> {
+    return this.profiles.archiveChild(id, principal);
   }
 }
