@@ -1,37 +1,62 @@
-import { Controller, Get, NotImplementedException, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotImplementedException,
+  Post,
+} from '@nestjs/common';
+import { IdentityService } from './identity.service.js';
+import {
+  ResendVerificationRequest,
+  type ResendVerificationResponse,
+  SignupRequest,
+  type SignupResponse,
+} from './dto/signup.dto.js';
+import { ZodValidationPipe } from './zod-validation.pipe.js';
 
 /**
  * identity HTTP surface.
  *
- * Routes are STUBBED (501 Not Implemented). Implement per the typed contract in
- * stories/us_mother_signup/tech.md (Supabase Auth + public.users trigger + Resend SMTP).
- * Auth itself (password hash, verification token, session) is owned by Supabase Auth (GoTrue).
+ * signup + verify/resend implemented per stories/us_mother_signup/tech.md
+ * (Supabase Auth + public.users trigger + Resend SMTP). Auth internals
+ * (password hash, verification token, session) are owned by Supabase Auth.
  */
 @Controller('v1/identity')
 export class IdentityController {
-  // TODO(us_mother_signup): normalize email, pre-check public.users (AC-4 / D-2),
-  // call Supabase auth.signUp, write AUDIT_LOG user.signup (password redacted).
-  // Contract: SignupRequest -> SignupResponse. See stories/us_mother_signup/tech.md.
+  constructor(private readonly identity: IdentityService) {}
+
+  /**
+   * Mother self-signup. Normalizes email (Zod), explicitly rejects an
+   * already-registered email (AC-4 / D-2), creates the unconfirmed account
+   * (trigger mints public.users role='mother'), and writes a redacted
+   * user.signup audit row. 202 Accepted (verification is async).
+   */
   @Post('signup')
-  signup(): never {
-    throw new NotImplementedException('POST /v1/identity/signup — see stories/us_mother_signup/tech.md');
+  @HttpCode(HttpStatus.ACCEPTED)
+  signup(
+    @Body(new ZodValidationPipe(SignupRequest)) body: SignupRequest,
+  ): Promise<SignupResponse> {
+    return this.identity.signup(body);
   }
 
-  // TODO(us_mother_signup): verification is completed client-side against Supabase
-  // with the emailed token_hash (auth.verifyOtp). This route reserves the server path
-  // if/when a server-side verify is needed. See stories/us_mother_signup/tech.md.
+  // Verification is completed client-side against Supabase with the emailed
+  // token_hash (auth.verifyOtp) and the user.email_verified audit is written by a
+  // Supabase auth hook (D-3). This server route is reserved for a future
+  // server-side verify; not part of us_mother_signup.
   @Get('verify')
   verify(): never {
     throw new NotImplementedException('GET /v1/identity/verify — see stories/us_mother_signup/tech.md');
   }
 
-  // TODO(us_mother_signup): call Supabase auth.resend({ type: 'signup', email }) — rotates
-  // the token (prior link invalidated). Rate-limited. See stories/us_mother_signup/tech.md.
+  /** Resend the verification email; rotates the Supabase token (AC-5). 202 Accepted. */
   @Post('verify/resend')
-  resendVerification(): never {
-    throw new NotImplementedException(
-      'POST /v1/identity/verify/resend — see stories/us_mother_signup/tech.md',
-    );
+  @HttpCode(HttpStatus.ACCEPTED)
+  resendVerification(
+    @Body(new ZodValidationPipe(ResendVerificationRequest)) body: ResendVerificationRequest,
+  ): Promise<ResendVerificationResponse> {
+    return this.identity.resendVerification(body);
   }
 
   // TODO(us_mother_login): reject sign-in when email_confirmed_at IS NULL (AC-3 invariant
