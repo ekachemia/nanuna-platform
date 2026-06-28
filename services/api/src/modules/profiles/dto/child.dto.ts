@@ -78,6 +78,111 @@ export interface ListChildrenResponse {
   children: ChildResponse[];
 }
 
+// PATCH /v1/profiles/children/:id --------------------------------------------
+// us_edit_child_profile (see stories/us_edit_child_profile/tech.md §Typed Contract).
+//
+// Partial update: every field is optional. The MERGED result (current row +
+// patch) must still satisfy the create rules — name non-blank, DOB past +
+// plausible, free-text ≤ 2000 (AC-1). A field present-but-null CLEARS it
+// (allergies/medical_notes/special_needs/preferences/photoUrl) — a meaningful,
+// audited change for sensitive fields (EDGE-4). `name`/`dateOfBirth` cannot be
+// nulled (they are required on the merged row). DOB plausibility is only checked
+// when dateOfBirth is supplied; the merged-row name check happens in the service
+// (a patch that omits name must not blank an existing name).
+export const UpdateChildRequest = z
+  .object({
+    name: z.string().trim().min(1).max(NAME_MAX).optional(),
+    dateOfBirth: z.string().date().optional(), // ISO yyyy-mm-dd; refined below
+    allergies: z.string().max(FREE_TEXT_MAX).nullable().optional(), // null = clear (EDGE-4)
+    medicalNotes: z.string().max(FREE_TEXT_MAX).nullable().optional(),
+    specialNeeds: z.string().max(FREE_TEXT_MAX).nullable().optional(),
+    preferences: z.string().max(FREE_TEXT_MAX).nullable().optional(),
+    photoUrl: z.string().max(PHOTO_URL_MAX).nullable().optional(),
+  })
+  .refine((v) => v.dateOfBirth === undefined || isPlausibleDob(v.dateOfBirth), {
+    path: ['dateOfBirth'],
+    message: 'date_of_birth must be a past, plausible date',
+  });
+export type UpdateChildRequest = z.infer<typeof UpdateChildRequest>;
+
+// POST /v1/profiles/children/:id/archive -------------------------------------
+/** Archive (soft-delete) outcome. `archivedAt` is set only on a fresh archive. */
+export interface ArchiveChildResponse {
+  status: 'archived' | 'already_archived' | 'child_in_care';
+  childId: string;
+  archivedAt: string | null;
+}
+
+/** The mutable fields of a child, for diffing an edit (AC-2 / EDGE-3 / EDGE-4). */
+export type EditableChildFields = {
+  name: string;
+  dateOfBirth: string;
+  allergies: string | null;
+  medicalNotes: string | null;
+  specialNeeds: string | null;
+  preferences: string | null;
+  photoUrl: string | null;
+};
+
+/** Which fields hold sensitive child health data (§M+2 redaction). */
+export const SENSITIVE_CHILD_FIELDS = ['allergies', 'medicalNotes', 'photoUrl'] as const;
+type SensitiveField = (typeof SENSITIVE_CHILD_FIELDS)[number];
+
+function isSensitive(field: string): field is SensitiveField {
+  return (SENSITIVE_CHILD_FIELDS as readonly string[]).includes(field);
+}
+
+/**
+ * §M+2 redaction for a single audited value. Non-sensitive fields are recorded
+ * verbatim (the audit needs to show what `preferences` became). A SENSITIVE field
+ * is collapsed to a presence marker — `null` when empty, `{ set: true }` when
+ * present — so the raw health value (or the photo path) NEVER lands in the trail,
+ * while clearing a previously-set value is still visible as a real change
+ * (before `{ set: true }` → after `null`, EDGE-4).
+ */
+function redactValue(field: string, value: unknown): unknown {
+  if (!isSensitive(field)) return value;
+  return value == null ? null : { set: true };
+}
+
+export interface ChildUpdateDiff {
+  changedFields: string[];
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}
+
+/**
+ * Compute the field-level diff for a `child.updated` audit entry. Only the fields
+ * that ACTUALLY changed appear in before/after, each redacted per §M+2. An empty
+ * `changedFields` means a true no-op (no row write, no audit) — the service skips
+ * the update entirely (EDGE: PATCH with no real change).
+ */
+export function diffChildForAudit(
+  before: EditableChildFields,
+  after: EditableChildFields,
+): ChildUpdateDiff {
+  const fields: (keyof EditableChildFields)[] = [
+    'name',
+    'dateOfBirth',
+    'allergies',
+    'medicalNotes',
+    'specialNeeds',
+    'preferences',
+    'photoUrl',
+  ];
+  const changedFields: string[] = [];
+  const beforeOut: Record<string, unknown> = {};
+  const afterOut: Record<string, unknown> = {};
+  for (const f of fields) {
+    if (before[f] !== after[f]) {
+      changedFields.push(f);
+      beforeOut[f] = redactValue(f, before[f]);
+      afterOut[f] = redactValue(f, after[f]);
+    }
+  }
+  return { changedFields, before: beforeOut, after: afterOut };
+}
+
 /** Validation failure shape (AC-4). */
 export interface FieldErrorResponse {
   status: 'validation_error';
