@@ -18,6 +18,10 @@ export function createDbClient(connectionString = process.env.DATABASE_URL): Dat
   if (!connectionString) {
     throw new Error('DATABASE_URL is not set — see services/api/.env.example');
   }
-  const sql = postgres(connectionString, { max: 10 });
+  // Pool size defaults to 10 in production; DB_POOL_MAX lets the integration
+  // suite shrink it so many test files sharing ONE capped Supabase session-mode
+  // pooler (15 connections) don't oversubscribe it (EMAXCONNSESSION).
+  const max = Number(process.env.DB_POOL_MAX ?? 10);
+  const sql = postgres(connectionString, { max });
   return drizzle(sql, { schema });
 }
