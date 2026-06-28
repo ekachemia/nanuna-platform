@@ -80,6 +80,67 @@ export const messages = {
     'verify.resend.sent': 'ახალი დადასტურების ბმული გაიგზავნა.',
     'verify.resend.error': 'გაგზავნა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'verify.resend.emailRequired': 'შეიყვანეთ თქვენი ელფოსტა.',
+
+    // --- us_mother_login: login form (AC-1) ---
+    'login.title': 'შესვლა',
+    'login.email.label': 'ელფოსტა',
+    'login.password.label': 'პაროლი',
+    'login.password.show': 'ჩვენება',
+    'login.password.hide': 'დამალვა',
+    'login.submit': 'შესვლა',
+    'login.submitting': 'მიმდინარეობს...',
+    'login.forgot': 'დაგავიწყდათ პაროლი?',
+    'login.noAccount': 'ახალი ხართ Nanuna-ზე?',
+    'login.signup': 'ანგარიშის შექმნა',
+    'login.error.emailRequired': 'ელფოსტა სავალდებულოა.',
+    'login.error.emailInvalid': 'შეიყვანეთ სწორი ელფოსტა.',
+    'login.error.passwordRequired': 'პაროლი სავალდებულოა.',
+    // Generic credentials error — never reveals whether the email exists (AC-3).
+    'login.error.invalidCredentials': 'ელფოსტა ან პაროლი არასწორია.',
+    'login.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Account-locked notice (AC-4 / EDGE-3) — approximate, no live countdown.
+    'login.locked.message': 'ძალიან ბევრი მცდელობა. სცადეთ ხელახლა დაახლოებით 15 წუთში.',
+    'login.locked.forgot': 'დაგავიწყდათ პაროლი? აღადგინეთ.',
+    // Verify-email-first notice (AC-2) + resend.
+    'login.unverified.message': 'გთხოვთ, შესვლამდე დაადასტუროთ ელფოსტა.',
+    'login.unverified.resend': 'ხელახლა გამოგზავნა დადასტურების ბმული',
+    'login.unverified.sending': 'იგზავნება...',
+    'login.unverified.sent': 'დადასტურების ბმული ხელახლა გაიგზავნა.',
+    'login.unverified.resendError': 'ხელახლა გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.',
+
+    // --- us_mother_login: forgot-password request (AC-5 / EDGE-1) ---
+    'forgot.title': 'პაროლის აღდგენა',
+    'forgot.subtitle': 'შეიყვანეთ ელფოსტა და გამოგიგზავნით აღდგენის ბმულს.',
+    'forgot.email.label': 'ელფოსტა',
+    'forgot.submit': 'ბმულის გამოგზავნა',
+    'forgot.submitting': 'იგზავნება...',
+    'forgot.backToLogin': 'დაბრუნება შესვლაზე',
+    'forgot.error.emailRequired': 'ელფოსტა სავალდებულოა.',
+    'forgot.error.emailInvalid': 'შეიყვანეთ სწორი ელფოსტა.',
+    'forgot.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Neutral reset-link-sent confirmation (EDGE-1 — leaks no account existence).
+    'forgot.sent.title': 'შეამოწმეთ თქვენი ელფოსტა',
+    'forgot.sent.body': 'თუ ამ ელფოსტისთვის ანგარიში არსებობს, აღდგენის ბმული გამოგზავნილია.',
+    'forgot.sent.retry': 'არ მიგიღიათ? სცადეთ ხელახლა',
+
+    // --- us_mother_login: set-new-password (AC-6 / EDGE-2) ---
+    'reset.title': 'ახალი პაროლის დაყენება',
+    'reset.password.label': 'ახალი პაროლი',
+    'reset.confirm.label': 'გაიმეორეთ პაროლი',
+    'reset.password.hint': 'მინიმუმ 8 სიმბოლო.',
+    'reset.submit': 'ახალი პაროლის დაყენება',
+    'reset.submitting': 'მიმდინარეობს...',
+    'reset.region': 'პაროლის აღდგენა',
+    'reset.error.passwordTooShort': 'პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო.',
+    'reset.error.confirmMismatch': 'პაროლები არ ემთხვევა.',
+    'reset.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Reset success (AC-6).
+    'reset.success.title': 'თქვენი პაროლი შეიცვალა',
+    'reset.success.login': 'შესვლა',
+    // Reset failed — expired / used / invalid token (EDGE-2).
+    'reset.failed.title': 'ბმული აღარ მოქმედებს',
+    'reset.failed.body': 'ეს ბმული ვადაგასულია ან უკვე გამოყენებულია.',
+    'reset.failed.requestNew': 'ახალი ბმულის მოთხოვნა',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -139,6 +200,67 @@ export const messages = {
     'verify.resend.sent': 'A new verification link has been sent.',
     'verify.resend.error': "Couldn't send. Please try again.",
     'verify.resend.emailRequired': 'Enter your email.',
+
+    // --- us_mother_login: login form (AC-1) ---
+    'login.title': 'Log in',
+    'login.email.label': 'Email',
+    'login.password.label': 'Password',
+    'login.password.show': 'Show',
+    'login.password.hide': 'Hide',
+    'login.submit': 'Log in',
+    'login.submitting': 'Logging in…',
+    'login.forgot': 'Forgot password?',
+    'login.noAccount': 'New to Nanuna?',
+    'login.signup': 'Create an account',
+    'login.error.emailRequired': 'Email is required.',
+    'login.error.emailInvalid': 'Enter a valid email address.',
+    'login.error.passwordRequired': 'Password is required.',
+    // Generic credentials error — never reveals whether the email exists (AC-3).
+    'login.error.invalidCredentials': 'Invalid email or password.',
+    'login.error.server': 'Something went wrong. Please try again.',
+    // Account-locked notice (AC-4 / EDGE-3) — approximate, no live countdown.
+    'login.locked.message': 'Too many attempts. Try again in about 15 minutes.',
+    'login.locked.forgot': 'Forgot your password? Reset it.',
+    // Verify-email-first notice (AC-2) + resend.
+    'login.unverified.message': 'Please verify your email before logging in.',
+    'login.unverified.resend': 'Resend verification email',
+    'login.unverified.sending': 'Sending…',
+    'login.unverified.sent': 'Verification link resent.',
+    'login.unverified.resendError': "Couldn't resend. Please try again later.",
+
+    // --- us_mother_login: forgot-password request (AC-5 / EDGE-1) ---
+    'forgot.title': 'Reset your password',
+    'forgot.subtitle': "Enter your email and we'll send a reset link.",
+    'forgot.email.label': 'Email',
+    'forgot.submit': 'Send reset link',
+    'forgot.submitting': 'Sending…',
+    'forgot.backToLogin': 'Back to log in',
+    'forgot.error.emailRequired': 'Email is required.',
+    'forgot.error.emailInvalid': 'Enter a valid email address.',
+    'forgot.error.server': 'Something went wrong. Please try again.',
+    // Neutral reset-link-sent confirmation (EDGE-1 — leaks no account existence).
+    'forgot.sent.title': 'Check your email',
+    'forgot.sent.body': "If an account exists for that email, we've sent a reset link.",
+    'forgot.sent.retry': "Didn't get it? Try again",
+
+    // --- us_mother_login: set-new-password (AC-6 / EDGE-2) ---
+    'reset.title': 'Set a new password',
+    'reset.password.label': 'New password',
+    'reset.confirm.label': 'Confirm new password',
+    'reset.password.hint': 'At least 8 characters.',
+    'reset.submit': 'Set new password',
+    'reset.submitting': 'Saving…',
+    'reset.region': 'Password reset',
+    'reset.error.passwordTooShort': 'Password must be at least 8 characters.',
+    'reset.error.confirmMismatch': 'Passwords do not match.',
+    'reset.error.server': 'Something went wrong. Please try again.',
+    // Reset success (AC-6).
+    'reset.success.title': 'Your password has been changed',
+    'reset.success.login': 'Log in',
+    // Reset failed — expired / used / invalid token (EDGE-2).
+    'reset.failed.title': 'This link is no longer valid',
+    'reset.failed.body': 'This reset link has expired or has already been used.',
+    'reset.failed.requestNew': 'Request a new link',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
