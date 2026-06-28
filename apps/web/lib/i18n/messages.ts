@@ -191,6 +191,63 @@ export const messages = {
     'staff.create.sent.backToList': 'პერსონალის სიაში დაბრუნება',
     'staff.create.sent.another': 'კიდევ ერთის შექმნა',
 
+    // --- us_create_child_profile: children list ---
+    'children.list.title': 'ჩემი ბავშვები',
+    'children.list.subtitle': 'მართეთ თქვენი ბავშვების პროფილები.',
+    'children.list.add': 'ბავშვის დამატება',
+    'children.list.loading': 'იტვირთება...',
+    'children.list.empty':
+      'ჯერ ბავშვი არ დაგიმატებიათ. დაამატეთ პროფილი, რომ ნანუნამ უსაფრთხოდ მიხედოს.',
+    'children.list.error': 'თქვენი ბავშვების ჩატვირთვა ვერ მოხერხდა.',
+    'children.list.retry': 'ხელახლა ცდა',
+    'children.list.region': 'ბავშვების სია',
+    'children.list.age': '{n} წლის',
+    'children.list.noPhoto': 'ფოტო არ არის',
+
+    // --- us_create_child_profile: add child form (AC-1/AC-2/AC-4) ---
+    'children.add.title': 'ბავშვის დამატება',
+    'children.add.subtitle': 'შეავსეთ ბავშვის სახელი და დაბადების თარიღი.',
+    'children.add.required.heading': 'სავალდებულო',
+    'children.add.optional.heading': 'დამატებითი ინფორმაცია (არასავალდებულო)',
+    'children.add.sensitivity.banner':
+      'ალერგია, სამედიცინო ჩანაწერები და ფოტო მგრძნობიარე ჯანმრთელობის მონაცემებია — ხილვადია მხოლოდ თქვენთვის და უფლებამოსილი პერსონალისთვის.',
+    'children.add.name.label': 'ბავშვის სახელი',
+    'children.add.dob.label': 'დაბადების თარიღი',
+    'children.add.allergies.label': 'ალერგიები',
+    'children.add.medicalNotes.label': 'სამედიცინო ჩანაწერები',
+    'children.add.specialNeeds.label': 'სპეციალური საჭიროებები',
+    'children.add.preferences.label': 'პრეფერენციები',
+    'children.add.charCount': '{n}/{max}',
+    'children.add.save': 'შენახვა',
+    'children.add.saving': 'ინახება...',
+    'children.add.cancel': 'გაუქმება',
+    'children.add.back': 'ჩემი ბავშვები',
+    'children.add.errorSummary.heading': 'გთხოვთ, შეასწოროთ ქვემოთ მითითებული ველები',
+    'children.add.error.nameRequired': 'სახელი სავალდებულოა',
+    'children.add.error.dobRequired': 'მიუთითეთ მართებული დაბადების თარიღი (არა მომავალში)',
+    'children.add.error.dobInvalid': 'მიუთითეთ მართებული დაბადების თარიღი (არა მომავალში)',
+    'children.add.error.textTooLong': 'ტექსტი ძალიან გრძელია',
+    'children.add.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+
+    // --- us_create_child_profile: photo upload control (EDGE-3) ---
+    'children.photo.add': 'ფოტოს დამატება',
+    'children.photo.remove': 'წაშლა',
+    'children.photo.hint': 'არასავალდებულო. ხილვადია მხოლოდ უფლებამოსილი პერსონალისთვის.',
+    'children.photo.uploading': 'ფოტო იტვირთება...',
+    'children.photo.preview': 'ფოტოს გადახედვა',
+    'children.photo.failed':
+      'ფოტო ვერ შეინახა. პროფილი მაინც დაემატა — ფოტოს ხელახლა ცდა შეგიძლიათ.',
+    'children.photo.retry': 'ხელახლა ცდა',
+
+    // --- us_create_child_profile: create success / profile view (AC-1) ---
+    'children.created.toast': 'ბავშვი დაემატა',
+    'children.view.region': 'ბავშვის პროფილი',
+    'children.view.sensitive.heading': 'მგრძნობიარე ჯანმრთელობის მონაცემები',
+    'children.view.sensitive.note': 'ხილვადია მხოლოდ თქვენთვის და უფლებამოსილი პერსონალისთვის.',
+    'children.view.notProvided': 'არ არის მითითებული',
+    'children.view.backToList': 'ჩემი ბავშვების სიაში დაბრუნება',
+    'children.view.addAnother': 'კიდევ ერთის დამატება',
+
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'დააყენეთ თქვენი პაროლი',
     'staff.accept.subtitle': 'შექმენით პაროლი ანგარიშზე წვდომის დასაწყებად.',
@@ -379,6 +436,63 @@ export const messages = {
     'staff.create.sent.body': 'An invite link was emailed so they can set their password.',
     'staff.create.sent.backToList': 'Back to staff list',
     'staff.create.sent.another': 'Create another',
+
+    // --- us_create_child_profile: children list ---
+    'children.list.title': 'My Children',
+    'children.list.subtitle': 'Manage your children’s profiles.',
+    'children.list.add': 'Add child',
+    'children.list.loading': 'Loading…',
+    'children.list.empty':
+      "You haven't added a child yet. Add a profile so a Nanuna can care for her safely.",
+    'children.list.error': "Couldn't load your children.",
+    'children.list.retry': 'Try again',
+    'children.list.region': 'Children list',
+    'children.list.age': '{n} yrs',
+    'children.list.noPhoto': 'No photo',
+
+    // --- us_create_child_profile: add child form (AC-1/AC-2/AC-4) ---
+    'children.add.title': 'Add a child',
+    'children.add.subtitle': "Enter the child's name and date of birth.",
+    'children.add.required.heading': 'Required',
+    'children.add.optional.heading': 'Care details (optional)',
+    'children.add.sensitivity.banner':
+      'Allergies, medical notes and the photo are sensitive health data — visible only to you and authorized staff.',
+    'children.add.name.label': "Child's name",
+    'children.add.dob.label': 'Date of birth',
+    'children.add.allergies.label': 'Allergies',
+    'children.add.medicalNotes.label': 'Medical notes',
+    'children.add.specialNeeds.label': 'Special needs',
+    'children.add.preferences.label': 'Preferences',
+    'children.add.charCount': '{n}/{max}',
+    'children.add.save': 'Save',
+    'children.add.saving': 'Saving…',
+    'children.add.cancel': 'Cancel',
+    'children.add.back': 'My Children',
+    'children.add.errorSummary.heading': 'Please fix the fields below',
+    'children.add.error.nameRequired': 'Name is required',
+    'children.add.error.dobRequired': 'Enter a valid date of birth (not in the future)',
+    'children.add.error.dobInvalid': 'Enter a valid date of birth (not in the future)',
+    'children.add.error.textTooLong': 'This text is too long',
+    'children.add.error.server': 'Something went wrong. Please try again.',
+
+    // --- us_create_child_profile: photo upload control (EDGE-3) ---
+    'children.photo.add': 'Add photo',
+    'children.photo.remove': 'Remove',
+    'children.photo.hint': 'Optional. Visible only to authorized staff.',
+    'children.photo.uploading': 'Uploading photo…',
+    'children.photo.preview': 'Photo preview',
+    'children.photo.failed':
+      "Photo wasn't saved. The profile was still added — you can retry the photo.",
+    'children.photo.retry': 'Retry',
+
+    // --- us_create_child_profile: create success / profile view (AC-1) ---
+    'children.created.toast': 'Child added',
+    'children.view.region': 'Child profile',
+    'children.view.sensitive.heading': 'Sensitive health data',
+    'children.view.sensitive.note': 'Visible only to you and authorized staff.',
+    'children.view.notProvided': 'Not provided',
+    'children.view.backToList': 'Back to My Children',
+    'children.view.addAnother': 'Add another',
 
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'Set your password',
