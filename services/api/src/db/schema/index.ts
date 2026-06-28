@@ -5,3 +5,4 @@
 export * from './users.js';
 export * from './audit-log.js';
 export * from './login-attempts.js';
+export * from './children.js';
