@@ -98,5 +98,107 @@ _None._ Full suite green on the first verify run.
 - Golden tests: desk archive ∥ check-in (3 tests) + carry-through self-service race (3 tests) — all passing
 - Code review: 0 blocking, 0 advisory outstanding
 - Typecheck: clean
-</content>
-</invoke>
+
+---
+
+# Test Plan — Reception manages a child profile at the desk [layer=fe]
+
+Frontend verification of PR #54 (`feat/fe_us_reception_manage_child`) on
+`ekachemia/nanuna-platform`, bound to the merged backend reception surface (PR #53,
+merged 2026-06-29). The desk console UI (`/console/children`, role
+`reception_admin`/`admin`) lets an operator confirm a target mother, then create /
+edit / archive her child on her behalf. Server-only enforcement (operator authz,
+audit attribution, redaction, archive ∥ check-in race) is verified in the **be**
+lane; this lane verifies the **UI behaviour**: confirm-target-mother gate, on-behalf
+attribution indicator, required + sensitive form fields, the 403 UI gate, and the
+no-sensitive-data-leak constraints.
+
+## Coverage Matrix (fe)
+
+| ID | Source | Test name | Type | Status |
+|---|---|---|---|---|
+| AC-1 reception creates on behalf; confirmed motherId sent; no actorId; success shown | spec.md / ux.md | reception_children.spec.ts:ac1_create_on_behalf_sends_motherId_and_shows_confirmation; reception_client.test.ts: buildCreateOnBehalfBody (motherId trimmed, no actorId) + submitCreateOnBehalf maps 201 | e2e + unit | ✓ passing |
+| AC-2 reception edits on behalf (PATCH reception route) | spec.md / ux.md | reception_client.test.ts: submitUpdateOnBehalf PATCHes /reception/children/:id, maps 200→updated | unit | ✓ passing |
+| AC-3 fields/optionality/sensitivity match self-service | spec.md / ux.md | reception_children.spec.ts:ac3_form_offers_required_and_sensitive_fields; reception_client.test.ts: AC-3 reuses validateAddChild verbatim | e2e + unit | ✓ passing |
+| AC-4 only operator may reach desk path (UI gate) | spec.md / ux.md | reception_children.spec.ts:ac4_non_operator_403_redirects_to_403_and_never_paints_data | e2e | ✓ passing |
+| AC-5 archive on behalf: confirm, in-care block, idempotent already-archived | spec.md / ux.md | reception_children.spec.ts:ac5_archive_confirmation_then_archived; ac5_in_care_archive_is_blocked; reception_client.test.ts: submitArchiveOnBehalf maps archived / child_in_care / already_archived | e2e + unit | ✓ passing |
+| EDGE-1 confirm-target-mother before any write (mis-attribution mitigation) | spec.md / ux.md | reception_children.spec.ts:edge1_requires_confirming_a_mother_before_managing; reception_client.test.ts: validateMotherId required/invalid/valid | e2e + unit | ✓ passing |
+| EDGE-2 target mother account missing ⇒ mother_not_found inline, stays on form | spec.md / ux.md | reception_children.spec.ts:edge2_mother_not_found_shows_inline_notice_and_stays_on_form; reception_client.test.ts: submitCreateOnBehalf maps 409 mother_not_found | e2e + unit | ✓ passing |
+| EDGE-4 operator attribution not spoofable (no actorId field; session-derived) | spec.md / ux.md | reception_children.spec.ts (asserts `'actorId' in body === false`); reception_client.test.ts: never carries actorId/actor_user_id | e2e + unit | ✓ passing |
+| EDGE-5 nanuna/non-operator reaching desk ⇒ rejected (same UI gate as AC-4) | spec.md / ux.md | reception_children.spec.ts:ac4_non_operator_403_redirects_to_403... | e2e | ✓ passing |
+| D-1 on-behalf attribution indicator persistent | ux.md / spec.md | reception_children.spec.ts:attribution_indicator_is_visible_on_load | e2e | ✓ passing |
+| §M+2 sensitive data never in URL / title / log | spec.md / ux.md / tech | reception_children.spec.ts:sensitive_data_is_never_placed_in_the_url_or_title | e2e | ✓ passing |
+| no regression: self-service children flow (parseChildResponse extraction) | tech / reuse | children_client.test.ts (24) + edit_child_client.test.ts (21) + children_edit.spec.ts (all) | unit + e2e | ✓ passing (pre-existing, unaffected) |
+
+## Gap Analysis (fe)
+
+No gaps. Every FE-relevant AC-1..5 and EDGE-1/2/4/5 maps to at least one passing
+test; D-1 (attribution) and the §M+2 no-leak constraint each have a dedicated e2e.
+Server-only items are **correctly out of this lane**:
+
+- **EDGE-3 (concurrent mother+reception edit), the archive ∥ check-in golden race,
+  audit before/after + redaction, and the RolesGuard/service-role authz boundary**
+  are server-enforced and verified in the **be** lane (PR #53 test_plan above) — the
+  FE only routes statuses and gates the UI. Not re-tested here by design.
+
+- **Tests to add:** none. The build engine's FE coverage was complete; no gaps to
+  fill, no tests to update.
+- **Deferred with reason:**
+  - RISK-1 (operator confirms the *wrong* valid mother) — the UI mitigation (explicit
+    confirm-before-act gate + persistent on-behalf chip) is present and tested
+    (EDGE-1); residual mis-confirmation is a human/UX concern and re-parenting (Q-1)
+    is out of scope. Deferred per design.
+  - RISK-2 (service-role bypass / authz boundary) — server concern; the FE 403 UI
+    gate is tested (AC-4/EDGE-5); the real boundary is exercised in be + Security.
+
+## Notes on the reception UI surface (forward-compatibility)
+
+The reception desk has **no mother-search and no child-list GET** (NFR-2: the write
+contract requires only the already-confirmed `motherId`; the backend does not search).
+The operator confirms a mother by id and loads a child by id; the edit-load uses a
+no-op PATCH `{}` to resolve the managed row (a 404 surfaces neutral not_found —
+EDGE-1, no disclosure). When a richer search/list lands (UX-Q1 deferred), the binding
+in `lib/profiles/reception.ts` is unchanged. The `parseChildResponse` helper is a
+**net-new** shared export in `lib/profiles/children.ts` consumed **only** by
+`reception.ts`; the self-service create path was not rerouted through it, so the
+self-service children flow is unaffected (verified: 24+21 self-service unit tests +
+self-service e2e all green).
+
+## Code Review (Phase 3b — diff of PR #54 vs tech.md contract + fe gates)
+
+| Finding | Severity | Detail |
+|---|---|---|
+| Contract binding to reception surface | advisory (clean) | `lib/profiles/reception.ts` binds POST `/v1/profiles/reception/children`, PATCH `:id`, POST `:id/archive` — matches the merged be reception surface (separate from self-service `/v1/profiles/children`, mooting critic F-3). Status mapping (201/409/400/404/200-body) is faithful. |
+| Confirmed-target-mother gate (EDGE-1, D-4) | advisory (clean) | `validateMotherId` (required + uuid) gates `confirmMother`; Add/Edit/Archive unreachable until confirmed; persistent selected-mother header + change-mother. Tested e2e + unit. |
+| On-behalf attribution indicator (D-1, §M+2) | advisory (clean) | Persistent `AttributionChip` (`role=note`, text + icon, never colour alone); no `actorId` input anywhere; the audit actor is server-derived (EDGE-4). |
+| Audit-actor non-spoofability (EDGE-4) | advisory (clean) | No `actorId`/`actor_user_id` field in any request body — asserted by both the e2e (`'actorId' in body === false`) and unit tests. |
+| No sensitive-data leak (§M+2) | advisory (clean) | Sensitive health values never placed in URL, page title, or toast; routing is by id only; only a Storage object PATH is sent. Dedicated e2e asserts URL/title exclude a sensitive value. |
+| Required UI states | advisory (clean) | select-mother, submitting (`aria-busy`), created/saved success, mother_not_found, edit-load not_found, archive-confirm, archive-done, in-care blocked, already-archived, error — all reachable; loading + error + empty/neutral states covered. |
+| i18n (ka + en) | advisory (clean) | All 37 reception.* keys present in **both** locale blocks (verified each appears exactly twice); every rendered string via `t()`; no hardcoded UI literals. |
+| a11y | advisory (clean) | Labelled inputs (`htmlFor`), `aria-invalid`/`aria-describedby` on errors, `role=alert`/`status`/`dialog`/`note`, `aria-busy` on pending buttons, `aria-live="polite"` on success — interactive elements have role + accessible name. |
+| Tokens-only styling | advisory (clean) | All inline styles use `var(--space-*/--color-*/--radius-*)` design tokens; no raw hex/px-magic colours. |
+| `parseChildResponse` extraction (regression check) | advisory (clean) | Net-new shared helper in `children.ts`; consumed only by `reception.ts`. Self-service create path NOT rerouted through it — no self-service regression (self-service unit + e2e green). |
+
+**Blocking findings: 0. Advisory findings: 0 outstanding** (all review points clean /
+resolved). No product code was modified by the verify engine.
+
+## Run Results (fe)
+
+| Run # | Date | Result | Failures | Notes |
+|---|---|---|---|---|
+| 1 | 2026-06-29 | pass | 0 | `pnpm --filter @nanuna/web run typecheck`: clean. `run build`: clean (`/console/children` compiled). `run test` (vitest): 11 files, 133 tests passing (incl. 15 new reception_client). `run e2e` (playwright): 89 tests passing (incl. 8 new reception_children). No pre-existing test regressed. |
+
+## Failure Log (fe)
+
+_None._ Full FE suite green on the first verify run.
+
+## Coverage Summary (fe)
+
+- ACs covered: 5/5 (0 failing) — acceptance-coverage gate: PASS
+- EDGEs covered (FE-relevant): EDGE-1/2/4/5 covered; EDGE-3 is server-enforced (be lane), correctly out of this lane
+- RISKs tested: RISK-1 UI mitigation tested (EDGE-1 confirm gate); RISK-2 FE 403 gate tested, boundary in be + Security
+- D-1 attribution indicator: covered (dedicated e2e)
+- §M+2 no-sensitive-leak: covered (dedicated e2e)
+- Code review: 0 blocking, 0 advisory outstanding
+- Typecheck: clean; Build: clean
+- Sensitivity: `true` → on green, frontend PR merge DEFERRED to the Security stage (advance test→security)
