@@ -99,3 +99,106 @@ Reviewed `gh pr diff 50` against tech.md (contract) and spec.md (ACs).
 - Code review: 0 blocking, 0 advisory-with-action (cooperating-lock is a documented forward dep)
 - Typecheck: clean
 - Acceptance-coverage gate: PASS
+
+---
+
+# Test Plan — Edit or archive a child profile [layer=fe]
+
+<!-- fe lane verify (us_edit_child_profile). loop_counter (fe): 0 -->
+
+## Coverage Matrix (fe)
+
+| ID | Source | Test name | Type | Status |
+|---|---|---|---|---|
+| AC-1 edit form pre-filled from current values | spec.md / ux.md | tests/e2e/children_edit.spec.ts:ac1_edit_form_is_prefilled_from_the_childs_current_values | e2e | ✓ added, passing |
+| AC-1 change a field + save → only-changed PATCH, routes back to view | spec.md | tests/e2e/children_edit.spec.ts:ac1_changing_a_field_and_saving_patches_only_the_change_and_routes_back_to_view | e2e | ✓ added, passing |
+| AC-1 invalid merged result (clear name) → inline error, no request | spec.md | tests/e2e/children_edit.spec.ts:ac1_invalid_merged_result_clear_name_blocks_save_with_inline_error_no_request | e2e | ✓ added, passing |
+| AC-1 partial-diff body builder (only-changed, name trim, no mother_id) | tech.md contract | tests/unit/edit_child_client.test.ts:buildUpdateBody (5 cases) | unit | ✓ passing |
+| AC-1 validateAddChild reused on edit (blank name / future DOB) | spec.md | tests/unit/edit_child_client.test.ts:validateAddChild reused on edit (2) | unit | ✓ passing |
+| AC-1 submitUpdateChild maps 200→updated / 400→errors / 404 / 5xx | tech.md contract | tests/unit/edit_child_client.test.ts:submitUpdateChild (4) | unit | ✓ passing |
+| AC-3 archive confirm → success routes back to active list | spec.md / ux.md | tests/e2e/children_edit.spec.ts:ac3_archive_confirm_then_success_routes_back_to_the_active_list | e2e | ✓ added, passing |
+| AC-3 cancel in confirm dialog does not archive | ux.md | tests/e2e/children_edit.spec.ts:ac3_cancel_in_the_confirm_dialog_does_not_archive | e2e | ✓ added, passing |
+| AC-4 archived child → Archived indicator, edit/archive hidden | spec.md / ux.md | tests/e2e/children_edit.spec.ts:ac4_an_archived_child_shows_the_archived_indicator_and_no_edit_archive_actions | e2e | ✓ added, passing |
+| AC-4 getChild resolves from active list; archived/unknown→not_found | tech.md contract | tests/unit/edit_child_client.test.ts:getChild via active list (3) | unit | ✓ passing |
+| AC-5 in-care child → blocked notice (200 body status), no archive | spec.md / ux.md | tests/e2e/children_edit.spec.ts:ac5_in_care_child_shows_the_blocked_notice_and_does_not_archive | e2e | ✓ added, passing |
+| AC-5 submitArchiveChild maps child_in_care from 200 body | tech.md contract | tests/unit/edit_child_client.test.ts:ac5_maps_child_in_care… | unit | ✓ passing |
+| EDGE-1 not-owned/archived child → neutral not-found, no disclosure | spec.md | tests/e2e/children_edit.spec.ts:edge1_a_not_owned_or_archived_child_resolves_to_a_neutral_not_found_no_disclosure | e2e | ✓ added, passing |
+| EDGE-1 submit/archive 404 → not_found, no enumeration | spec.md | tests/unit/edit_child_client.test.ts:edge1_maps_404… (2) | unit | ✓ passing |
+| EDGE-2 already-archived → neutral idempotent (status, not alert) | spec.md / ux.md | tests/e2e/children_edit.spec.ts:edge2_already_archived_is_a_neutral_idempotent_result | e2e | ✓ added, passing |
+| EDGE-2 submitArchiveChild maps already_archived | spec.md | tests/unit/edit_child_client.test.ts:edge2_maps_already_archived_idempotent | unit | ✓ passing |
+| EDGE-3 no-change save → neutral message, no request (true no-op) | spec.md | tests/e2e/children_edit.spec.ts:edge3_no_change_save_shows_a_neutral_message_and_issues_no_request | e2e | ✓ added, passing |
+| EDGE-3 isNoChange / empty body for no actual change | tech.md contract | tests/unit/edit_child_client.test.ts:edge3_no_actual_change_is_a_no_op_empty_body | unit | ✓ passing |
+| EDGE-4 clear a previously-set sensitive field → explicit null PATCH | spec.md | tests/e2e/children_edit.spec.ts:edge4_clearing_a_previously_set_sensitive_field_patches_explicit_null + unit edge4 (2) | e2e+unit | ✓ added/passing |
+| EDGE-5 self-serve restore | spec.md | (none) | — | ⚠ out of scope — Q-2/D-4: no restore control in v1 UI; nothing to test |
+| a11y: sensitive section labelled restricted; owner value shown | ux.md | tests/e2e/children_edit.spec.ts:a11y_sensitive_section_is_labelled_restricted_and_owner_values_are_shown | e2e | ✓ added, passing |
+| Required UI state: error + retry (load failure) | ux.md | tests/e2e/children_edit.spec.ts:error_state_shows_retry_then_recovers | e2e | ✓ added, passing |
+| §M+2: no sensitive value in URL/title | spec.md / ux.md | asserted within ac1_changing… + a11y_sensitive… (url/title scans) | e2e | ✓ added, passing |
+
+## Gap Analysis (fe)
+
+- The edit FORM had unit coverage (edit_child_client, 21 tests) but **no e2e**. Filled the gap with
+  `apps/web/tests/e2e/children_edit.spec.ts` (13 tests) covering the edit form (pre-fill, only-changed
+  PATCH + route-back, validation block, no-change, EDGE-4 null clear, EDGE-1 not-found, error+retry)
+  and the profile-view archive flows (confirm→success, cancel, AC-5 blocked, EDGE-2 already-archived,
+  AC-4 archived indicator, a11y restricted section) — none of which the create/list specs exercised.
+- The view + archive entry points are part of this story's screens; before this run only the
+  create/list e2e existed, so the edit/view/archive screens had no browser coverage at all.
+- EDGE-5 (self-serve restore) is out of scope per spec D-3 / tech D-4 / Q-2 — no UI control exists.
+
+## Code Review (fe)
+
+Reviewed `gh pr diff 51` against tech.md (contract) and spec.md/ux.md (ACs).
+
+- **Contract conformance — clean.** `buildUpdateBody` emits only changed fields; a cleared care field
+  becomes explicit `null` (EDGE-4); `name` is trimmed and never nulled; **`mother_id` is never sent**
+  (§3, grep-confirmed — the only `motherId` references are the pre-existing create photo-path code).
+  PATCH `/v1/profiles/children/:id`, archive `POST /.../archive`; the three `ArchiveChildResponse`
+  statuses are surfaced verbatim and routed to distinct screens.
+- **No-endpoint-invention / EDGE-1 — clean.** There is no single-child GET on the merged backend;
+  `getChild` resolves from the owner's session-scoped active list, so archived / unknown / not-hers
+  are indistinguishable `not_found` (anti-enumeration). Server scopes by `auth.uid()`; a 401/403
+  redirects via `authzFetch` before any data paints.
+- **Sensitivity (§M+2) — clean.** Photo rendered as an initials avatar; its Storage path never enters
+  the DOM/URL/alt/title. Sensitive values shown only under the restricted-labelled section. e2e
+  asserts no sensitive token (`peanut`/`allerg`/`medical`/`photo`) leaks into the URL or document
+  title on view or after save.
+- **i18n ka+en — clean.** All new copy added to both locale blocks; no hardcoded UI literals in the
+  components (grep-confirmed). `children.edit.*` + reused `children.add.*` keys.
+- **Required UI states + a11y — clean.** loading / error+retry / notFound / ready on both view and
+  edit; confirm dialog `role=dialog` + `aria-modal` + labelled; blocked notice `role=alert`;
+  already-archived neutral `role=status`; inputs labelled with `aria-invalid` + `aria-describedby`;
+  error summary links focus the offending field.
+- **Advisory (non-blocking):** components call `t("en", …)` with a hardcoded `"en"` locale rather
+  than the active locale — but this mirrors the existing create/list/staff FE components (a
+  lane-wide pre-existing pattern), so it is not a regression introduced by this story. Advisory only;
+  does not block.
+- **Verdict: 0 blocking, 1 advisory.**
+
+## Run Results (fe)
+
+| Run # | Date | Result | Failures | Notes |
+|---|---|---|---|---|
+| 1 | 2026-06-29 | pass | 0 | typecheck clean; build OK (both /[childId] + /[childId]/edit routes compile); vitest 118/118; playwright 80/80 (incl. 13 new children_edit). One test-bug fixed mid-run (see Failure Log). |
+
+## Failure Log (fe)
+
+### FIXED (test bug): edge2_already_archived_is_a_neutral_idempotent_result
+**Category**: test bug (not a code bug)
+**Expected (initial assertion)**: `getByRole('alert')` count 0
+**Actual**: count 1 — a Next.js **dev-overlay empty `alert` portal** element, unrelated to the
+component, which correctly renders the neutral message in a `role="status"` region.
+**Fix**: assert the neutral message is inside a `status` (polite) region
+(`getByRole('status').filter({ hasText: 'already archived' })`) — which is the real EDGE-2 contract
+("neutral, not an error") — rather than blanket-counting framework `alert` elements. No product code
+changed.
+
+## Coverage Summary (fe)
+
+- ACs covered: 5/5 (all passing) — AC-1, AC-3, AC-4, AC-5 via e2e+unit; AC-2 (audit before/after
+  redaction) is a backend behavior fully covered in the be lane — the fe never surfaces raw sensitive
+  values into URL/title (asserted here).
+- EDGEs covered: 4/4 testable (EDGE-5 out of scope — no restore UI in v1).
+- Required UI states: loading / error+retry / notFound / ready — covered.
+- i18n: ka+en present for all new keys; a11y: dialog/alert/status roles + labelled inputs covered.
+- Code review: 0 blocking, 1 advisory (hardcoded `t("en")` locale — pre-existing lane pattern).
+- Typecheck: clean. Build: clean. Acceptance-coverage gate: PASS.

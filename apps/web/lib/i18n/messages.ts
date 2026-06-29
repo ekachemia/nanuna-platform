@@ -248,6 +248,41 @@ export const messages = {
     'children.view.backToList': 'ჩემი ბავშვების სიაში დაბრუნება',
     'children.view.addAnother': 'კიდევ ერთის დამატება',
 
+    // --- us_edit_child_profile: profile view / edit / archive ---
+    'children.view.loading': 'პროფილი იტვირთება...',
+    'children.view.error': 'პროფილის ჩატვირთვა ვერ მოხერხდა.',
+    'children.view.retry': 'ხელახლა ცდა',
+    'children.view.notFound.heading': 'პროფილი ვერ მოიძებნა',
+    'children.view.notFound.body':
+      'ეს პროფილი არ არის ხელმისაწვდომი. შესაძლოა ის დაარქივებულია ან არ არსებობს.',
+    'children.view.edit': 'რედაქტირება',
+    'children.view.archive': 'პროფილის დაარქივება',
+    'children.view.archivedBadge': 'დაარქივებული',
+    'children.view.archivedNote':
+      'ეს პროფილი დაარქივებულია. ის დამალულია აქტიური ბავშვების სიიდან, მაგრამ ისტორია შენახულია.',
+    'children.view.age': '{n} წლის',
+    'children.edit.title': 'პროფილის რედაქტირება',
+    'children.edit.subtitle': 'განაახლეთ ბავშვის ინფორმაცია.',
+    'children.edit.save': 'ცვლილებების შენახვა',
+    'children.edit.saving': 'ინახება...',
+    'children.edit.cancel': 'გაუქმება',
+    'children.edit.back': 'პროფილზე დაბრუნება',
+    'children.edit.saved': 'ცვლილებები შენახულია',
+    'children.edit.noChange': 'ცვლილებები არ შეგიტანიათ.',
+    'children.archive.confirm.heading': 'დავაარქივოთ ეს პროფილი?',
+    'children.archive.confirm.body':
+      'ბავშვი დაიმალება აქტიური სიიდან, მაგრამ წარსული ჩანაწერები (მოვლა და გადახდები) შენახული დარჩება. წაშლა არ ხდება.',
+    'children.archive.confirm.action': 'დიახ, დაარქივება',
+    'children.archive.confirm.cancel': 'გაუქმება',
+    'children.archive.archiving': 'არქივირება...',
+    'children.archive.done': 'პროფილი დაარქივებულია',
+    'children.archive.alreadyArchived': 'ეს პროფილი უკვე დაარქივებულია.',
+    'children.archive.blocked.heading': 'ამ ბავშვის დაარქივება ვერ ხერხდება',
+    'children.archive.blocked.body':
+      'ბავშვი ამჟამად მოვლაშია. დაარქივებამდე ის ჯერ უნდა გაიყვანოთ.',
+    'children.archive.blocked.dismiss': 'გასაგებია',
+    'children.archive.error': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'დააყენეთ თქვენი პაროლი',
     'staff.accept.subtitle': 'შექმენით პაროლი ანგარიშზე წვდომის დასაწყებად.',
@@ -493,6 +528,41 @@ export const messages = {
     'children.view.notProvided': 'Not provided',
     'children.view.backToList': 'Back to My Children',
     'children.view.addAnother': 'Add another',
+
+    // --- us_edit_child_profile: profile view / edit / archive ---
+    'children.view.loading': 'Loading profile…',
+    'children.view.error': "Couldn't load this profile.",
+    'children.view.retry': 'Try again',
+    'children.view.notFound.heading': 'Profile not found',
+    'children.view.notFound.body':
+      "This profile isn't available. It may have been archived or may not exist.",
+    'children.view.edit': 'Edit',
+    'children.view.archive': 'Archive profile',
+    'children.view.archivedBadge': 'Archived',
+    'children.view.archivedNote':
+      'This profile is archived. It is hidden from your active children, but its history is kept.',
+    'children.view.age': '{n} yrs',
+    'children.edit.title': 'Edit profile',
+    'children.edit.subtitle': "Update your child's details.",
+    'children.edit.save': 'Save changes',
+    'children.edit.saving': 'Saving…',
+    'children.edit.cancel': 'Cancel',
+    'children.edit.back': 'Back to profile',
+    'children.edit.saved': 'Changes saved',
+    'children.edit.noChange': "You haven't made any changes.",
+    'children.archive.confirm.heading': 'Archive this profile?',
+    'children.archive.confirm.body':
+      'The child will be hidden from your active list, but past records (care and payments) are kept. Nothing is deleted.',
+    'children.archive.confirm.action': 'Yes, archive',
+    'children.archive.confirm.cancel': 'Cancel',
+    'children.archive.archiving': 'Archiving…',
+    'children.archive.done': 'Profile archived',
+    'children.archive.alreadyArchived': 'This profile is already archived.',
+    'children.archive.blocked.heading': "This child can't be archived",
+    'children.archive.blocked.body':
+      'The child is currently in care. Release them first, then archive the profile.',
+    'children.archive.blocked.dismiss': 'Got it',
+    'children.archive.error': 'Something went wrong. Please try again.',
 
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'Set your password',
