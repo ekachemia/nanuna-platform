@@ -345,3 +345,206 @@ function defaultRandomId(): string {
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 }
+
+// === us_edit_child_profile (edit + archive) ==================================
+//
+// Edit  : PATCH /v1/profiles/children/:id -> 200 ChildResponse | 400 field errors
+// Archive: POST  /v1/profiles/children/:id/archive -> 200 ArchiveChildResponse
+//
+// There is NO single-child GET endpoint and NO archived-children list endpoint on
+// the merged backend; the active list (GET /v1/profiles/children) is the source of
+// truth for the owner's own active children. The profile view resolves a child by
+// finding it in that session-scoped list (getChild), so the FE never invents an
+// endpoint the server can't serve and never leaks another mother's row (the server
+// scopes by auth.uid()). An archived child is absent from the list (AC-4); a view
+// of one resolves to `not_found`, which the UI renders as a neutral state.
+//
+// SENSITIVE handling is unchanged from create: allergies/medical_notes/photo are
+// never placed in a URL, title, or log; only a Storage object PATH is ever sent.
+
+// --- Edit (AC-1 / AC-2 / EDGE-3 / EDGE-4) ------------------------------------
+
+/**
+ * Build the PATCH body from the current child + the edited form values. Only
+ * fields that ACTUALLY changed are included (a true no-op yields {}); a sensitive
+ * or care field cleared to empty is sent as explicit `null` (EDGE-4 — a meaningful
+ * audited change server-side, never a silent omission). name is trimmed and never
+ * nulled (it stays required on the merged row, AC-1). mother_id is NEVER sent (§3).
+ */
+export function buildUpdateBody(
+  current: ChildResponse,
+  values: AddChildFormValues,
+): Record<string, string | null> {
+  const body: Record<string, string | null> = {};
+
+  const name = values.name.trim();
+  if (name !== current.name) body.name = name;
+
+  const dob = values.dateOfBirth.trim();
+  if (dob !== current.dateOfBirth) body.dateOfBirth = dob;
+
+  // Care/sensitive free-text: empty form value -> null (clear, EDGE-4); a non-empty
+  // value -> the value. Only emit when it differs from the current stored value.
+  const careFields: { form: keyof AddChildFormValues; key: keyof ChildResponse }[] = [
+    { form: "allergies", key: "allergies" },
+    { form: "medicalNotes", key: "medicalNotes" },
+    { form: "specialNeeds", key: "specialNeeds" },
+    { form: "preferences", key: "preferences" },
+  ];
+  for (const { form, key } of careFields) {
+    const raw = values[form];
+    const next: string | null = typeof raw === "string" && raw.trim().length > 0 ? raw : null;
+    const prev = (current[key] as string | null) ?? null;
+    if (next !== prev) body[form] = next;
+  }
+
+  return body;
+}
+
+/** True when the merged form values produce no actual change (no-op PATCH). */
+export function isNoChange(current: ChildResponse, values: AddChildFormValues): boolean {
+  return Object.keys(buildUpdateBody(current, values)).length === 0;
+}
+
+/**
+ * Edit outcome. `updated` carries the refreshed child (AC-1); `validation_error`
+ * carries server-keyed field errors (AC-1 fallback); `not_found` is a 404 (the id
+ * is not the owner's / does not exist — EDGE-1, no disclosure); `error` is an
+ * FE-only transport fault. A non-mother attempt is redirected by authzFetch.
+ */
+export type UpdateChildOutcome =
+  | { status: "updated"; child: ChildResponse }
+  | { status: "validation_error"; errors: Record<string, string> }
+  | { status: "not_found" }
+  | { status: "error" };
+
+export async function submitUpdateChild(
+  childId: string,
+  body: Record<string, string | null>,
+  deps: IdentityClientDeps & { authz: AuthzFetchDeps },
+): Promise<UpdateChildOutcome> {
+  const res = await authzFetch(
+    `${deps.apiBase}/v1/profiles/children/${encodeURIComponent(childId)}`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    deps.authz,
+  );
+
+  if (res.status === 200) {
+    try {
+      const child = (await res.json()) as ChildResponse;
+      if (child && typeof child.id === "string") return { status: "updated", child };
+      return { status: "error" };
+    } catch {
+      return { status: "error" };
+    }
+  }
+
+  if (res.status === 404) return { status: "not_found" };
+
+  if (res.status === 400) {
+    try {
+      const errors = parseFieldErrors(await res.json());
+      if (errors) return { status: "validation_error", errors };
+    } catch {
+      /* fall through */
+    }
+    return { status: "validation_error", errors: {} };
+  }
+
+  return { status: "error" };
+}
+
+// --- Single-child resolve via the active list (AC-4 / EDGE-1) ----------------
+
+/** Profile-view resolve outcome — found in the owner's active list, or not. */
+export type GetChildOutcome =
+  | { status: "ok"; child: ChildResponse }
+  | { status: "not_found" }
+  | { status: "error" };
+
+/**
+ * Resolve one child by id from the mother's own active list. Returns `not_found`
+ * when the id is not among her active children (archived, never existed, or not
+ * hers — all indistinguishable, no enumeration, EDGE-1). The server scopes the
+ * list by auth.uid(); a 401/403 redirects via authzFetch before this resolves.
+ */
+export async function getChild(
+  childId: string,
+  deps: IdentityClientDeps & { authz: AuthzFetchDeps },
+): Promise<GetChildOutcome> {
+  const out = await listChildren(deps);
+  if (out.status !== "ok") return { status: "error" };
+  const child = out.children.find((c) => c.id === childId);
+  return child ? { status: "ok", child } : { status: "not_found" };
+}
+
+// --- Archive (AC-3 / AC-5 / EDGE-2) ------------------------------------------
+
+/** Mirrors backend ArchiveChildResponse (child.dto.ts). */
+export interface ArchiveChildResponse {
+  status: "archived" | "already_archived" | "child_in_care";
+  childId: string;
+  archivedAt: string | null;
+}
+
+/**
+ * Archive outcome. The three backend `status` values are surfaced verbatim so the
+ * UI can route each to its own screen: `archived` (success, AC-3), `child_in_care`
+ * (blocked notice — release first, AC-5), `already_archived` (idempotent neutral
+ * result, EDGE-2). `not_found` is a 404 (not the owner's, EDGE-1). `error` is a
+ * transport fault. Note `child_in_care` is a 200 BODY status, not an HTTP error —
+ * the backend returns the refusal in the response body (handled here, AC-5).
+ */
+export type ArchiveChildOutcome =
+  | { status: "archived"; response: ArchiveChildResponse }
+  | { status: "already_archived"; response: ArchiveChildResponse }
+  | { status: "child_in_care"; response: ArchiveChildResponse }
+  | { status: "not_found" }
+  | { status: "error" };
+
+export async function submitArchiveChild(
+  childId: string,
+  deps: IdentityClientDeps & { authz: AuthzFetchDeps },
+): Promise<ArchiveChildOutcome> {
+  const res = await authzFetch(
+    `${deps.apiBase}/v1/profiles/children/${encodeURIComponent(childId)}/archive`,
+    { method: "POST" },
+    deps.authz,
+  );
+
+  if (res.status === 404) return { status: "not_found" };
+  if (res.status !== 200) return { status: "error" };
+
+  try {
+    const body = (await res.json()) as ArchiveChildResponse;
+    if (body && (body.status === "archived" || body.status === "already_archived" || body.status === "child_in_care")) {
+      return { status: body.status, response: body };
+    }
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+// --- Archived state indicator (AC-4) -----------------------------------------
+
+/** A child is archived iff archived_at is set — drives the archived indicator. */
+export function isArchived(child: Pick<ChildResponse, "archivedAt">): boolean {
+  return child.archivedAt != null;
+}
+
+/** Pre-fill an edit form from a child row (sensitive values shown to the owner). */
+export function childToFormValues(child: ChildResponse): AddChildFormValues {
+  return {
+    name: child.name,
+    dateOfBirth: child.dateOfBirth,
+    allergies: child.allergies ?? "",
+    medicalNotes: child.medicalNotes ?? "",
+    specialNeeds: child.specialNeeds ?? "",
+    preferences: child.preferences ?? "",
+  };
+}
