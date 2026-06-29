@@ -41,22 +41,52 @@ export function isPlausibleDob(iso: string, now: Date = new Date()): boolean {
 // POST /v1/profiles/children -------------------------------------------------
 // On any failure → 400 with field errors and NO children row (AC-4). The
 // refinement keys its error to `dateOfBirth` so the client can place it inline.
-export const CreateChildRequest = z
-  .object({
-    name: z.string().trim().min(1).max(NAME_MAX),
-    dateOfBirth: z.string().date(), // ISO yyyy-mm-dd; refined below (EDGE-1)
-    allergies: z.string().max(FREE_TEXT_MAX).optional(),
-    medicalNotes: z.string().max(FREE_TEXT_MAX).optional(),
-    specialNeeds: z.string().max(FREE_TEXT_MAX).optional(),
-    preferences: z.string().max(FREE_TEXT_MAX).optional(),
-    /** Storage object PATH under the caller's own prefix, NOT a public URL. */
-    photoUrl: z.string().max(PHOTO_URL_MAX).optional(),
-  })
-  .refine((v) => isPlausibleDob(v.dateOfBirth), {
-    path: ['dateOfBirth'],
-    message: 'date_of_birth must be a past, plausible date',
-  });
+//
+// The base OBJECT is extracted so the operator (desk) variant can `.extend` it
+// before re-applying the same DOB refinement (a ZodEffects cannot be extended) —
+// us_reception_manage_child reuses the field rules verbatim (AC-3, D-2).
+const CreateChildBase = z.object({
+  name: z.string().trim().min(1).max(NAME_MAX),
+  dateOfBirth: z.string().date(), // ISO yyyy-mm-dd; refined below (EDGE-1)
+  allergies: z.string().max(FREE_TEXT_MAX).optional(),
+  medicalNotes: z.string().max(FREE_TEXT_MAX).optional(),
+  specialNeeds: z.string().max(FREE_TEXT_MAX).optional(),
+  preferences: z.string().max(FREE_TEXT_MAX).optional(),
+  /** Storage object PATH under the owning mother's prefix, NOT a public URL. */
+  photoUrl: z.string().max(PHOTO_URL_MAX).optional(),
+});
+
+export const CreateChildRequest = CreateChildBase.refine(
+  (v) => isPlausibleDob(v.dateOfBirth),
+  { path: ['dateOfBirth'], message: 'date_of_birth must be a past, plausible date' },
+);
 export type CreateChildRequest = z.infer<typeof CreateChildRequest>;
+
+// POST /v1/profiles/reception/children  (operator-on-behalf variant) ----------
+// us_reception_manage_child (see stories/us_reception_manage_child/tech.md
+// §Typed Contract Slot). Same body as self-service create PLUS the explicit,
+// CONFIRMED target mother (EDGE-1). There is NO actorId field anywhere — the
+// audit actor is always the authenticated operator (auth.uid()), never the
+// body (EDGE-4, §M+2). The server validates motherId resolves to a real
+// USERS.role = 'mother' account before any write (EDGE-2 → mother_not_found).
+export const CreateChildOnBehalfRequest = CreateChildBase.extend({
+  /** the CONFIRMED target mother (EDGE-1); validated role='mother' server-side. */
+  motherId: z.string().uuid(),
+}).refine((v) => isPlausibleDob(v.dateOfBirth), {
+  path: ['dateOfBirth'],
+  message: 'date_of_birth must be a past, plausible date',
+});
+export type CreateChildOnBehalfRequest = z.infer<typeof CreateChildOnBehalfRequest>;
+
+/**
+ * Errors specific to the operator (desk) path (tech.md §Typed Contract Slot).
+ * `forbidden` is raised by the RolesGuard (AC-4, EDGE-5); `mother_not_found`
+ * when the target motherId has no USERS row with role='mother' (EDGE-2).
+ */
+export interface OperatorErrorResponse {
+  status: 'forbidden' | 'mother_not_found' | 'validation_error';
+  message?: string;
+}
 
 /** 201 Created. Sensitive fields are returned to the owning mother (not to logs). */
 export interface ChildResponse {
