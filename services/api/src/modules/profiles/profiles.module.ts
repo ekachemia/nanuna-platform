@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module.js';
 import { ProfilesController } from './profiles.controller.js';
+import { ReceptionController } from './reception.controller.js';
 import { ProfilesService } from './profiles.service.js';
 
 /**
@@ -12,7 +13,7 @@ import { ProfilesService } from './profiles.service.js';
  */
 @Module({
   imports: [IdentityModule],
-  controllers: [ProfilesController],
+  controllers: [ProfilesController, ReceptionController],
   providers: [ProfilesService],
 })
 export class ProfilesModule {}
