@@ -283,6 +283,56 @@ export const messages = {
     'children.archive.blocked.dismiss': 'გასაგებია',
     'children.archive.error': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
 
+    // --- us_reception_manage_child: desk (operator-on-behalf) ---
+    'reception.title': 'ბავშვის პროფილის მართვა (მიმღება)',
+    'reception.subtitle':
+      'აირჩიეთ დედა, შემდეგ შექმენით ან დაარედაქტირეთ მისი ბავშვის პროფილი მისი სახელით.',
+    // Attribution indicator — change recorded as the operator on the mother's behalf.
+    'reception.attribution': 'ცვლილება ფიქსირდება თქვენ (ოპერატორი) მიერ, დედის სახელით.',
+    'reception.attribution.region': 'ატრიბუცია',
+    // Step 1 — find/select + confirm the target mother.
+    'reception.mother.heading': 'აირჩიეთ დედა',
+    'reception.mother.help':
+      'შეიყვანეთ დედის ანგარიშის იდენტიფიკატორი (ID) და დაადასტურეთ, სანამ მის ბავშვს მართავთ.',
+    'reception.mother.label': 'დედის ID',
+    'reception.mother.confirm': 'დადასტურება',
+    'reception.mother.change': 'დედის შეცვლა',
+    'reception.mother.selected': 'არჩეული დედა',
+    'reception.mother.error.required': 'დედის ID სავალდებულოა.',
+    'reception.mother.error.invalid': 'შეიყვანეთ სწორი დედის ID.',
+    'reception.mother.error.notFound':
+      'ამ ID-ით დედის ანგარიში ვერ მოიძებნა. ჯერ შექმენით ანგარიში.',
+    // Manage panel — actions on the confirmed mother's behalf.
+    'reception.manage.heading': 'ბავშვის მართვა',
+    'reception.manage.add': 'ბავშვის დამატება',
+    'reception.manage.edit': 'არსებული ბავშვის რედაქტირება',
+    'reception.manage.editHelp': 'შეიყვანეთ ბავშვის ID მისი პროფილის ჩასატვირთად.',
+    'reception.manage.childId.label': 'ბავშვის ID',
+    'reception.manage.load': 'ჩატვირთვა',
+    'reception.manage.notFound': 'ბავშვი ვერ მოიძებნა.',
+    // Create success on behalf.
+    'reception.created.toast': 'ბავშვი დაემატა დედის სახელით',
+    // Edit on behalf.
+    'reception.edit.heading': 'პროფილის რედაქტირება (დედის სახელით)',
+    'reception.edit.save': 'ცვლილებების შენახვა',
+    'reception.edit.saving': 'ინახება...',
+    'reception.edit.saved': 'ცვლილებები შენახულია',
+    'reception.edit.noChange': 'ცვლილებები არ შეგიტანიათ.',
+    'reception.edit.archive': 'პროფილის დაარქივება',
+    // Archive on behalf (AC-5).
+    'reception.archive.confirm.heading': 'დავაარქივოთ ეს პროფილი?',
+    'reception.archive.confirm.body':
+      'ბავშვი დაიმალება აქტიური სიიდან, მაგრამ წარსული ჩანაწერები შენახული დარჩება. წაშლა არ ხდება.',
+    'reception.archive.confirm.action': 'დიახ, დაარქივება',
+    'reception.archive.confirm.cancel': 'გაუქმება',
+    'reception.archive.archiving': 'არქივირება...',
+    'reception.archive.done': 'პროფილი დაარქივებულია',
+    'reception.archive.alreadyArchived': 'ეს პროფილი უკვე დაარქივებულია.',
+    'reception.archive.blocked.heading': 'ამ ბავშვის დაარქივება ვერ ხერხდება',
+    'reception.archive.blocked.body':
+      'ბავშვი ამჟამად მოვლაშია. დაარქივებამდე ის ჯერ უნდა გაიყვანოთ.',
+    'reception.archive.blocked.dismiss': 'გასაგებია',
+
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'დააყენეთ თქვენი პაროლი',
     'staff.accept.subtitle': 'შექმენით პაროლი ანგარიშზე წვდომის დასაწყებად.',
@@ -563,6 +613,56 @@ export const messages = {
       'The child is currently in care. Release them first, then archive the profile.',
     'children.archive.blocked.dismiss': 'Got it',
     'children.archive.error': 'Something went wrong. Please try again.',
+
+    // --- us_reception_manage_child: desk (operator-on-behalf) ---
+    'reception.title': 'Manage a child profile (reception)',
+    'reception.subtitle':
+      "Select a mother, then create or edit her child's profile on her behalf.",
+    // Attribution indicator — change recorded as the operator on the mother's behalf.
+    'reception.attribution': 'This change is recorded as you (operator), on the mother’s behalf.',
+    'reception.attribution.region': 'Attribution',
+    // Step 1 — find/select + confirm the target mother.
+    'reception.mother.heading': 'Select a mother',
+    'reception.mother.help':
+      "Enter the mother's account ID and confirm before managing her child.",
+    'reception.mother.label': 'Mother ID',
+    'reception.mother.confirm': 'Confirm',
+    'reception.mother.change': 'Change mother',
+    'reception.mother.selected': 'Selected mother',
+    'reception.mother.error.required': 'Mother ID is required.',
+    'reception.mother.error.invalid': 'Enter a valid mother ID.',
+    'reception.mother.error.notFound':
+      "No mother account was found for that ID. Create the account first.",
+    // Manage panel — actions on the confirmed mother's behalf.
+    'reception.manage.heading': 'Manage a child',
+    'reception.manage.add': 'Add a child',
+    'reception.manage.edit': 'Edit an existing child',
+    'reception.manage.editHelp': "Enter the child's ID to load its profile.",
+    'reception.manage.childId.label': 'Child ID',
+    'reception.manage.load': 'Load',
+    'reception.manage.notFound': "Child not found.",
+    // Create success on behalf.
+    'reception.created.toast': "Child added on the mother's behalf",
+    // Edit on behalf.
+    'reception.edit.heading': "Edit profile (on the mother's behalf)",
+    'reception.edit.save': 'Save changes',
+    'reception.edit.saving': 'Saving…',
+    'reception.edit.saved': 'Changes saved',
+    'reception.edit.noChange': "You haven't made any changes.",
+    'reception.edit.archive': 'Archive profile',
+    // Archive on behalf (AC-5).
+    'reception.archive.confirm.heading': 'Archive this profile?',
+    'reception.archive.confirm.body':
+      'The child will be hidden from the active list, but past records are kept. Nothing is deleted.',
+    'reception.archive.confirm.action': 'Yes, archive',
+    'reception.archive.confirm.cancel': 'Cancel',
+    'reception.archive.archiving': 'Archiving…',
+    'reception.archive.done': 'Profile archived',
+    'reception.archive.alreadyArchived': 'This profile is already archived.',
+    'reception.archive.blocked.heading': "This child can't be archived",
+    'reception.archive.blocked.body':
+      'The child is currently in care. Release them first, then archive the profile.',
+    'reception.archive.blocked.dismiss': 'Got it',
 
     // --- us_staff_accounts: set-password (invitee, AC-2 / EDGE-3) ---
     'staff.accept.title': 'Set your password',

@@ -52,6 +52,18 @@ export interface ChildResponse {
   updatedAt: string;
 }
 
+/**
+ * Narrow an unknown body to a ChildResponse (a valid `id` is the marker the
+ * server emitted a real row). Returns null on any non-conforming/empty body so
+ * callers can map to a transport `error` rather than trust a partial shape.
+ * Shared by the self-service and reception (operator) bindings to avoid drift.
+ */
+export function parseChildResponse(body: unknown): ChildResponse | null {
+  if (typeof body !== "object" || body === null) return null;
+  const b = body as { id?: unknown };
+  return typeof b.id === "string" ? (body as ChildResponse) : null;
+}
+
 // --- DOB plausibility (mirrors child.dto.ts isPlausibleDob) -------------------
 
 /**
