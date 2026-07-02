@@ -50,9 +50,12 @@ System / Transactional  (non-navigable)
 └─ Headless processes     (settlement on close · childcare metering on release)
 
 Cross-cutting: Forbidden / not-authorized · Session-expired / re-login  (any area; from us_role_access_control)
+Global chrome: App header (brand wordmark · language switcher ქართ|ENG) on every area
 ```
 
 ★ **Visit Tab** is the canonical hub screen — see Screen Catalog for the merged aliases.
+
+**Global chrome / language.** A slim app header sits above every area (Public/Auth, Mother, Reception/Admin, Nanuna) with the brand wordmark on the left and a **language switch button** (ქართ | ENG segmented toggle) on the right. Georgian (`ka`) is the primary/default locale; the switcher flips the whole app between Georgian and English, persists the choice in the `nanuna_locale` cookie (~1yr), and re-renders every screen — Server and Client Components alike — in the active locale. **Every screen in this map renders in the active locale**; all user-visible copy resolves through the shared message catalog rather than being hardcoded. (Delivered by the i18n locale foundation: server `getLocale()` + `LocaleProvider`/`useT` + `LanguageSwitcher` in the app header.)
 
 ---
 
@@ -178,6 +181,7 @@ One row per unique screen; `[origin stories]`. Aliases noted where stories named
 |---|---|---|
 | Forbidden / not-authorized | Failed role/tenant-scope check | [us_role_access_control] |
 | Session-expired / re-login | Unauthenticated/expired | [us_role_access_control] |
+| Global app header + language switcher | Slim top bar on every area (brand wordmark left, ქართ \| ENG toggle right); switches the whole app between Georgian and English and remembers the choice (`nanuna_locale` cookie, ~1yr). | [i18n locale foundation] |
 
 ---
 

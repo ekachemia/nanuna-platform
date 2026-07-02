@@ -16,6 +16,14 @@ import {
 
 export { LOCALES, DEFAULT_LOCALE, type Locale, type MessageKey };
 
+/**
+ * Cookie the language switcher writes and the server reads to pick the active
+ * locale. Declared here (client-safe, no next/headers import) so both the
+ * server module (lib/i18n/server.ts) and the client provider
+ * (lib/i18n/locale-context.tsx) reference the exact same name.
+ */
+export const LOCALE_COOKIE = "nanuna_locale";
+
 /** Type guard for a supported locale. */
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
