@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type postgres from 'postgres';
 import { makeSql } from '../helpers/pg.js';
+import { ensureCustodyTable } from '../childcare/ensure-custody-table.js';
 import { createDbClient } from '../../src/db/client.js';
 import { seedAuthUser, deleteAuthUsers } from '../helpers/seed-auth-user.js';
 import { ProfilesService } from '../../src/modules/profiles/profiles.service.js';
@@ -12,10 +13,11 @@ import type { Principal } from '../../src/modules/identity/auth/index.js';
 //
 // Archive is a SOFT-DELETE (set archived_at) — the row is never physically
 // deleted (AC-3, D-1). Archived rows drop out of the active list (AC-4). The
-// in-care guard (AC-5) reads public.custody_records, which is owned by the
-// CHILDCARE epic and DOES NOT EXIST yet (migrations through 0006); the guard is
-// FORWARD-COMPATIBLE — it checks to_regclass first, so with the table absent
-// archive proceeds. Idempotent re-archive (EDGE-2); ownership (EDGE-1).
+// in-care guard (AC-5) reads public.custody_records, which is now OWNED by the
+// CHILDCARE epic (us_child_checkin_assign, migration 0013) and EXISTS on the dev
+// DB. The guard checks to_regclass first (still forward-compatible), then the
+// EXISTS: with the table present but the child holding NO `in_care` row, archive
+// proceeds. Idempotent re-archive (EDGE-2); ownership (EDGE-1).
 // ---------------------------------------------------------------------------
 
 let sql: postgres.Sql;
@@ -57,14 +59,18 @@ async function archiveAudit(childId: string) {
 
 beforeAll(async () => {
   sql = makeSql(2);
+  // custody_records is now owned by us_child_checkin_assign (migration 0013) and
+  // present on the dev DB; ensure it (self-healing against parallel suites that
+  // may transiently churn it). The archive in-care guard's EXISTS path is now the
+  // ACTIVE path — with no in_care row for a child, archive still proceeds (AC-5).
+  await ensureCustodyTable(sql);
   const db = createDbClient();
   svc = new ProfilesService(db, new TenantScopeService(db));
   [motherA, motherB] = await Promise.all([seedMother('a'), seedMother('b')]);
 
-  // Sanity: custody_records is NOT present in the current schema — this is the
-  // forward-compat scenario the archive guard must handle (DEP-2 / RISK-2).
+  // Sanity: custody_records IS present now (the childcare epic created it).
   const reg = await sql`select to_regclass('public.custody_records') as r`;
-  expect(reg[0]!.r).toBeNull();
+  expect(reg[0]!.r).not.toBeNull();
 }, 60_000);
 
 afterAll(async () => {
@@ -110,11 +116,11 @@ describe('archiveChild — archived rows hidden from the active list (AC-4)', ()
   });
 });
 
-describe('archiveChild — forward-compatible in-care guard (AC-5 / DEP-2)', () => {
-  it('ac5_with custody_records ABSENT, archive proceeds (no in_care child can exist)', async () => {
+describe('archiveChild — in-care guard active, no in_care row (AC-5 / DEP-2)', () => {
+  it('ac5_with custody_records PRESENT but the child not in_care, archive proceeds', async () => {
     const id = await newChild(motherA);
     const res = await svc.archiveChild(id, principal(motherA));
-    // The to_regclass guard short-circuits to "no open custody" ⇒ archive wins.
+    // The guard's EXISTS finds no in_care custody row for this child ⇒ archive wins.
     expect(res.status).toBe('archived');
   });
 });
