@@ -576,6 +576,78 @@ export const messages = {
     'resources.deactivate.action': 'დადასტურება',
     'resources.deactivate.working': 'მიმდინარეობს…',
     'resources.deactivate.cancel': 'გაუქმება',
+
+    // ── Café & retail catalog (us_cafe_retail_catalog) ──
+    'cafeCatalog.list.title': 'კაფე და საცალო ნივთები',
+    'cafeCatalog.list.subtitle':
+      'მართეთ ფასების სია, რომლიდანაც რეცეპცია ამატებს კაფე/საცალო ხარჯებს ტაბზე.',
+    'cafeCatalog.list.create': 'ახალი ნივთი',
+    'cafeCatalog.list.loading': 'იტვირთება ნივთები…',
+    'cafeCatalog.list.error': 'ნივთების ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'cafeCatalog.list.retry': 'სცადეთ ხელახლა',
+    'cafeCatalog.list.empty': 'კაფე ან საცალო ნივთები ჯერ არ არის. დაამატეთ ერთი, რომ დაიწყოთ ხარჯების დამატება.',
+    'cafeCatalog.list.emptyInactive': 'არააქტიური ნივთები არ არის.',
+
+    'cafeCatalog.filter.label': 'სტატუსის ფილტრი',
+    'cafeCatalog.filter.active': 'აქტიური',
+    'cafeCatalog.filter.inactive': 'არააქტიური',
+    'cafeCatalog.filter.all': 'ყველა',
+
+    'cafeCatalog.col.name': 'დასახელება',
+    'cafeCatalog.col.kind': 'ტიპი',
+    'cafeCatalog.col.price': 'ფასი (₾, დღგ-ის ჩათვლით)',
+    'cafeCatalog.col.status': 'სტატუსი',
+    'cafeCatalog.col.actions': 'მოქმედებები',
+
+    'cafeCatalog.kind.cafe': 'კაფე',
+    'cafeCatalog.kind.retail': 'საცალო',
+    'cafeCatalog.status.active': 'აქტიური',
+    'cafeCatalog.status.inactive': 'არააქტიური',
+
+    'cafeCatalog.row.edit': 'რედაქტირება',
+    'cafeCatalog.row.deactivate': 'გათიშვა',
+    'cafeCatalog.row.reactivate': 'გააქტიურება',
+    'cafeCatalog.row.actionError': 'მოქმედება ვერ შესრულდა. სცადეთ ხელახლა.',
+    'cafeCatalog.row.notFound': 'ეს ნივთი ვეღარ მოიძებნა.',
+
+    'cafeCatalog.deactivate.confirm.heading': 'გავთიშოთ ეს ნივთი?',
+    'cafeCatalog.deactivate.confirm.body':
+      'ის აღარ გამოჩნდება ხარჯების დამატებისას. წარსული ხარჯები, რომლებმაც ის გამოიყენეს, შენარჩუნდება — ის არ იშლება.',
+    'cafeCatalog.deactivate.confirm.action': 'გათიშვა',
+    'cafeCatalog.deactivate.confirm.cancel': 'გაუქმება',
+    'cafeCatalog.deactivate.confirm.working': 'მიმდინარეობს…',
+
+    'cafeCatalog.create.title': 'ახალი კაფე / საცალო ნივთი',
+    'cafeCatalog.create.subtitle': 'შეიყვანეთ ტიპი, დასახელება და დღგ-ის ჩათვლით ფასი.',
+    'cafeCatalog.create.submit': 'ნივთის შენახვა',
+    'cafeCatalog.create.submitting': 'მიმდინარეობს…',
+    'cafeCatalog.create.success.title': 'ნივთი შეიქმნა',
+    'cafeCatalog.create.success.body': 'ახალი ნივთი დაემატა აქტიურ სიას.',
+    'cafeCatalog.create.success.backToList': 'სიაზე დაბრუნება',
+    'cafeCatalog.create.success.another': 'სხვის დამატება',
+
+    'cafeCatalog.edit.title': 'ნივთის რედაქტირება',
+    'cafeCatalog.edit.subtitle': 'განაახლეთ ნივთის დასახელება ან ფასი.',
+    'cafeCatalog.edit.submit': 'ცვლილებების შენახვა',
+    'cafeCatalog.edit.submitting': 'ინახება…',
+    'cafeCatalog.edit.loading': 'იტვირთება ნივთი…',
+    'cafeCatalog.edit.notFound': 'ეს ნივთი ვეღარ მოიძებნა.',
+    'cafeCatalog.edit.noRepricing':
+      'ახალი ფასი მოქმედებს მხოლოდ მომავალ ხარჯებზე — უკვე დამატებული ხარჯები ინარჩუნებს თავდაპირველ თანხას.',
+    'cafeCatalog.edit.success.title': 'ნივთი განახლდა',
+    'cafeCatalog.edit.success.backToList': 'სიაზე დაბრუნება',
+
+    'cafeCatalog.form.back': 'უკან სიაზე',
+    'cafeCatalog.form.cancel': 'გაუქმება',
+    'cafeCatalog.form.kind.label': 'ტიპი',
+    'cafeCatalog.form.kind.placeholder': '—',
+    'cafeCatalog.form.name.label': 'დასახელება',
+    'cafeCatalog.form.price.label': 'ფასი (₾, დღგ-ის ჩათვლით)',
+    'cafeCatalog.form.price.hint': 'საბოლოო დასარიცხი თანხა, დღგ-ის ჩათვლით.',
+    'cafeCatalog.form.error.kindRequired': 'აირჩიეთ კაფე ან საცალო.',
+    'cafeCatalog.form.error.nameRequired': 'დასახელება სავალდებულოა.',
+    'cafeCatalog.form.error.priceInvalid': 'შეიყვანეთ ნულზე მეტი ფასი (მაქს. 2 ათწილადი).',
+    'cafeCatalog.form.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -1135,6 +1207,78 @@ export const messages = {
     'resources.deactivate.action': 'Deactivate',
     'resources.deactivate.working': 'Deactivating…',
     'resources.deactivate.cancel': 'Cancel',
+
+    // ── Café & retail catalog (us_cafe_retail_catalog) ──
+    'cafeCatalog.list.title': 'Café & Retail items',
+    'cafeCatalog.list.subtitle':
+      'Manage the price list reception posts café/retail charges from onto a tab.',
+    'cafeCatalog.list.create': 'New item',
+    'cafeCatalog.list.loading': 'Loading items…',
+    'cafeCatalog.list.error': "Couldn't load items. Please try again.",
+    'cafeCatalog.list.retry': 'Try again',
+    'cafeCatalog.list.empty': 'No café or retail items yet. Add one to start posting charges.',
+    'cafeCatalog.list.emptyInactive': 'No inactive items.',
+
+    'cafeCatalog.filter.label': 'Filter by status',
+    'cafeCatalog.filter.active': 'Active',
+    'cafeCatalog.filter.inactive': 'Inactive',
+    'cafeCatalog.filter.all': 'All',
+
+    'cafeCatalog.col.name': 'Name',
+    'cafeCatalog.col.kind': 'Kind',
+    'cafeCatalog.col.price': 'Price (₾, VAT incl.)',
+    'cafeCatalog.col.status': 'Status',
+    'cafeCatalog.col.actions': 'Actions',
+
+    'cafeCatalog.kind.cafe': 'Café',
+    'cafeCatalog.kind.retail': 'Retail',
+    'cafeCatalog.status.active': 'Active',
+    'cafeCatalog.status.inactive': 'Inactive',
+
+    'cafeCatalog.row.edit': 'Edit',
+    'cafeCatalog.row.deactivate': 'Deactivate',
+    'cafeCatalog.row.reactivate': 'Reactivate',
+    'cafeCatalog.row.actionError': "Action couldn't be completed. Please try again.",
+    'cafeCatalog.row.notFound': 'This item could no longer be found.',
+
+    'cafeCatalog.deactivate.confirm.heading': 'Deactivate this item?',
+    'cafeCatalog.deactivate.confirm.body':
+      "It will no longer appear when posting charges. Past charges that used it are kept — it is not deleted.",
+    'cafeCatalog.deactivate.confirm.action': 'Deactivate',
+    'cafeCatalog.deactivate.confirm.cancel': 'Cancel',
+    'cafeCatalog.deactivate.confirm.working': 'Deactivating…',
+
+    'cafeCatalog.create.title': 'New café / retail item',
+    'cafeCatalog.create.subtitle': 'Enter a kind, a name, and a VAT-inclusive price.',
+    'cafeCatalog.create.submit': 'Save item',
+    'cafeCatalog.create.submitting': 'Saving…',
+    'cafeCatalog.create.success.title': 'Item created',
+    'cafeCatalog.create.success.body': 'The new item was added to the active list.',
+    'cafeCatalog.create.success.backToList': 'Back to list',
+    'cafeCatalog.create.success.another': 'Add another',
+
+    'cafeCatalog.edit.title': 'Edit item',
+    'cafeCatalog.edit.subtitle': "Update the item's name or price.",
+    'cafeCatalog.edit.submit': 'Save changes',
+    'cafeCatalog.edit.submitting': 'Saving…',
+    'cafeCatalog.edit.loading': 'Loading item…',
+    'cafeCatalog.edit.notFound': 'This item could no longer be found.',
+    'cafeCatalog.edit.noRepricing':
+      'New price applies to future charges only — already-posted charges keep their original amount.',
+    'cafeCatalog.edit.success.title': 'Item updated',
+    'cafeCatalog.edit.success.backToList': 'Back to list',
+
+    'cafeCatalog.form.back': 'Back to list',
+    'cafeCatalog.form.cancel': 'Cancel',
+    'cafeCatalog.form.kind.label': 'Kind',
+    'cafeCatalog.form.kind.placeholder': '—',
+    'cafeCatalog.form.name.label': 'Name',
+    'cafeCatalog.form.price.label': 'Price (₾, VAT incl.)',
+    'cafeCatalog.form.price.hint': 'The final amount charged, VAT included.',
+    'cafeCatalog.form.error.kindRequired': 'Choose café or retail.',
+    'cafeCatalog.form.error.nameRequired': 'Name is required.',
+    'cafeCatalog.form.error.priceInvalid': 'Enter a price greater than 0 (max 2 decimals).',
+    'cafeCatalog.form.error.server': 'Something went wrong. Please try again.',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
