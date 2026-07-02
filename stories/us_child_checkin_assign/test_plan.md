@@ -5,7 +5,7 @@ author: verify-engine
 created: 2026-07-02
 last_run: 2026-07-02
 result: pass
-layer: be
+layer: fe
 loop_counter: 0
 ---
 
@@ -106,3 +106,97 @@ they neither churn the shared table nor hold a stale absent-table premise:
 - RISKs tested: RISK-1 (ratio-cap procedural) covered by EDGE-1 golden race; RISK-2 (advisory-lock key space) exercised implicitly by the ratio-cap race
 - Golden tests: all passing (ratio cap, custody integrity, archive ∥ check-in — real parallel txns)
 - Full suite: 41 files / 341 tests passing, 0 failing, 0 skipped
+
+---
+
+## Verify — [fe]
+
+_Verify engine (fe), 2026-07-02, requester ekachemia, PR #69, loop_counter 0._
+
+Frontend lane binds to the MERGED backend surface (`POST /v1/childcare/checkin`, PR #66 merged
+to main). Branch `feat/fe_us_child_checkin_assign` was up-to-date with `origin/main` (0 behind,
+1 ahead) — **no merge from main was needed, so no `messages.ts` union conflict arose.** The FE
+diff is purely additive (6 files, +1020 −0).
+
+### FE Coverage Matrix
+
+The frontend surface implements the check-in console + result screens. Backend-only invariants
+(DB races, RLS, audit) are proven by the be section above; the fe lane proves each AC/EDGE is
+**reachable and correctly rendered** through the merged contract.
+
+| ID | Source | Test name | Type | Status |
+|---|---|---|---|---|
+| AC-1 in-care confirmation (assigned caregiver + check-in time surfaced) | spec.md | e2e `childcare_checkin.spec.ts:ac1_ac2_single_child_lands_on_in_care_confirmation_with_caregiver` + unit `checkin_client.test.ts:ac1_ac2_maps_200_checked_in_with_assigned_nanuna_and_time` | e2e + unit | ✓ passing |
+| AC-2 Nanuna auto-assigned (FE never picks; shows server's nanunaId; only childIds on wire, §3) | spec.md | same as AC-1 (asserts `{ childIds }` is the only body; nanunaId comes back on the result) | e2e + unit | ✓ passing |
+| AC-3 ratio-cap whole-screen block ONLY when all children cap-blocked ("No child was checked in", retry) | spec.md | e2e `ac3_edge4_all_at_cap_shows_whole_screen_block_nothing_checked_in` + unit `ac3_edge4_maps_ratio_cap_reached_result` + `allBlocked` truth table | e2e + unit | ✓ passing |
+| AC-4 already-in-care shown INLINE per-child (not the cap block) | spec.md | e2e `ac4_edge2_already_in_care_shows_inline_blocked_outcome` + unit `ac4_edge2_maps_already_in_care_result` + `allBlocked([already])==false` | e2e + unit | ✓ passing |
+| AC-5 per-child independence (mixed batch: some assigned, some blocked; no batch failure) | spec.md | e2e `ac5_mixed_batch_shows_per_child_assigned_and_blocked_rows` + unit `ac5_maps_per_child_results_independently_some_ok_some_blocked` + `partitionResults` | e2e + unit | ✓ passing |
+| AC-6 assigned Nanuna reads safety-critical data | spec.md | **backend/RLS-owned (be section).** No FE surface for the care-card read is built in this fe story (ux Q-3 inline link is a downstream care-card, out of this console's scope) — nothing to render/gate here; RLS is authoritative. | n/a (be) | ✓ (be) |
+| EDGE-1 ratio-cap race | spec.md | DB-authoritative (be golden race). FE proves the loser's `ratio_cap_reached` renders + double-click submits ONCE: e2e `edge1_double_click_checks_in_only_once` (posts==1) | e2e | ✓ passing |
+| EDGE-2 double check-in same child | spec.md | DB-authoritative (be golden race). FE surfaces the loser's `already_in_care` inline (AC-4 test) | e2e + unit | ✓ passing |
+| EDGE-3 no open visit → full-screen "Open a visit first", no control | spec.md | e2e `edge3_no_open_visit_shows_full_screen_notice_no_control` + unit `edge3_maps_409_no_open_visit_whole_request_refusal` | e2e + unit | ✓ passing |
+| EDGE-4 no caregiver available | spec.md | same whole-screen cap block as AC-3 (`ratio_cap_reached` for all) | e2e + unit | ✓ passing |
+| Operator-only route guard (non-operator 403 → /403, never paints a result) | tech.md Threat Model | **GAP FILLED** — e2e `operator_only_guard_non_operator_403_redirects_and_never_paints_result` + unit `guard403_rethrows_authz_redirect_and_routes_to_403_never_paints_result` + `guard401_session_expired_rethrows_authz_redirect_to_login...` | e2e + unit | ✓ passing (added) |
+| child_archived / not_found inline per-child outcomes | tech.md contract | unit `maps child_archived and not_found results verbatim`; BLOCKED_LABEL renders each via i18n | unit | ✓ passing |
+| i18n runtime pattern — all strings via `useT()`, no hardcoded locale | CLAUDE.md Stack (Georgian+English) | unit `i18n_no_hardcoded_locale.test.ts` (guard scans app/+components/, 0 offenders) + `i18n.test.ts` (ka/en key parity, no empty strings) | unit (guard) | ✓ passing |
+| Loading / error / empty / success states reachable | ux.md | busy submit (`aria-busy`, disabled), server-error `role=alert`, empty-selection client guard, in-care confirmation, cap block, per-child result — all covered across the e2e + unit specs above | e2e + unit | ✓ passing |
+
+### Cap-block semantics (the critical one)
+
+`allBlocked(results)` returns true **iff** `results.length > 0 && every result is `ratio_cap_reached``.
+Verified by the unit truth table (`ac1_ac2..` region): `[cap]`→true, `[cap,cap]`→true,
+`[already]`→false, `[cap,already]`→false, `[assigned,cap]`→false, `[assigned]`→false, `[]`→false.
+So the whole-screen "No caregiver available" block appears ONLY when every child is cap-blocked;
+any `already_in_care` / `child_archived` / `not_found` / success outcome forces the itemized
+per-child result list instead (AC-5). Confirmed end-to-end (e2e AC-3 whole-screen vs AC-4 inline
+vs AC-5 mixed). ✓
+
+### Gaps filled (verify added)
+
+1. **Operator-only route guard (tech.md Threat Model / IDOR gate) was asserted only in a docblock,
+   never tested.** Added:
+   - unit `guard403_rethrows_authz_redirect_and_routes_to_403_never_paints_result` — `submitCheckin`
+     on a 403 `{forbidden}` calls `redirect("/403")` and RETHROWS `AuthzRedirect` (does NOT swallow
+     to the neutral `error` state, which would paint the entry screen).
+   - unit `guard401_session_expired_rethrows_authz_redirect_to_login...` — 401 `{session_expired}`
+     routes to `/login` (return-to preserved), also rethrows.
+   - e2e `operator_only_guard_non_operator_403_redirects_and_never_paints_result` — a non-operator
+     submitting is redirected to `/403`; neither a confirmation nor a transport-error notice paints.
+   These prove the FE defense-in-depth gate (backend RolesGuard + RLS remain authoritative).
+
+### Code Review (Phase 3b) — fe diff
+
+Reviewed `apps/web/app/console/childcare/checkin/{page,checkin-console}.tsx`,
+`apps/web/lib/childcare/checkin.ts`, `apps/web/lib/i18n/messages.ts`.
+
+| Finding | Severity |
+|---|---|
+| Contract types mirror the merged backend DTO verbatim (`CheckinChildResult` incl. `not_found`); only `{ childIds }` on the wire — mother_id/visit_id/nanuna_id never sent (§3) | conformant |
+| Cap-block-only-when-all-cap (`allBlocked`) correct; AC-5 per-child partition correct | conformant |
+| authz gate: `submitCheckin` rethrows `AuthzRedirect`, never paints a denial; routes 403→/403, 401→/login | conformant (now tested) |
+| i18n: every string via `useT()`; ka+en parity (existing parity test); no-hardcoded-locale guard passes; no raw hex (Coral Crush tokens `var(--color-*)`/`var(--space-*)`) | conformant |
+| single-submit guard (`if (submitting) return` + disabled/aria-busy) is UX defense-in-depth; DB is authoritative | conformant |
+| `checkin.result.done` and `checkin.confirm.since` i18n keys defined but unused in the component | advisory (dead keys, harmless) |
+
+**Blocking findings: 0. Advisory: 1 (unused i18n keys).**
+
+### Run Results (fe)
+
+| Run # | Date | Result | Failures | Notes |
+|---|---|---|---|---|
+| 1 | 2026-07-02 | pass | 0 (in-story) | typecheck clean; unit **243/243** (was 241; +2 authz-guard tests) incl. i18n guard + parity; checkin e2e **8/8** (was 7; +1 operator-guard). Full web e2e: 149 passed, 2 failed in `verify.spec.ts` (`us_mother_signup`) — **out of lane, pre-existing, environmental** (no local `NEXT_PUBLIC_SUPABASE_URL`; this fe branch touches zero verify files). CI `typecheck · build` = PASS. |
+
+### CI status (PR #69)
+
+- **`typecheck · build`: PASS** (authoritative gate).
+- Vercel: advisory-only now (fails on a commit-email→account mapping, not code); Vercel Preview Comments: pass.
+
+### Coverage Summary (fe)
+
+- ACs covered: 6/6 — acceptance-coverage gate: **PASS** (AC-6 is backend/RLS-owned; no FE surface in this console story).
+- EDGEs covered: 4/4 (EDGE-1/2 DB-authoritative, FE renders the outcomes + double-click guard).
+- Threat-model FE gate: operator-only route guard now covered (gap filled).
+- i18n: `useT()` everywhere, ka+en parity, no-hardcoded-locale guard PASS, no raw hex.
+- Code review: 0 blocking, 1 advisory.
+- Tests added (fe): 3 (2 unit authz-guard + 1 e2e operator-guard). Tests modified: 0.
+- Result: **GREEN**. Story is `sensitivity: true` → routing to Security (fe PR #69 merge deferred to Security agent).
