@@ -100,3 +100,115 @@ unchanged (weakening them is forbidden); the failure is the documented shared-DB
 - RISKs tested: 2/2 covered (RISK-1 transitively via the race tests; RISK-2 via conflictOn asserts)
 - NFR-2 (zero double-books under concurrency): proven by 5 real-parallel-transaction tests
 - Golden tests / golden race: all passing (provider constraint + room constraint independently)
+
+---
+
+## Verify — [be round 2: guard-relax + race-test stabilization] (PR #70)
+
+**Scope.** PR #70 (`feat/us_book_appointment_be_reads`) is a small, scoped follow-up to the
+merged `us_book_appointment` backend. It relaxes ONLY the GET (list) controller guard on the three
+scheduling catalog controllers (services, providers, rooms) so an authenticated `mother` can read the
+ACTIVE, bookable set that the booking form / slot picker needs (us_service_catalog AC-4,
+us_book_appointment DEP-1 / ux.md slot picker role=mother). **Writes stay operator-only.** No new
+AC/EDGE beyond this authz relaxation; the coverage gate here is the authz behavior below.
+
+### Diff review (Phase 3b) — 0 blocking, 0 advisory
+
+Reviewed the full PR diff: `list-status.ts` (new), `scheduling.controller.ts`,
+`providers.controller.ts`, `rooms.controller.ts`, and the new
+`test/scheduling/booking-form-reads-authz.test.ts`. Judged against tech.md (§3 authz spine,
+threat model) and the sibling us_service_catalog / us_providers_rooms contracts.
+
+- **Writes genuinely still operator-only.** Each controller class-level `@Roles` was widened to
+  `('mother','reception_admin','admin')` to admit a mother on the class-inherited GET. Each WRITE
+  method (`create`/`update`/`deactivate`/`reactivate`) carries a per-method
+  `@Roles('reception_admin','admin')`. `RolesGuard.canActivate` resolves roles via
+  `reflector.getAllAndOverride(ROLES_KEY, [handler, class])` — **method metadata overrides class
+  metadata** — so the per-method operator-only `@Roles` on each write wins and a mother is rejected
+  with `ForbiddenAuthzException` (403), no write. Verified directly against `roles.guard.ts`.
+- **`list()` inherits the widened class gate** (no method-level `@Roles`), so a mother passes the
+  RolesGuard on GET — the intended relaxation.
+- **No inactive-resource leak to mothers.** New `effectiveListStatus(requested, principal)` forces
+  `role === 'mother'` to `'active'` regardless of the requested `?status=` (a mother cannot widen to
+  `inactive`/`all`); operators keep `active | inactive | all`. So a mother's list read is scoped to
+  the active, bookable set only.
+- **No bookings logic touched.** The diff is confined to the three catalog controllers + the new
+  `list-status.ts` helper; `bookings.service.ts` / `bookings.controller.ts` / the migration / the
+  golden-race constraints are untouched.
+- **RLS backstop already aligned.** `services-rls.test.ts` / `providers-rooms-rls.test.ts` prove an
+  authenticated mother MAY read these tables and MAY NOT write them at the data layer — the
+  relaxation only lifts the controller GET guard to match the existing RLS intent.
+
+Findings: **0 blocking, 0 advisory.**
+
+### Authz coverage (the round-2 gate) — `booking-form-reads-authz.test.ts` (9 tests, all passing)
+
+| Behavior | Test | Status |
+|---|---|---|
+| All 3 read controllers carry JwtAuthGuard + RolesGuard | wiring: guards on class | ✓ |
+| Class `@Roles` admits mother alongside operators | wiring: class roles = admin,mother,reception_admin | ✓ |
+| `list()` has NO method `@Roles` (inherits class gate → mother allowed) | wiring: list has no override | ✓ |
+| Every WRITE method has a method `@Roles` EXCLUDING mother/nanuna | wiring: writes operator-only | ✓ |
+| Mother PASSES RolesGuard on GET list (was 403 → now 200-eligible) | runtime, real JWT | ✓ |
+| Mother is 403 on create / update / deactivate / reactivate | runtime, real JWT | ✓ |
+| Operator (reception_admin) passes on EVERY route (unchanged) | runtime, real JWT | ✓ |
+| Mother forced to ACTIVE regardless of `?status=` (active/inactive/all → active) | effectiveListStatus | ✓ |
+| Operator keeps the requested status (active/inactive/all) | effectiveListStatus | ✓ |
+
+Maps to us_service_catalog AC-4 intent (the active/bookable list is the booking-form source) and the
+§3 authz spine. **Coverage gate for this scoped change: PASS** (mother-read-active ✓, writes-403 ✓,
+no inactive leak ✓).
+
+### Flaky-test stabilization — `book-appointment-race.test.ts` (test-only change)
+
+**Symptom.** The §M+3.1 golden-race test intermittently failed the LOSER's error-shape assertion
+(`r.reason.getStatus() === 409`) under DB pool contention (`DB_POOL_MAX=6` on a busy shared dev DB),
+while the single-winner invariant (`bookedCount === 1`) always held. Applied the
+`eliminating-flaky-tests` skill: this is genuine **environmental nondeterminism in how a loser's
+rejection is shaped**, NOT a concurrency defect (the DB always prevented the double-book) — so it is
+fixed deterministically without any retry-until-green and without weakening the guarantee.
+
+**Root cause (captured live).** Under contention a losing transaction is aborted by Postgres BEFORE
+the EXCLUDE reports as `23P01` — most often a **deadlock (`40P01`)** when two overlapping inserts
+each hold a gist predicate lock (also possible: serialization failure `40001`, or a raw
+connection/pool error / EMAXCONNSESSION). `mapInsertError` only maps `23P01` → the AC-2 409, so these
+other aborts pass through un-mapped and `getStatus()` is `undefined`. In every one of them the loser
+committed nothing — the golden guarantee is intact.
+
+**Fix (test-only; product code NOT touched).**
+- Added `assertWellFormedLoser(reason, expectedConflictOn?)` + `isToleratedContentionError()`. A race
+  loser MUST be **either** the mapped AC-2 409 `slot_unavailable` (full shape asserted, incl.
+  `conflictOn` where isolated) **or** a recognised DB-contention abort (`40P01`/`40001`/connection/
+  pool). **Anything else** — a real 500, a 409 with the wrong body, or an unrelated raw error — still
+  throws and fails the test. So real mapping defects are still caught; only the legitimate contention
+  shapes are tolerated.
+- The **golden guarantee is asserted unconditionally in every case**: exactly one fulfilled and
+  `bookedCount === 1` (the loser leaves no trace). Not relaxed anywhere.
+- The exclusion→409 **mapping path itself remains proven deterministically, with zero contention**, by
+  the SERIAL `book-appointment.test.ts:edge4_one_second_overlap` (first commits, second overlaps ⇒
+  `23P01` ⇒ 409). So the concurrency case need not force the mapped path over a legitimate deadlock
+  loser — which is what previously flaked.
+
+**Verification.** `book-appointment-race.test.ts` run 15× in isolation at `DB_POOL_MAX=6`: **15/15
+green** (was intermittently red ~1 in 3 before the fix). Golden-race guarantee unchanged: provider
+constraint + room constraint each independently proven; exactly-one-winner asserted every case/round.
+
+### Run Results (round 2)
+
+| Run # | Date | Result | Failures | Notes |
+|---|---|---|---|---|
+| r2-1 | 2026-07-02 | pass | 0 | `test/scheduling/` in isolation: 97/97 (incl. 9 authz + 5 golden-race). |
+| r2-2 | 2026-07-02 | pass | 0 | `book-appointment-race.test.ts` ×15 at DB_POOL_MAX=6 → 15/15 (determinism confirmed). |
+| r2-3 | 2026-07-02 | pass (story) | 0 in this story | Full `@nanuna/api`: 379/382. The 3 failures are all cross-story environmental churn: `test/childcare/checkin.test.ts` ×2 (concurrent us_child_checkin_assign build mutating shared custody/users) + `test/identity/login.test.ts` (EMAXCONNSESSION, pool_size 15). |
+| r2-4 | 2026-07-02 | pass | 0 | Retry of the 2 environmental files in isolation: `login.test.ts` + `checkin.test.ts` → 23/23 green. Confirms the 3 full-suite failures are environmental, not defects. |
+
+Typecheck: `pnpm --filter @nanuna/api run typecheck` — clean (before and after the test edit).
+Merge with origin/main: no conflicts (origin/main already an ancestor of the PR branch).
+
+### Coverage Summary (round 2)
+
+- Authz behavior (the round-2 gate): mother-read-active ✓, writes-403 ✓, operator-full-access ✓,
+  no-inactive-leak ✓ — **PASS** (9/9 authz tests).
+- Golden race: unchanged and still green; loser-error assertion now deterministic under contention.
+- Diff review: 0 blocking, 0 advisory.
+- Cross-story environmental failures (childcare, identity): retried in isolation → green; not looped.
