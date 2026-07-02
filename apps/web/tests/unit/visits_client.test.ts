@@ -63,6 +63,27 @@ describe("money display (tetri → GEL)", () => {
     expect(formatGel(1250)).toBe("₾12.50");
     expect(formatGel(1)).toBe("₾0.01");
   });
+
+  // verify-added — boundary-value analysis on the tetri→GEL conversion. The task calls out "no float
+  // drift": tetri that divide to classic IEEE-754 traps (0.10, 10.05) or that leave a single trailing
+  // zero must still render exactly 2 dp with no drift. Integer-minor-units is the correct money model
+  // (§M+1); these lock that the display seam never leaks a rounding error to the tab.
+  it("verify_formatGel_no_float_drift_on_boundary_tetri", () => {
+    expect(formatGel(10)).toBe("₾0.10"); // single trailing zero (0.1 is a float trap)
+    expect(formatGel(105)).toBe("₾1.05"); // 1.05 is not exactly representable
+    expect(formatGel(999)).toBe("₾9.99"); // just below a whole GEL
+    expect(formatGel(1005)).toBe("₾10.05"); // 10.05 float-representation trap
+    expect(formatGel(100)).toBe("₾1.00"); // one whole GEL
+    expect(formatGel(12345)).toBe("₾123.45"); // multi-digit fraction
+    expect(formatGel(100000000)).toBe("₾1000000.00"); // large tab, no exponent / grouping surprise
+  });
+
+  it("verify_tetriToGel_no_float_drift_on_boundary_tetri", () => {
+    expect(tetriToGel(10)).toBeCloseTo(0.1, 10);
+    expect(tetriToGel(105)).toBeCloseTo(1.05, 10);
+    expect(tetriToGel(999)).toBeCloseTo(9.99, 10);
+    expect(tetriToGel(12345)).toBeCloseTo(123.45, 10);
+  });
 });
 
 // --- Mother-id guard (AC-4 client-side) -------------------------------------

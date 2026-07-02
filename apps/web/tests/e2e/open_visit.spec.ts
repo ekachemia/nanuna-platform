@@ -136,6 +136,22 @@ test.describe("/console/today — open visit", () => {
     expect(posted).toBe(false); // blocked at the client guard, no network call
   });
 
+  test("verify_cold_deeplink_to_visit_tab_shows_prompt_not_error", async ({ page }) => {
+    // A direct navigation to the Visit Tab with no session handoff (this story exposes POST open/reuse
+    // but no GET-visit-by-id — the build's documented deviation). The tab must degrade to a neutral
+    // prompt back to Today / Arrivals, NEVER an error or a crash (visit-tab.tsx cold phase).
+    await page.goto("/console/visits/v-cold");
+    // Scope to the VisitTab's own region ("Visit tab") — a bare page.getByRole("alert") would also
+    // match Next.js dev-mode's always-present (empty) route-announcer portal, not the component.
+    const region = page.getByRole("region", { name: "Visit tab" });
+    // No handoff in sessionStorage ⇒ cold-landing prompt + a link back to Today. Not an error state.
+    await expect(region.getByRole("link", { name: "Today / Arrivals" })).toBeVisible();
+    await expect(region.getByRole("alert")).toHaveCount(0); // the tab paints no error on a cold land
+    // No populated header / total is painted without a real handoff.
+    await expect(region.getByText(/Total \(VAT incl\.\)/)).toHaveCount(0);
+    await expect(region.getByText(/No charges yet/)).toHaveCount(0);
+  });
+
   test("ac4_non_operator_403_redirects_and_never_paints_a_tab", async ({ page }) => {
     await page.route(VISITS, async (route: Route) => {
       if (route.request().method() === "POST") {
