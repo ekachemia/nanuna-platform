@@ -77,12 +77,21 @@ async function seedService(active = true): Promise<string> {
   return row!.id;
 }
 
-async function seedProvider(active = true): Promise<string> {
+async function seedProvider(active = true, category = 'hair'): Promise<string> {
   const [row] = await sql<{ id: string }[]>`
     insert into public.providers (name, category, active)
-    values (${'prov ' + Math.random().toString(36).slice(2, 7)}, 'hair', ${active})
+    values (${'prov ' + Math.random().toString(36).slice(2, 7)}, ${category}, ${active})
     returning id`;
   createdProviderIds.add(row!.id);
+  return row!.id;
+}
+
+async function seedServiceCategory(category: string): Promise<string> {
+  const [row] = await sql<{ id: string }[]>`
+    insert into public.services (name, category, default_duration_min, price_gel, active)
+    values (${'svc ' + Math.random().toString(36).slice(2, 7)}, ${category}, 60, 5000, true)
+    returning id`;
+  createdServiceIds.add(row!.id);
   return row!.id;
 }
 
@@ -385,5 +394,40 @@ describe('us_book_appointment — booking create (AC-1/3/4/5/6, EDGE-2/3/4)', ()
       ),
     );
     expect(fresh.status).toBe('booked');
+  }, 30_000);
+
+  it('edge5_mismatched_categories_allowed ⇒ provider category != service category still books', async () => {
+    // EDGE-5: v1 has NO provider↔service category enforcement (spec Q-2 open); the
+    // conflict rule is purely time/resource based. A 'nail' provider booked against a
+    // 'facial' service in an unrelated room must succeed.
+    const facialSvc = await seedServiceCategory('facial');
+    const nailProvider = await seedProvider(true, 'nail');
+    const r = await seedRoom(true);
+    const b = track(
+      await svc.createBooking(
+        { serviceId: facialSvc, providerId: nailProvider, roomId: r, ...window(19, 60) } as CreateBookingRequest,
+        motherPrincipal(motherId),
+      ),
+    );
+    expect(b.status).toBe('booked');
+    expect(b.serviceId).toBe(facialSvc);
+    expect(b.providerId).toBe(nailProvider);
+  }, 30_000);
+
+  it('authz_non_mother_rejected ⇒ an operator/nanuna principal cannot self-book (403)', async () => {
+    // The controller @Roles('mother') guards the route; the service ALSO refuses a
+    // non-mother principal as defence-in-depth. A reception_admin trying to drive
+    // createBooking directly is forbidden — operator bookings are the walk-in story.
+    const operator: Principal = { userId: motherId, role: 'reception_admin', motherId: null };
+    await expect(
+      svc.createBooking(req(window(21, 60)), operator),
+    ).rejects.toMatchObject({ response: { status: 'forbidden' } });
+  }, 30_000);
+
+  it('authz_non_mother_cannot_list ⇒ an operator principal cannot list own bookings (403)', async () => {
+    const operator: Principal = { userId: motherId, role: 'admin', motherId: null };
+    await expect(
+      svc.listOwnBookings(operator),
+    ).rejects.toMatchObject({ response: { status: 'forbidden' } });
   }, 30_000);
 });
