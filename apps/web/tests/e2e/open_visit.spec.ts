@@ -15,6 +15,18 @@ import { expect, test, type Route } from "@playwright/test";
 const VISITS = (u: URL) => u.pathname === "/v1/billing/visits";
 const MOTHER_ID = "11111111-1111-1111-1111-111111111111";
 
+// The canonical Visit Tab now loads its line items on landing (us_post_charges shared-surface
+// delta). Stub the empty tab so the open-flow assertions still reach the "No charges yet" state.
+const LINE_ITEMS = (u: URL) => /\/v1\/billing\/visits\/[^/]+\/line-items$/.test(u.pathname);
+async function stubEmptyLineItems(
+  page: import("@playwright/test").Page,
+): Promise<void> {
+  await page.route(LINE_ITEMS, async (route: Route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: [] });
+    return route.fallback();
+  });
+}
+
 const NEW_VISIT = {
   id: "v-new",
   motherId: MOTHER_ID,
@@ -34,6 +46,7 @@ test.describe("/console/today — open visit", () => {
       }
       return route.fallback();
     });
+    await stubEmptyLineItems(page);
 
     await page.goto("/console/today");
     await expect(page.getByRole("heading", { name: "Today / Arrivals", level: 1 })).toBeVisible();
@@ -62,6 +75,7 @@ test.describe("/console/today — open visit", () => {
       }
       return route.fallback();
     });
+    await stubEmptyLineItems(page);
 
     await page.goto("/console/today");
     await page.getByLabel("Mother ID").fill(MOTHER_ID);
@@ -88,6 +102,7 @@ test.describe("/console/today — open visit", () => {
       }
       return route.fallback();
     });
+    await stubEmptyLineItems(page);
 
     await page.goto("/console/today");
     await page.getByLabel("Mother ID").fill(MOTHER_ID);
