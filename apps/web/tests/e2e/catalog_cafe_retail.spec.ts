@@ -273,4 +273,21 @@ test.describe("/console/catalog/cafe-retail/:id/edit", () => {
     await page.goto("/console/catalog/cafe-retail/ghost/edit");
     await expect(page.getByText("This item could no longer be found.")).toBeVisible();
   });
+
+  // Verify-added (fe gap): kind is immutable on edit — the backend PATCH accepts only
+  // name/price, so the Kind select must be disabled and seeded to the item's kind. Guards
+  // the tech.md invariant "kind fixed on edit; field shown disabled" (kindDisabled prop),
+  // which the diff implements but no test asserted.
+  test("verify_kind_select_is_disabled_and_seeded_on_edit", async ({ page }) => {
+    await page.route(COLLECTION, async (route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({ json: { catalogItems: [LATTE] } });
+      return route.fallback();
+    });
+    await page.goto("/console/catalog/cafe-retail/c1/edit");
+    const kind = page.getByLabel("Kind");
+    await expect(kind).toBeVisible();
+    await expect(kind).toBeDisabled(); // immutable — cannot be changed on edit
+    await expect(kind).toHaveValue("cafe"); // seeded from the item
+  });
 });
