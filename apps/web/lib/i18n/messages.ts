@@ -728,7 +728,7 @@ export const messages = {
     'landing.nav.about': 'ჩვენ შესახებ',
     'landing.nav.contact': 'კონტაქტი',
     'landing.nav.login': 'შესვლა',
-    'landing.nav.join': 'მალე',
+    'landing.nav.join': 'დაწყება',
     'landing.nav.menu': 'მენიუ',
     // hero
     'landing.hero.badge': '✿ სალონი დედებისთვის',
@@ -759,7 +759,7 @@ export const messages = {
     'landing.care.title': 'შენი პატარები საიმედო ხელშია',
     'landing.care.body':
       'დაამატე თითოეული ბავშვის პროფილი — სახელი, ასაკი, ალერგიები და ის პატარა დეტალები, რაც მათ ამშვიდებს — და ჩვენი კვალიფიციური ძიძა ყველაფერს გაითვალისწინებს, სანამ შენ ისვენებ.',
-    'landing.care.cta': 'მალე',
+    'landing.care.cta': 'დაწყება',
     'landing.care.imgAlt': 'ბედნიერი ბავშვები სათამაშო კუთხეში',
     // about
     'landing.about.eyebrow': 'რა არის ნანუნა',
@@ -786,7 +786,7 @@ export const messages = {
     'landing.foot.title': 'მოდი ნანუნაში',
     'landing.foot.sub':
       'შემოუერთდი Nanuna-ს და დღესვე დაჯავშნე პირველი ვიზიტი.',
-    'landing.foot.cta': 'მალე',
+    'landing.foot.cta': 'შექმენი ანგარიში',
     'landing.foot.copy': '© 2026 Nanuna · სალონი დედებისთვის',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select
@@ -1570,7 +1570,7 @@ export const messages = {
     'landing.nav.about': 'About',
     'landing.nav.contact': 'Contact',
     'landing.nav.login': 'Log in',
-    'landing.nav.join': 'Coming soon',
+    'landing.nav.join': 'Get started',
     'landing.nav.menu': 'Menu',
     // hero
     'landing.hero.badge': '✿ a salon made for mamas',
@@ -1601,7 +1601,7 @@ export const messages = {
     'landing.care.title': 'Your kiddos are in great hands',
     'landing.care.body':
       "Add each child's profile — name, age, allergies & the little things that comfort them — and our qualified nanny will have everything she needs to keep them happy while you unwind.",
-    'landing.care.cta': 'Coming soon',
+    'landing.care.cta': 'Get started',
     'landing.care.imgAlt': 'Happy children in the play corner',
     // about
     'landing.about.eyebrow': 'What is Nanuna',
@@ -1627,7 +1627,7 @@ export const messages = {
     // footer
     'landing.foot.title': 'Come to Nanuna',
     'landing.foot.sub': 'Join Nanuna and book your first visit today.',
-    'landing.foot.cta': 'Coming soon',
+    'landing.foot.cta': 'Create account',
     'landing.foot.copy': '© 2026 Nanuna · A salon made for mothers',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select
