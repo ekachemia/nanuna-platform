@@ -10,3 +10,4 @@ export * from './services.js';
 export * from './providers.js';
 export * from './rooms.js';
 export * from './visits.js';
+export * from './catalog-items.js';
