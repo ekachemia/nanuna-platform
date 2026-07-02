@@ -176,6 +176,28 @@ test.describe("/console/childcare/checkin — check in & assign", () => {
     expect(posts).toBe(1);
   });
 
+  test("operator_only_guard_non_operator_403_redirects_and_never_paints_result", async ({ page }) => {
+    // A non-operator (e.g. a mother) who reaches this console and submits gets a
+    // uniform authz 403 from the endpoint. authzFetch redirects to /403 and the
+    // console stops — it must NOT paint a check-in result or a transport-error
+    // notice (threat-model UI gate; backend RolesGuard + RLS are authoritative).
+    await page.route(CHECKIN, async (route: Route) => {
+      if (route.request().method() === "POST") {
+        return route.fulfill({ status: 403, json: { status: "forbidden" } });
+      }
+      return route.fallback();
+    });
+
+    await page.goto("/console/childcare/checkin");
+    await enterChildren(page, [CHILD_A]);
+    await page.getByRole("button", { name: "Check in", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/403$/);
+    // No result screen — neither a confirmation nor a transport-error notice paints.
+    await expect(page.getByRole("heading", { name: "Checked in" })).toHaveCount(0);
+    await expect(page.getByText("Something went wrong. Please try again.")).toHaveCount(0);
+  });
+
   test("client_guard_blocks_empty_submit_no_request", async ({ page }) => {
     let posted = false;
     await page.route(CHECKIN, async (route: Route) => {

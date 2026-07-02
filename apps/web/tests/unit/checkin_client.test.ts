@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { AuthzRedirect } from "../../lib/auth/authz-fetch";
 import {
   allBlocked,
   partitionResults,
@@ -146,6 +147,49 @@ describe("submitCheckin", () => {
     const fetch = vi.fn().mockRejectedValue(new Error("network"));
     const out = await submitCheckin([CHILD_A], { apiBase: API, fetch, authz: authz(fetch) });
     expect(out.status).toBe("error");
+  });
+
+  // --- Operator-only route guard (threat-model UI gate) ----------------------
+  // A non-operator (e.g. a mother) hitting the check-in endpoint gets a uniform
+  // authz 403. submitCheckin must NOT swallow that into the neutral `error` state
+  // (which would paint the entry screen as if the request merely failed) — it must
+  // let authzFetch redirect to /403 and RETHROW AuthzRedirect so the component
+  // stops and never paints a result. The backend RolesGuard + RLS remain the
+  // authoritative enforcement; this is the FE defense-in-depth gate. (tech.md
+  // Threat Model — IDOR/sensitive-data leak; ux.md WCAG "never paint a denial".)
+
+  it("guard403_rethrows_authz_redirect_and_routes_to_403_never_paints_result", async () => {
+    const redirect = vi.fn();
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ status: "forbidden" }, 403));
+    const deps = {
+      apiBase: API,
+      fetch,
+      authz: { fetch, redirect, currentPath: "/console/childcare/checkin" },
+    };
+
+    // The redirect is authoritative: submitCheckin re-throws so the caller stops
+    // rendering — it never resolves to an { status: "ok" | "error" } outcome.
+    await expect(submitCheckin([CHILD_A], deps)).rejects.toBeInstanceOf(AuthzRedirect);
+    expect(redirect).toHaveBeenCalledWith("/403");
+  });
+
+  it("guard401_session_expired_rethrows_authz_redirect_to_login_never_paints_result", async () => {
+    const redirect = vi.fn();
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ status: "session_expired" }, 401));
+    const deps = {
+      apiBase: API,
+      fetch,
+      authz: { fetch, redirect, currentPath: "/console/childcare/checkin" },
+    };
+
+    await expect(submitCheckin([CHILD_A], deps)).rejects.toBeInstanceOf(AuthzRedirect);
+    // Session-expiry routes to login (return-to preserved), not /403.
+    expect(redirect).toHaveBeenCalledTimes(1);
+    expect(redirect.mock.calls[0]![0]).toMatch(/^\/login/);
   });
 });
 
