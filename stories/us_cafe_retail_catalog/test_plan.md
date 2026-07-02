@@ -119,3 +119,87 @@ Typecheck (`pnpm --filter @nanuna/api run typecheck`): **pass** (includes the ad
 - Tests modified: 0
 - Code review: 0 blocking, 0 defect-advisory (advisory items are positives)
 - Golden tests: all passing (open-visit-race, archive-checkin-race on retry, webhook-dedupe-race)
+
+---
+
+# Verify — [fe]
+
+Verifies PR #64 (branch `feat/fe_us_cafe_retail_catalog`) against `spec.md` ACs/EDGEs and the
+`tech.md` Test Charter, from the frontend perspective. The FE binds to the MERGED backend billing
+catalog surface (PR #62): operator-only route (authzFetch → /403), list+filter (active/inactive/all
+→ `?active=`), create/edit forms, deactivate = soft PATCH `{active:false}` + reactivate PATCH
+`{active:true}` (no DELETE, D-2), kind immutable on edit (disabled), the GEL↔tetri money seam
+(integer minor units, no float drift), required UI states, and i18n ka+en parity via `t()` lookups.
+
+- **layer:** fe · **loop_counter:** 0 · **last_run:** 2026-07-02 · **result:** pass
+- **Branch state:** 0 behind `origin/main`, 1 ahead → **no merge needed, no messages.ts conflict** to
+  resolve. Backend PR #62 confirmed merged (2026-07-02).
+
+## Coverage Matrix — [fe]
+
+| ID | Source | Test name | Type | Status |
+|---|---|---|---|---|
+| AC-1 create item | spec.md | e2e `ac1_creates_item_sending_price_in_tetri`; unit `submitCreateCatalogItem/ac1_*`, `toCatalogItemPayload/ac1_*`, `validateCatalogItemForm/ac1_*` | e2e + unit | ✓ passing |
+| AC-2 edit item | spec.md | e2e `ac2_seeds_from_catalog_patches_name_price_only_and_shows_no_repricing_note`; unit `submitUpdateCatalogItem/ac2_*` | e2e + unit | ✓ passing |
+| AC-3 deactivate (soft, referenced-safe) | spec.md | e2e `ac3_deactivate_confirms_then_soft_patches_active_false_and_reloads` (asserts PATCH `{active:false}`, dialog "not deleted"); unit `submitDeactivateCatalogItem/ac3_*` (method PATCH, never DELETE) | e2e + unit | ✓ passing |
+| AC-4 operator-only + only-active-postable | spec.md | e2e `ac4_non_operator_403_redirects_and_never_paints_catalog`, `ac4_active_view_requests_active_true`, `ac4_filter_inactive_*`, `ac4_list_shows_*`; unit `listCatalogItems/ac4_*` | e2e + unit | ✓ passing |
+| EDGE-1 deactivate referenced item preserved | spec.md | Covered by AC-3 (soft PATCH, no DELETE path exists FE-side; dialog copy "not deleted"). Referential preservation is a backend/DB invariant proven in be verify (PR #62). | e2e | ✓ passing (FE surface) |
+| EDGE-2 reactivate | spec.md | e2e `edge2_reactivate_patches_active_true_and_reloads`; unit `submitReactivateCatalogItem/edge2_*` | e2e + unit | ✓ passing |
+| EDGE-3 non-retroactive price note | spec.md | e2e asserts `future charges only` note visible on edit; enforcement is in `us_post_charges` (D-3) — FE only surfaces the note | e2e | ✓ passing (FE surface) |
+| EDGE-4 invalid data rejected | spec.md | e2e `edge4_non_positive_price_is_rejected_client_side_no_request`, `edge4_kind_select_offers_only_cafe_and_retail`; unit `validateCatalogItemForm/edge4_*` (kind, name, price), `parseGelToTetri` rejections | e2e + unit | ✓ passing |
+| kind immutable on edit (tech.md invariant) | tech.md | e2e `verify_kind_select_is_disabled_and_seeded_on_edit` **(verify-added)** | e2e | ✓ passing (added) |
+| money: GEL↔tetri no float drift (§M+1) | tech.md | unit `money conversion` suite: `gelToTetri` (0.1→10, 0.01→1), `tetriToGel`, `formatGel` (₾ 2dp), `parseGelToTetri` | unit | ✓ passing |
+| UI states loading/empty/error+retry/success | tech.md | e2e `empty_state_when_no_items`, `error_state_offers_retry_then_recovers`; create `Item created`, edit `Item updated`, edit `loading`/`not_found` | e2e | ✓ passing |
+| i18n ka+en parity via lookups | tech.md | Static: 59 `cafeCatalog.*` keys in both `ka` and `en` (0 diff); all 56 referenced keys defined; copy via `t()` | static audit | ✓ passing |
+| a11y roles/labels | tech.md | `<table>` header cells, labelled filter select, role=dialog confirm, role=status/alert panels, aria-invalid/describedby on fields | e2e (getByRole/getByLabel) | ✓ passing |
+| Coral Crush tokens, no raw hex | tech.md | Static: 0 raw hex in catalog components/lib; all colors via `var(--color-*)`/`--pill-*` | static audit | ✓ passing |
+
+## Gap Analysis — [fe]
+
+- **Gap found & filled:** kind immutability on edit was implemented (`kindDisabled` prop → disabled
+  `<select>`, seeded to the item's kind) but **no test asserted the disabled state**. Added e2e
+  `verify_kind_select_is_disabled_and_seeded_on_edit` (asserts `toBeDisabled()` + `toHaveValue("cafe")`).
+  Tests only added — no product code touched.
+- No other gaps: every AC + EDGE maps to at least one passing test; money seam, UI states, i18n
+  parity, a11y, and token discipline are all covered.
+
+## Code Review — [fe] (Phase 3b — diff of PR #64)
+
+Reviewed all 11 changed files against `tech.md` (contract) and `spec.md` (ACs). **0 blocking, 0
+defect-advisory.** Findings (all positive / no action):
+
+- **Contract conformance (advisory, positive):** `catalog-items.ts` mirrors the backend DTO surface
+  verbatim — `GET ?active=true|false`, `POST`, `PATCH :id`; no DELETE (D-2). `ListFilter` →
+  `?active=` mapping is exact (`active`→true, `inactive`→false, `all`→omit). Edit PATCH sends only
+  `{name, priceGel}` (never `active`/`kind`), matching AC-2.
+- **Money seam (advisory, positive):** single conversion point. `gelToTetri` uses `Math.round(gel*100)`
+  — no float drift (0.1→10 not 10.0000002); `parseGelToTetri` rejects zero/negative/>2dp/non-numeric
+  and normalizes comma decimal (ka locale). `formatGel` is display-only (₾ + 2dp). Integer tetri on
+  the wire throughout (§M+1, D-4).
+- **Route guard (advisory, positive):** all reads/writes route through `authzFetch`; a 403 throws
+  `AuthzRedirect` → `/403` before any data paints; every component catches `AuthzRedirect` and stops
+  rendering. Backend RolesGuard + RLS remain authoritative (AC-4).
+- **UI states (advisory, positive):** loading/empty(+per-filter)/error(+retry)/success all reachable;
+  deactivate confirm is a modal `role="dialog"` warning "not deleted" (D-2/EDGE-1).
+- **i18n note (NOT filed):** components call `t("en", …)` / `t(DEFAULT_LOCALE, …)` with a hardcoded
+  locale arg. Per the run brief this is the KNOWN cross-cutting locale-runtime issue being fixed in a
+  dedicated i18n foundation+sweep (PR A/PR B); it is consistent with every merged FE story. Not a
+  finding for this story. Catalog **parity** (ka+en keys present, via `t()` lookups) — the bar for
+  this story — is met.
+
+## Run Results — [fe]
+
+| Run # | Date | Result | Failures | Notes |
+|---|---|---|---|---|
+| 1 | 2026-07-02 | pass | 0 | Unit `pnpm --filter @nanuna/web test`: 209/209 (21 catalog). e2e `catalog_cafe_retail`: 13/13. typecheck: pass. |
+| 2 | 2026-07-02 | pass | 0 | After adding the kind-disabled e2e: catalog e2e 14/14. Web suite is jsdom+Playwright — no API DB contention. |
+
+## Coverage Summary — [fe]
+
+- ACs covered: 4/4 (all passing) — **coverage gate PASS** (no uncovered AC)
+- EDGEs covered: 4/4 (EDGE-1 preservation + EDGE-3 non-retroactive enforcement live in backend/sibling; FE surfaces them and is tested)
+- RISKs tested: n/a for FE (RISK-1 non-retroactive pricing enforced + tested in sibling `us_post_charges`)
+- Tests added by verify: 1 e2e (`verify_kind_select_is_disabled_and_seeded_on_edit`)
+- Tests modified: 0 · Product code modified: 0
+- Code review: 0 blocking, 0 defect-advisory
+- Sensitivity: false → route to `done` after merge (no security stage)
