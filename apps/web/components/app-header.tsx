@@ -2,14 +2,16 @@ import Link from "next/link";
 import { LanguageSwitcher } from "./language-switcher";
 
 /**
- * Slim global top bar: brand wordmark (left) + language switcher (right).
+ * Slim global top bar: brand logo (left) + language switcher (right).
  *
  * A Server Component that renders the client-only <LanguageSwitcher/>. Kept
  * deliberately minimal and unobtrusive so it works as global chrome above every
  * screen without competing with page content. Coral Crush tokens only.
  *
- * The wordmark is a fixed bilingual mark ("Nanuna · ნანუნა"), not translatable
- * copy, so it needs no locale wiring of its own.
+ * The logo (public/logo.jpeg — the round "NANUNA · ნანუნა · a salon made for
+ * mamas" badge) is the brand mark and already contains the wordmark, so no text
+ * wordmark is rendered alongside it. The badge's peach field is on-brand
+ * (Coral Crush) and is cropped to a circle so it sits cleanly on the surface.
  */
 export function AppHeader() {
   return (
@@ -27,17 +29,27 @@ export function AppHeader() {
     >
       <Link
         href="/"
-        aria-label="Nanuna"
+        aria-label="Nanuna — a salon made for mamas"
         style={{
-          fontFamily: "var(--font-display)",
-          fontSize: 18,
-          fontWeight: 700,
-          color: "var(--color-primary)",
+          display: "inline-flex",
+          alignItems: "center",
           textDecoration: "none",
         }}
       >
-        Nanuna <span aria-hidden="true">·</span>{" "}
-        <span lang="ka">ნანუნა</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.jpeg"
+          alt="Nanuna — a salon made for mamas"
+          width={44}
+          height={44}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            objectFit: "cover",
+            display: "block",
+          }}
+        />
       </Link>
       <LanguageSwitcher />
     </header>
