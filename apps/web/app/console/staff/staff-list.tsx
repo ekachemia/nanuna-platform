@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import {
   apiBase,
   listStaff,
@@ -33,6 +34,7 @@ type LoadState =
   | { phase: "ready"; staff: StaffUser[] };
 
 export function StaffList() {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ phase: "loading" });
 
@@ -61,7 +63,7 @@ export function StaffList() {
   }, [load]);
 
   return (
-    <section aria-label={t("en", "staff.list.title")}>
+    <section aria-label={t("staff.list.title")}>
       <header
         style={{
           display: "flex",
@@ -72,19 +74,19 @@ export function StaffList() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "staff.list.title")}</h1>
+          <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("staff.list.title")}</h1>
           <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t("en", "staff.list.subtitle")}
+            {t("staff.list.subtitle")}
           </p>
         </div>
         <Link href="/console/staff/new" className="btn-primary">
-          {t("en", "staff.list.create")}
+          {t("staff.list.create")}
         </Link>
       </header>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "staff.list.loading")}
+          {t("staff.list.loading")}
         </p>
       )}
 
@@ -99,17 +101,17 @@ export function StaffList() {
           }}
         >
           <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-            {t("en", "staff.list.error")}
+            {t("staff.list.error")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void load()}>
-            {t("en", "staff.list.retry")}
+            {t("staff.list.retry")}
           </button>
         </div>
       )}
 
       {state.phase === "ready" && state.staff.length === 0 && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "staff.list.empty")}
+          {t("staff.list.empty")}
         </p>
       )}
 
@@ -135,6 +137,7 @@ export function StaffList() {
 }
 
 function Th({ k }: { k: MessageKey }) {
+  const t = useT();
   return (
     <th
       scope="col"
@@ -145,7 +148,7 @@ function Th({ k }: { k: MessageKey }) {
         color: "var(--color-body)",
       }}
     >
-      {t("en", k)}
+      {t(k)}
     </th>
   );
 }
@@ -164,6 +167,7 @@ const STATUS_LABEL: Record<StaffUser["status"], MessageKey> = {
 
 /** One staff row with an inline role-change control (AC-4). */
 function StaffRow({ user, authz }: { user: StaffUser; authz: AuthzFetchDeps }) {
+  const t = useT();
   const selectId = useId();
   const [role, setRole] = useState<StaffUser["role"]>(user.role);
   const [saving, setSaving] = useState(false);
@@ -208,8 +212,8 @@ function StaffRow({ user, authz }: { user: StaffUser; authz: AuthzFetchDeps }) {
   return (
     <tr>
       <Td>{user.email}</Td>
-      <Td>{t("en", ROLE_LABEL[user.role])}</Td>
-      <Td>{t("en", STATUS_LABEL[user.status])}</Td>
+      <Td>{t(ROLE_LABEL[user.role])}</Td>
+      <Td>{t(STATUS_LABEL[user.status])}</Td>
       <Td>
         {editable ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
@@ -218,7 +222,7 @@ function StaffRow({ user, authz }: { user: StaffUser; authz: AuthzFetchDeps }) {
                   email is not duplicated as on-screen text in the Actions cell. */}
               <RoleSelect
                 id={selectId}
-                ariaLabel={`${t("en", "staff.role.change.label")}: ${user.email}`}
+                ariaLabel={`${t("staff.role.change.label")}: ${user.email}`}
                 value={role as OperatorRole}
                 onChange={(v) => setRole(v)}
               />
@@ -229,7 +233,7 @@ function StaffRow({ user, authz }: { user: StaffUser; authz: AuthzFetchDeps }) {
                 disabled={saving || role === user.role}
                 aria-busy={saving}
               >
-                {saving ? t("en", "staff.role.change.saving") : t("en", "staff.role.change.save")}
+                {saving ? t("staff.role.change.saving") : t("staff.role.change.save")}
               </button>
             </div>
             {resultKey && (
@@ -239,7 +243,7 @@ function StaffRow({ user, authz }: { user: StaffUser; authz: AuthzFetchDeps }) {
                   color: result === "success" ? "var(--color-success)" : "var(--color-error)",
                 }}
               >
-                {t("en", resultKey)}
+                {t(resultKey)}
               </span>
             )}
           </div>
@@ -272,6 +276,7 @@ export function RoleSelect(props: {
   value: OperatorRole;
   onChange: (v: OperatorRole) => void;
 }) {
+  const t = useT();
   return (
     <select
       id={props.id}
@@ -289,7 +294,7 @@ export function RoleSelect(props: {
     >
       {OPERATOR_ROLES.map((r) => (
         <option key={r} value={r}>
-          {t("en", r === "reception_admin" ? "staff.role.reception_admin" : "staff.role.nanuna")}
+          {t(r === "reception_admin" ? "staff.role.reception_admin" : "staff.role.nanuna")}
         </option>
       ))}
     </select>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "../../../../../lib/i18n";
+import { getLocale } from "../../../../../lib/i18n/server";
 import { CreateCafeItemForm } from "./create-cafe-item-form";
 
 /**
@@ -18,7 +19,7 @@ export default function CreateCafeItemPage() {
       }}
     >
       <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/console/catalog/cafe-retail">← {t("en", "cafeCatalog.form.back")}</Link>
+        <Link href="/console/catalog/cafe-retail">← {t(getLocale(), "cafeCatalog.form.back")}</Link>
       </p>
       <CreateCafeItemForm />
     </main>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import { formatGel, type VisitDto, type VisitStatus } from "../../../../lib/billing/visits";
 
 /**
@@ -45,6 +46,7 @@ type TabState =
   | { phase: "cold" };
 
 export function VisitTab({ visitId }: { visitId: string }) {
+  const t = useT();
   const [state, setState] = useState<TabState>({ phase: "cold" });
   const [reuseDismissed, setReuseDismissed] = useState(false);
 
@@ -65,12 +67,12 @@ export function VisitTab({ visitId }: { visitId: string }) {
 
   if (state.phase === "cold") {
     return (
-      <section aria-label={t("en", "visit.tab.title")}>
+      <section aria-label={t("visit.tab.title")}>
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "visit.tab.loading")}
+          {t("visit.tab.loading")}
         </p>
         <Link href="/console/today" className="btn-secondary" style={{ marginTop: "var(--space-16)" }}>
-          {t("en", "today.title")}
+          {t("today.title")}
         </Link>
       </section>
     );
@@ -79,7 +81,7 @@ export function VisitTab({ visitId }: { visitId: string }) {
   const { visit, reused } = state;
 
   return (
-    <section aria-label={t("en", "visit.tab.title")}>
+    <section aria-label={t("visit.tab.title")}>
       {reused && !reuseDismissed && (
         <div
           role="status"
@@ -96,9 +98,9 @@ export function VisitTab({ visitId }: { visitId: string }) {
           }}
         >
           <span aria-hidden="true">ℹ️</span>
-          <span style={{ flex: 1 }}>{t("en", "visit.tab.reused.banner")}</span>
+          <span style={{ flex: 1 }}>{t("visit.tab.reused.banner")}</span>
           <button type="button" className="btn-secondary" onClick={() => setReuseDismissed(true)}>
-            {t("en", "visit.tab.reused.dismiss")}
+            {t("visit.tab.reused.dismiss")}
           </button>
         </div>
       )}
@@ -119,7 +121,7 @@ export function VisitTab({ visitId }: { visitId: string }) {
               colSpan={3}
               style={{ padding: "var(--space-24) var(--space-12)", color: "var(--color-muted)" }}
             >
-              {t("en", "visit.tab.empty")}
+              {t("visit.tab.empty")}
             </td>
           </tr>
         </tbody>
@@ -129,6 +131,7 @@ export function VisitTab({ visitId }: { visitId: string }) {
 }
 
 function VisitHeader({ visit }: { visit: VisitDto }) {
+  const t = useT();
   return (
     <header
       // Focus target so screen-reader users land in the new context after open (ux WCAG AA).
@@ -144,31 +147,32 @@ function VisitHeader({ visit }: { visit: VisitDto }) {
           gap: "var(--space-16)",
         }}
       >
-        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "visit.tab.title")}</h1>
+        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("visit.tab.title")}</h1>
         {/* Status conveyed by text (not colour alone) — WCAG AA. */}
-        <span className="pill pill--open">{t("en", STATUS_LABEL[visit.status])}</span>
+        <span className="pill pill--open">{t(STATUS_LABEL[visit.status])}</span>
       </div>
 
       <p style={{ margin: 0, color: "var(--color-body)" }}>
-        {t("en", "visit.tab.mother")}: <code>{visit.motherId}</code>
+        {t("visit.tab.mother")}: <code>{visit.motherId}</code>
       </p>
       <p style={{ margin: 0, color: "var(--color-muted)" }}>
-        {t("en", "visit.tab.openedAt")}:{" "}
+        {t("visit.tab.openedAt")}:{" "}
         <time dateTime={visit.openedAt}>{visit.openedAt}</time>
       </p>
       <p style={{ margin: 0, color: "var(--color-muted)" }}>
-        {t("en", "visit.tab.openedBy")}: <code>{visit.openedBy}</code>
+        {t("visit.tab.openedBy")}: <code>{visit.openedBy}</code>
       </p>
 
       {/* Running total — VAT-inclusive, GEL; 0 at open (EDGE-4). No separate VAT line (§M+1). */}
       <p style={{ margin: "var(--space-8) 0 0", fontWeight: 600, color: "var(--color-ink)" }}>
-        {t("en", "visit.tab.total.label")}: {formatGel(visit.totalGel)}
+        {t("visit.tab.total.label")}: {formatGel(visit.totalGel)}
       </p>
     </header>
   );
 }
 
 function Th({ k }: { k: MessageKey }) {
+  const t = useT();
   return (
     <th
       scope="col"
@@ -179,7 +183,7 @@ function Th({ k }: { k: MessageKey }) {
         color: "var(--color-body)",
       }}
     >
-      {t("en", k)}
+      {t(k)}
     </th>
   );
 }

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   apiBase,
   formatGel,
@@ -41,6 +42,7 @@ const KIND_LABEL: Record<CatalogItemKind, MessageKey> = {
 };
 
 export function CafeCatalog() {
+  const t = useT();
   const router = useRouter();
   const [filter, setFilter] = useState<ListFilter>("active");
   const [state, setState] = useState<LoadState>({ phase: "loading" });
@@ -70,7 +72,7 @@ export function CafeCatalog() {
   }, [load, filter]);
 
   return (
-    <section aria-label={t("en", "cafeCatalog.list.title")}>
+    <section aria-label={t("cafeCatalog.list.title")}>
       <header
         style={{
           display: "flex",
@@ -82,14 +84,14 @@ export function CafeCatalog() {
       >
         <div>
           <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>
-            {t("en", "cafeCatalog.list.title")}
+            {t("cafeCatalog.list.title")}
           </h1>
           <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t("en", "cafeCatalog.list.subtitle")}
+            {t("cafeCatalog.list.subtitle")}
           </p>
         </div>
         <Link href="/console/catalog/cafe-retail/new" className="btn-primary">
-          {t("en", "cafeCatalog.list.create")}
+          {t("cafeCatalog.list.create")}
         </Link>
       </header>
 
@@ -102,7 +104,7 @@ export function CafeCatalog() {
         }}
       >
         <label htmlFor={filterId} style={{ color: "var(--color-body)" }}>
-          {t("en", "cafeCatalog.filter.label")}
+          {t("cafeCatalog.filter.label")}
         </label>
         <select
           id={filterId}
@@ -117,15 +119,15 @@ export function CafeCatalog() {
             color: "var(--color-ink)",
           }}
         >
-          <option value="active">{t("en", "cafeCatalog.filter.active")}</option>
-          <option value="inactive">{t("en", "cafeCatalog.filter.inactive")}</option>
-          <option value="all">{t("en", "cafeCatalog.filter.all")}</option>
+          <option value="active">{t("cafeCatalog.filter.active")}</option>
+          <option value="inactive">{t("cafeCatalog.filter.inactive")}</option>
+          <option value="all">{t("cafeCatalog.filter.all")}</option>
         </select>
       </div>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "cafeCatalog.list.loading")}
+          {t("cafeCatalog.list.loading")}
         </p>
       )}
 
@@ -140,19 +142,17 @@ export function CafeCatalog() {
           }}
         >
           <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-            {t("en", "cafeCatalog.list.error")}
+            {t("cafeCatalog.list.error")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void load(filter)}>
-            {t("en", "cafeCatalog.list.retry")}
+            {t("cafeCatalog.list.retry")}
           </button>
         </div>
       )}
 
       {state.phase === "ready" && state.items.length === 0 && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t(
-            "en",
-            filter === "inactive" ? "cafeCatalog.list.emptyInactive" : "cafeCatalog.list.empty",
+          {t(filter === "inactive" ? "cafeCatalog.list.emptyInactive" : "cafeCatalog.list.empty",
           )}
         </p>
       )}
@@ -180,6 +180,7 @@ export function CafeCatalog() {
 }
 
 function Th({ k }: { k: MessageKey }) {
+  const t = useT();
   return (
     <th
       scope="col"
@@ -190,7 +191,7 @@ function Th({ k }: { k: MessageKey }) {
         color: "var(--color-body)",
       }}
     >
-      {t("en", k)}
+      {t(k)}
     </th>
   );
 }
@@ -219,6 +220,7 @@ function CafeRow({
   authz: AuthzFetchDeps;
   onChanged: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<null | "error" | "not_found">(null);
@@ -265,12 +267,12 @@ function CafeRow({
     <tr>
       <Td>{item.name}</Td>
       <Td>
-        <span className="pill">{t("en", KIND_LABEL[item.kind])}</span>
+        <span className="pill">{t(KIND_LABEL[item.kind])}</span>
       </Td>
       <Td>{formatGel(item.priceGel)}</Td>
       <Td>
         <span className={item.active ? "pill pill--settled" : "pill"}>
-          {t("en", item.active ? "cafeCatalog.status.active" : "cafeCatalog.status.inactive")}
+          {t(item.active ? "cafeCatalog.status.active" : "cafeCatalog.status.inactive")}
         </span>
       </Td>
       <Td>
@@ -280,16 +282,16 @@ function CafeRow({
               href={`/console/catalog/cafe-retail/${encodeURIComponent(item.id)}/edit`}
               className="btn-secondary"
             >
-              {t("en", "cafeCatalog.row.edit")}
+              {t("cafeCatalog.row.edit")}
             </Link>
             {item.active ? (
               <button
                 type="button"
                 className="btn-secondary"
                 onClick={() => setConfirming(true)}
-                aria-label={`${t("en", "cafeCatalog.row.deactivate")}: ${item.name}`}
+                aria-label={`${t("cafeCatalog.row.deactivate")}: ${item.name}`}
               >
-                {t("en", "cafeCatalog.row.deactivate")}
+                {t("cafeCatalog.row.deactivate")}
               </button>
             ) : (
               <button
@@ -298,16 +300,16 @@ function CafeRow({
                 onClick={() => void doReactivate()}
                 disabled={working}
                 aria-busy={working}
-                aria-label={`${t("en", "cafeCatalog.row.reactivate")}: ${item.name}`}
+                aria-label={`${t("cafeCatalog.row.reactivate")}: ${item.name}`}
               >
-                {t("en", "cafeCatalog.row.reactivate")}
+                {t("cafeCatalog.row.reactivate")}
               </button>
             )}
           </div>
 
           {error && (
             <span role="alert" style={{ color: "var(--color-error)" }}>
-              {t("en", error === "not_found" ? "cafeCatalog.row.notFound" : "cafeCatalog.row.actionError")}
+              {t(error === "not_found" ? "cafeCatalog.row.notFound" : "cafeCatalog.row.actionError")}
             </span>
           )}
 
@@ -340,6 +342,7 @@ function DeactivateConfirm({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const headingId = useId();
   return (
     <div
@@ -350,10 +353,10 @@ function DeactivateConfirm({
       style={{ padding: "var(--space-16)", maxWidth: 360 }}
     >
       <h2 id={headingId} style={{ fontSize: "var(--space-24)", margin: "0 0 var(--space-8)" }}>
-        {t("en", "cafeCatalog.deactivate.confirm.heading")}
+        {t("cafeCatalog.deactivate.confirm.heading")}
       </h2>
       <p style={{ color: "var(--color-body)", margin: "0 0 var(--space-16)" }}>
-        {t("en", "cafeCatalog.deactivate.confirm.body")}
+        {t("cafeCatalog.deactivate.confirm.body")}
       </p>
       <p style={{ color: "var(--color-muted)", margin: "0 0 var(--space-16)" }}>{itemName}</p>
       <div style={{ display: "flex", gap: "var(--space-12)" }}>
@@ -365,11 +368,11 @@ function DeactivateConfirm({
           aria-busy={working}
         >
           {working
-            ? t("en", "cafeCatalog.deactivate.confirm.working")
-            : t("en", "cafeCatalog.deactivate.confirm.action")}
+            ? t("cafeCatalog.deactivate.confirm.working")
+            : t("cafeCatalog.deactivate.confirm.action")}
         </button>
         <button type="button" className="btn-secondary" onClick={onCancel} disabled={working}>
-          {t("en", "cafeCatalog.deactivate.confirm.cancel")}
+          {t("cafeCatalog.deactivate.confirm.cancel")}
         </button>
       </div>
     </div>

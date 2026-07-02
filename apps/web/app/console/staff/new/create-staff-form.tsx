@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../lib/i18n";
 import {
   apiBase,
   OPERATOR_ROLES,
@@ -31,6 +31,7 @@ import {
 type Phase = "form" | "sent";
 
 export function CreateStaffForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState<{ email: string; role: OperatorRole | "" }>({
@@ -83,18 +84,15 @@ export function CreateStaffForm() {
 
   if (phase === "sent") {
     return (
-      <div className="card" role="status" aria-label={t("en", "staff.create.sent.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "staff.create.sent.title")}</h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "staff.create.sent.title")}
-        </p>
-        <p>{t("en", "staff.create.sent.body")}</p>
+      <div className="card" role="status" aria-label={t("staff.create.sent.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("staff.create.sent.title")}</h1>
+        <p>{t("staff.create.sent.body")}</p>
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
           <Link href="/console/staff" className="btn-primary">
-            {t("en", "staff.create.sent.backToList")}
+            {t("staff.create.sent.backToList")}
           </Link>
           <button type="button" className="btn-secondary" onClick={reset}>
-            {t("en", "staff.create.sent.another")}
+            {t("staff.create.sent.another")}
           </button>
         </div>
       </div>
@@ -102,12 +100,9 @@ export function CreateStaffForm() {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "staff.create.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "staff.create.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "staff.create.title")}
-      </p>
-      <p>{t("en", "staff.create.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("staff.create.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("staff.create.title")}</h1>
+      <p>{t("staff.create.subtitle")}</p>
 
       {serverError && (
         <p
@@ -121,13 +116,13 @@ export function CreateStaffForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "staff.create.error.server")}
+          {t("staff.create.error.server")}
         </p>
       )}
 
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
-          <label htmlFor={ids.email}>{t("en", "staff.create.email.label")}</label>
+          <label htmlFor={ids.email}>{t("staff.create.email.label")}</label>
           <input
             id={ids.email}
             name="email"
@@ -144,18 +139,18 @@ export function CreateStaffForm() {
           />
           {errors.email && (
             <span id={`${ids.email}-err`} role="alert" className="field-error">
-              {t("en", errors.email)}
+              {t(errors.email)}
             </span>
           )}
           {emailInUse && (
             <span id={`${ids.email}-inuse`} role="alert" className="field-error">
-              {t("en", "staff.create.error.emailInUse")}
+              {t("staff.create.error.emailInUse")}
             </span>
           )}
         </div>
 
         <div className="field">
-          <label htmlFor={ids.role}>{t("en", "staff.create.role.label")}</label>
+          <label htmlFor={ids.role}>{t("staff.create.role.label")}</label>
           <select
             id={ids.role}
             name="role"
@@ -178,26 +173,24 @@ export function CreateStaffForm() {
             <option value="">—</option>
             {OPERATOR_ROLES.map((r) => (
               <option key={r} value={r}>
-                {t(
-                  "en",
-                  r === "reception_admin" ? "staff.role.reception_admin" : "staff.role.nanuna",
+                {t(r === "reception_admin" ? "staff.role.reception_admin" : "staff.role.nanuna",
                 )}
               </option>
             ))}
           </select>
           {errors.role && (
             <span id={`${ids.role}-err`} role="alert" className="field-error">
-              {t("en", errors.role)}
+              {t(errors.role)}
             </span>
           )}
         </div>
 
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t("en", "staff.create.submitting") : t("en", "staff.create.submit")}
+            {submitting ? t("staff.create.submitting") : t("staff.create.submit")}
           </button>
           <Link href="/console/staff" className="btn-secondary">
-            {t("en", "staff.create.cancel")}
+            {t("staff.create.cancel")}
           </Link>
         </div>
       </form>

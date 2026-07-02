@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "../../../../lib/i18n";
+import { getLocale } from "../../../../lib/i18n/server";
 import { CreateStaffForm } from "./create-staff-form";
 
 /**
@@ -19,7 +20,7 @@ export default function CreateStaffPage() {
       }}
     >
       <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/console/staff">← {t("en", "staff.create.back")}</Link>
+        <Link href="/console/staff">← {t(getLocale(), "staff.create.back")}</Link>
       </p>
       <CreateStaffForm />
     </main>
