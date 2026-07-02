@@ -114,3 +114,29 @@ worker, not mother-facing.
 **Cross-service reads:** notifications reads `users.email` (identity), booking status+`start_at`
 (scheduling, at reminder fire time), and settled `VISITS`+non-voided `LINE_ITEMS` (billing). It
 owns no money/booking/identity state and writes none of those tables.
+
+<!-- auto-managed: append-only — build 2026-07-02, us_email_verification (be) -->
+## email_verification recorder — as built (supersedes the pre-fix event/idempotency notes above)
+
+The `email_verification` recorder was **rebased onto the Supabase Auth Send-Email webhook** (the
+real producer), per `us_email_verification/tech.md` D-5 (BLOCKING FIX). The earlier lines above
+that reference an `identity.user.signed_up` event and an `email_verification:<user_id>:<resend_seq>`
+key describe the pre-review design and are **superseded** — `us_mother_signup` publishes no such
+event and no producer emits `resend_seq`.
+
+As implemented:
+- **Producer:** `POST /v1/notifications/auth-webhook` — the Supabase Auth Send-Email webhook,
+  **HMAC-signature verified** (shared secret `SUPABASE_AUTH_WEBHOOK_SECRET`) before any write.
+  Payload `{ user_id, email, email_action_type, sent_at }`. Only `email_action_type = signup` is
+  recorded in v1.
+- **Dedupe key:** `email_verification:<user_id>:<sent_at>` (keyed off the webhook's per-send
+  timestamp), unique index on `public.notifications.dedupe_key`, `INSERT ... ON CONFLICT DO NOTHING`.
+  A redelivered webhook (same `sent_at`) is a no-op; a genuine resend (new `sent_at`) is a new
+  historical row.
+- **Recorder, not sender (D-1):** does NOT call Resend and never holds the token. `status = sent`
+  attests *Supabase sent the email* (per the webhook), not a Resend ack. The only in-scope `failed`
+  is a DB/recorder write error (swept `queued → failed`); provider bounces are out of scope (Q-2).
+- **Storage:** `public.notifications` (migration 0010), **service-role only** (RLS enabled, no
+  client policies). The verification token/link is never stored in `notifications`/`audit_log`.
+- **Audit:** each recorded send writes `AUDIT_LOG action = notification.email_verification.sent`
+  (actor = system/null; recipient + entity id recorded; no token value, §M+2).
