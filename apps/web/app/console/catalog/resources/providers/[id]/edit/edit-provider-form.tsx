@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../../lib/i18n";
 import {
   apiBase,
   listProviders,
@@ -41,6 +41,7 @@ function toFormValues(p: Provider): ProviderFormValues {
 }
 
 export function EditProviderForm({ providerId }: { providerId: string }) {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [values, setValues] = useState<ProviderFormValues>({ name: "", category: "" });
@@ -107,7 +108,7 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
   if (phase.kind === "loading") {
     return (
       <p role="status" style={{ color: "var(--color-muted)" }}>
-        {t("en", "resources.provider.edit.loading")}
+        {t("resources.provider.edit.loading")}
       </p>
     );
   }
@@ -115,9 +116,9 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
   if (phase.kind === "not_found") {
     return (
       <div className="card" role="alert">
-        <p style={{ color: "var(--color-error)" }}>{t("en", "resources.provider.edit.notFound")}</p>
+        <p style={{ color: "var(--color-error)" }}>{t("resources.provider.edit.notFound")}</p>
         <Link href="/console/catalog/resources" className="btn-secondary">
-          {t("en", "resources.form.back")}
+          {t("resources.form.back")}
         </Link>
       </div>
     );
@@ -127,10 +128,10 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
     return (
       <div className="card" role="alert">
         <p style={{ color: "var(--color-error)", margin: "0 0 var(--space-12)" }}>
-          {t("en", "resources.providers.error")}
+          {t("resources.providers.error")}
         </p>
         <button type="button" className="btn-secondary" onClick={() => void load()}>
-          {t("en", "resources.providers.retry")}
+          {t("resources.providers.retry")}
         </button>
       </div>
     );
@@ -138,23 +139,20 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
 
   if (phase.kind === "updated") {
     return (
-      <div className="card" role="status" aria-label={t("en", "resources.provider.edit.success.title")}>
+      <div className="card" role="status" aria-label={t("resources.provider.edit.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
-          {t("en", "resources.provider.edit.success.title")}
+          {t("resources.provider.edit.success.title")}
         </h1>
         <Link href="/console/catalog/resources" className="btn-primary">
-          {t("en", "resources.provider.edit.success.backToList")}
+          {t("resources.provider.edit.success.backToList")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "resources.provider.edit.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "resources.provider.edit.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "resources.provider.edit.title")}
-      </p>
+    <div className="card" role="region" aria-label={t("resources.provider.edit.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("resources.provider.edit.title")}</h1>
 
       {serverError && (
         <p
@@ -168,7 +166,7 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "resources.form.error.server")}
+          {t("resources.form.error.server")}
         </p>
       )}
 
@@ -177,11 +175,11 @@ export function EditProviderForm({ providerId }: { providerId: string }) {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "resources.provider.edit.submitting")
-              : t("en", "resources.provider.edit.submit")}
+              ? t("resources.provider.edit.submitting")
+              : t("resources.provider.edit.submit")}
           </button>
           <Link href="/console/catalog/resources" className="btn-secondary">
-            {t("en", "resources.form.cancel")}
+            {t("resources.form.cancel")}
           </Link>
         </div>
       </form>

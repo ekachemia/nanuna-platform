@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import { apiBase, formatGel, getOwnVisit, type VisitDto, type VisitStatus } from "../../../lib/billing/visits";
 
 /**
@@ -29,6 +30,7 @@ type TabState =
   | { phase: "open"; visit: VisitDto };
 
 export function MyTab() {
+  const t = useT();
   const [state, setState] = useState<TabState>({ phase: "loading" });
 
   // No router redirect needed on the mother surface beyond authzFetch's default; a denial is handled
@@ -60,14 +62,14 @@ export function MyTab() {
   }, [load]);
 
   return (
-    <section aria-label={t("en", "mytab.title")}>
+    <section aria-label={t("mytab.title")}>
       <header style={{ marginBottom: "var(--space-24)" }}>
-        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "mytab.title")}</h1>
+        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("mytab.title")}</h1>
       </header>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "mytab.loading")}
+          {t("mytab.loading")}
         </p>
       )}
 
@@ -82,17 +84,17 @@ export function MyTab() {
           }}
         >
           <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-            {t("en", "mytab.error")}
+            {t("mytab.error")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void load()}>
-            {t("en", "mytab.retry")}
+            {t("mytab.retry")}
           </button>
         </div>
       )}
 
       {state.phase === "none" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "mytab.empty")}
+          {t("mytab.empty")}
         </p>
       )}
 
@@ -106,16 +108,16 @@ export function MyTab() {
               gap: "var(--space-16)",
             }}
           >
-            <h2 style={{ margin: 0 }}>{t("en", "visit.tab.title")}</h2>
-            <span className="pill pill--open">{t("en", STATUS_LABEL[state.visit.status])}</span>
+            <h2 style={{ margin: 0 }}>{t("visit.tab.title")}</h2>
+            <span className="pill pill--open">{t(STATUS_LABEL[state.visit.status])}</span>
           </div>
           <p style={{ margin: 0, color: "var(--color-muted)" }}>
-            {t("en", "visit.tab.openedAt")}:{" "}
+            {t("visit.tab.openedAt")}:{" "}
             <time dateTime={state.visit.openedAt}>{state.visit.openedAt}</time>
           </p>
           {/* VAT-inclusive GEL total; ₾0.00 when the tab is fresh (§M+1 / EDGE-4). */}
           <p style={{ margin: "var(--space-8) 0 0", fontWeight: 600, color: "var(--color-ink)" }}>
-            {t("en", "visit.tab.total.label")}: {formatGel(state.visit.totalGel)}
+            {t("visit.tab.total.label")}: {formatGel(state.visit.totalGel)}
           </p>
         </div>
       )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "../../../../../../lib/i18n";
+import { getLocale } from "../../../../../../lib/i18n/server";
 import { CreateRoomForm } from "./create-room-form";
 
 /**
@@ -17,7 +18,7 @@ export default function CreateRoomPage() {
       }}
     >
       <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/console/catalog/resources">← {t("en", "resources.form.back")}</Link>
+        <Link href="/console/catalog/resources">← {t(getLocale(), "resources.form.back")}</Link>
       </p>
       <CreateRoomForm />
     </main>

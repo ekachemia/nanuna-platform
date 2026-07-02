@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../../../lib/i18n";
+import { type MessageKey } from "../../../../../lib/i18n";
+import { useT } from "../../../../../lib/i18n/locale-context";
 import {
   apiBase,
   buildUpdateBody,
@@ -51,6 +52,7 @@ function valuesFromChild(child: ChildResponse): AddChildFormValues {
 }
 
 export function EditChildForm({ childId }: { childId: string }) {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ phase: "loading" });
   const [values, setValues] = useState<AddChildFormValues | null>(null);
@@ -150,7 +152,7 @@ export function EditChildForm({ childId }: { childId: string }) {
   if (state.phase === "loading") {
     return (
       <div className="card" role="status" aria-live="polite">
-        {t("en", "children.view.loading")}
+        {t("children.view.loading")}
       </div>
     );
   }
@@ -158,9 +160,9 @@ export function EditChildForm({ childId }: { childId: string }) {
   if (state.phase === "error") {
     return (
       <div className="card" role="alert">
-        <p style={{ color: "var(--color-error)" }}>{t("en", "children.view.error")}</p>
+        <p style={{ color: "var(--color-error)" }}>{t("children.view.error")}</p>
         <button type="button" className="btn-primary" onClick={() => void load()}>
-          {t("en", "children.view.retry")}
+          {t("children.view.retry")}
         </button>
       </div>
     );
@@ -168,11 +170,11 @@ export function EditChildForm({ childId }: { childId: string }) {
 
   if (state.phase === "notFound") {
     return (
-      <div className="card" role="region" aria-label={t("en", "children.view.notFound.heading")}>
-        <h1 style={{ margin: "0 0 var(--space-8)" }}>{t("en", "children.view.notFound.heading")}</h1>
-        <p style={{ color: "var(--color-body)" }}>{t("en", "children.view.notFound.body")}</p>
+      <div className="card" role="region" aria-label={t("children.view.notFound.heading")}>
+        <h1 style={{ margin: "0 0 var(--space-8)" }}>{t("children.view.notFound.heading")}</h1>
+        <p style={{ color: "var(--color-body)" }}>{t("children.view.notFound.body")}</p>
         <Link href="/app/children" className="btn-primary" style={{ marginTop: "var(--space-16)" }}>
-          {t("en", "children.view.backToList")}
+          {t("children.view.backToList")}
         </Link>
       </div>
     );
@@ -182,26 +184,26 @@ export function EditChildForm({ childId }: { childId: string }) {
   const errorKeys = FIELD_ORDER.filter((k) => errors[k]);
 
   return (
-    <div className="card" role="region" aria-label={t("en", "children.edit.title")}>
-      <h1 style={{ margin: 0 }}>{t("en", "children.edit.title")}</h1>
-      <p>{t("en", "children.edit.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("children.edit.title")}>
+      <h1 style={{ margin: 0 }}>{t("children.edit.title")}</h1>
+      <p>{t("children.edit.subtitle")}</p>
 
       {serverError && (
         <p role="alert" tabIndex={-1} className="pill pill--error" style={{ display: "block", margin: "0 0 var(--space-16)" }}>
-          {t("en", "children.add.error.server")}
+          {t("children.add.error.server")}
         </p>
       )}
 
       {noChange && (
         <p role="status" aria-live="polite" className="field-hint" style={{ margin: "0 0 var(--space-16)" }}>
-          {t("en", "children.edit.noChange")}
+          {t("children.edit.noChange")}
         </p>
       )}
 
       {errorKeys.length > 0 && (
         <div role="alert" style={{ padding: "var(--space-12) var(--space-16)", borderRadius: "var(--radius-md)", backgroundColor: "var(--pill-error-bg)", margin: "0 0 var(--space-16)" }}>
           <strong style={{ color: "var(--color-error)" }}>
-            {t("en", "children.add.errorSummary.heading")}
+            {t("children.add.errorSummary.heading")}
           </strong>
           <ul style={{ margin: "var(--space-8) 0 0", paddingLeft: "var(--space-24)" }}>
             {errorKeys.map((k) => (
@@ -214,7 +216,7 @@ export function EditChildForm({ childId }: { childId: string }) {
                     fieldRefs.current[k]?.focus();
                   }}
                 >
-                  {t("en", errors[k] as MessageKey)}
+                  {t(errors[k] as MessageKey)}
                 </a>
               </li>
             ))}
@@ -225,11 +227,11 @@ export function EditChildForm({ childId }: { childId: string }) {
       <form onSubmit={onSubmit} noValidate>
         <fieldset style={{ border: "none", padding: 0, margin: "0 0 var(--space-24)" }}>
           <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-            {t("en", "children.add.required.heading")}
+            {t("children.add.required.heading")}
           </legend>
 
           <div className="field">
-            <label htmlFor={ids.name}>{t("en", "children.add.name.label")}</label>
+            <label htmlFor={ids.name}>{t("children.add.name.label")}</label>
             <input
               id={ids.name}
               ref={(el) => {
@@ -243,13 +245,13 @@ export function EditChildForm({ childId }: { childId: string }) {
             />
             {errors.name && (
               <span id={`${ids.name}-err`} role="alert" className="field-error">
-                {t("en", errors.name)}
+                {t(errors.name)}
               </span>
             )}
           </div>
 
           <div className="field">
-            <label htmlFor={ids.dob}>{t("en", "children.add.dob.label")}</label>
+            <label htmlFor={ids.dob}>{t("children.add.dob.label")}</label>
             <input
               id={ids.dob}
               ref={(el) => {
@@ -263,7 +265,7 @@ export function EditChildForm({ childId }: { childId: string }) {
             />
             {errors.dateOfBirth && (
               <span id={`${ids.dob}-err`} role="alert" className="field-error">
-                {t("en", errors.dateOfBirth)}
+                {t(errors.dateOfBirth)}
               </span>
             )}
           </div>
@@ -271,25 +273,25 @@ export function EditChildForm({ childId }: { childId: string }) {
 
         <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
           <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-            {t("en", "children.add.optional.heading")}
+            {t("children.add.optional.heading")}
           </legend>
           <p style={{ display: "flex", gap: "var(--space-8)", padding: "var(--space-12) var(--space-16)", borderRadius: "var(--radius-md)", backgroundColor: "var(--color-primary-tint)", color: "var(--color-primary-hover)", margin: "var(--space-8) 0 var(--space-16)" }}>
             <span aria-hidden="true">🔒</span>
-            <span>{t("en", "children.add.sensitivity.banner")}</span>
+            <span>{t("children.add.sensitivity.banner")}</span>
           </p>
 
-          <EditTextArea id={ids.allergies} label={t("en", "children.add.allergies.label")} value={v.allergies} error={errors.allergies ? t("en", errors.allergies) : null} inputRef={(el) => (fieldRefs.current.allergies = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), allergies: val }))} />
-          <EditTextArea id={ids.medicalNotes} label={t("en", "children.add.medicalNotes.label")} value={v.medicalNotes} error={errors.medicalNotes ? t("en", errors.medicalNotes) : null} inputRef={(el) => (fieldRefs.current.medicalNotes = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), medicalNotes: val }))} />
-          <EditTextArea id={ids.specialNeeds} label={t("en", "children.add.specialNeeds.label")} value={v.specialNeeds} error={errors.specialNeeds ? t("en", errors.specialNeeds) : null} inputRef={(el) => (fieldRefs.current.specialNeeds = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), specialNeeds: val }))} />
-          <EditTextArea id={ids.preferences} label={t("en", "children.add.preferences.label")} value={v.preferences} error={errors.preferences ? t("en", errors.preferences) : null} inputRef={(el) => (fieldRefs.current.preferences = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), preferences: val }))} />
+          <EditTextArea id={ids.allergies} label={t("children.add.allergies.label")} value={v.allergies} error={errors.allergies ? t(errors.allergies) : null} inputRef={(el) => (fieldRefs.current.allergies = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), allergies: val }))} />
+          <EditTextArea id={ids.medicalNotes} label={t("children.add.medicalNotes.label")} value={v.medicalNotes} error={errors.medicalNotes ? t(errors.medicalNotes) : null} inputRef={(el) => (fieldRefs.current.medicalNotes = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), medicalNotes: val }))} />
+          <EditTextArea id={ids.specialNeeds} label={t("children.add.specialNeeds.label")} value={v.specialNeeds} error={errors.specialNeeds ? t(errors.specialNeeds) : null} inputRef={(el) => (fieldRefs.current.specialNeeds = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), specialNeeds: val }))} />
+          <EditTextArea id={ids.preferences} label={t("children.add.preferences.label")} value={v.preferences} error={errors.preferences ? t(errors.preferences) : null} inputRef={(el) => (fieldRefs.current.preferences = el)} onChange={(val) => setValues((s) => ({ ...(s as AddChildFormValues), preferences: val }))} />
         </fieldset>
 
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t("en", "children.edit.saving") : t("en", "children.edit.save")}
+            {submitting ? t("children.edit.saving") : t("children.edit.save")}
           </button>
           <Link href={`/app/children/${encodeURIComponent(childId)}`} className="btn-secondary">
-            {t("en", "children.edit.cancel")}
+            {t("children.edit.cancel")}
           </Link>
         </div>
       </form>
@@ -317,7 +319,8 @@ function EditTextArea(props: {
   inputRef: (el: HTMLTextAreaElement | null) => void;
   onChange: (v: string) => void;
 }) {
-  const count = t("en", "children.add.charCount")
+  const t = useT();
+  const count = t("children.add.charCount")
     .replace("{n}", String(props.value.length))
     .replace("{max}", String(FREE_TEXT_MAX));
   return (

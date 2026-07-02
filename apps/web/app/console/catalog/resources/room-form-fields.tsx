@@ -1,7 +1,7 @@
 "use client";
 
-import { t } from "../../../../lib/i18n";
 import type { RoomFieldErrors, RoomFormValues } from "../../../../lib/scheduling/resources";
+import { useT } from "../../../../lib/i18n/locale-context";
 
 /**
  * Shared field set for the create + edit room forms (us_providers_rooms). Rooms have
@@ -20,9 +20,10 @@ export function RoomFormFields({
   ids: { name: string };
   onChange: (next: RoomFormValues) => void;
 }) {
+  const t = useT();
   return (
     <div className="field">
-      <label htmlFor={ids.name}>{t("en", "resources.form.roomName.label")}</label>
+      <label htmlFor={ids.name}>{t("resources.form.roomName.label")}</label>
       <input
         id={ids.name}
         name="name"
@@ -34,7 +35,7 @@ export function RoomFormFields({
       />
       {errors.name && (
         <span id={`${ids.name}-err`} role="alert" className="field-error">
-          {t("en", errors.name)}
+          {t(errors.name)}
         </span>
       )}
     </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../lib/i18n";
 import { apiBase, listChildren, type ChildResponse } from "../../../lib/profiles/children";
 
 /**
@@ -36,6 +36,7 @@ export function ageYears(dateOfBirth: string, now: Date = new Date()): number {
 }
 
 export function ChildrenList() {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ phase: "loading" });
 
@@ -63,7 +64,7 @@ export function ChildrenList() {
   }, [load]);
 
   return (
-    <section aria-label={t("en", "children.list.region")}>
+    <section aria-label={t("children.list.region")}>
       <header
         style={{
           display: "flex",
@@ -74,22 +75,19 @@ export function ChildrenList() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0 }}>{t("en", "children.list.title")}</h1>
-          <p lang="ka" style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t(DEFAULT_LOCALE, "children.list.title")}
-          </p>
+          <h1 style={{ margin: 0 }}>{t("children.list.title")}</h1>
           <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t("en", "children.list.subtitle")}
+            {t("children.list.subtitle")}
           </p>
         </div>
         <Link href="/app/children/new" className="btn-primary">
-          {t("en", "children.list.add")}
+          {t("children.list.add")}
         </Link>
       </header>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "children.list.loading")}
+          {t("children.list.loading")}
         </p>
       )}
 
@@ -104,10 +102,10 @@ export function ChildrenList() {
           }}
         >
           <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-            {t("en", "children.list.error")}
+            {t("children.list.error")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void load()}>
-            {t("en", "children.list.retry")}
+            {t("children.list.retry")}
           </button>
         </div>
       )}
@@ -118,9 +116,9 @@ export function ChildrenList() {
           className="card"
           style={{ textAlign: "center", color: "var(--color-body)" }}
         >
-          <p style={{ marginBottom: "var(--space-16)" }}>{t("en", "children.list.empty")}</p>
+          <p style={{ marginBottom: "var(--space-16)" }}>{t("children.list.empty")}</p>
           <Link href="/app/children/new" className="btn-primary">
-            {t("en", "children.list.add")}
+            {t("children.list.add")}
           </Link>
         </div>
       )}
@@ -144,7 +142,7 @@ export function ChildrenList() {
                 <span>
                   <strong style={{ display: "block" }}>{c.name}</strong>
                   <span style={{ color: "var(--color-muted)", fontSize: "13px" }}>
-                    {t("en", "children.list.age").replace("{n}", String(ageYears(c.dateOfBirth)))}
+                    {t("children.list.age").replace("{n}", String(ageYears(c.dateOfBirth)))}
                   </span>
                 </span>
               </Link>

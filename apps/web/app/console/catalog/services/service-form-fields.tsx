@@ -1,6 +1,7 @@
 "use client";
 
-import { t } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   SERVICE_CATEGORIES,
   type ServiceCategory,
@@ -16,7 +17,7 @@ import {
  * real <label htmlFor>, aria-invalid + aria-describedby on each field.
  */
 
-const CATEGORY_LABEL: Record<ServiceCategory, Parameters<typeof t>[1]> = {
+const CATEGORY_LABEL: Record<ServiceCategory, MessageKey> = {
   hair: "catalog.category.hair",
   nail: "catalog.category.nail",
   facial: "catalog.category.facial",
@@ -34,12 +35,13 @@ export function ServiceFormFields({
   ids: { name: string; category: string; duration: string; price: string };
   onChange: (next: ServiceFormValues) => void;
 }) {
+  const t = useT();
   const set = (patch: Partial<ServiceFormValues>) => onChange({ ...values, ...patch });
 
   return (
     <>
       <div className="field">
-        <label htmlFor={ids.name}>{t("en", "catalog.form.name.label")}</label>
+        <label htmlFor={ids.name}>{t("catalog.form.name.label")}</label>
         <input
           id={ids.name}
           name="name"
@@ -51,13 +53,13 @@ export function ServiceFormFields({
         />
         {errors.name && (
           <span id={`${ids.name}-err`} role="alert" className="field-error">
-            {t("en", errors.name)}
+            {t(errors.name)}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor={ids.category}>{t("en", "catalog.form.category.label")}</label>
+        <label htmlFor={ids.category}>{t("catalog.form.category.label")}</label>
         <select
           id={ids.category}
           name="category"
@@ -75,22 +77,22 @@ export function ServiceFormFields({
           }}
         >
           {/* Placeholder + ONLY the four valid categories — invalid is unselectable (EDGE-1). */}
-          <option value="">{t("en", "catalog.form.category.placeholder")}</option>
+          <option value="">{t("catalog.form.category.placeholder")}</option>
           {SERVICE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {t("en", CATEGORY_LABEL[c])}
+              {t(CATEGORY_LABEL[c])}
             </option>
           ))}
         </select>
         {errors.category && (
           <span id={`${ids.category}-err`} role="alert" className="field-error">
-            {t("en", errors.category)}
+            {t(errors.category)}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor={ids.duration}>{t("en", "catalog.form.duration.label")}</label>
+        <label htmlFor={ids.duration}>{t("catalog.form.duration.label")}</label>
         <input
           id={ids.duration}
           name="defaultDurationMin"
@@ -104,17 +106,17 @@ export function ServiceFormFields({
           aria-describedby={`${ids.duration}-hint${errors.defaultDurationMin ? ` ${ids.duration}-err` : ""}`}
         />
         <span id={`${ids.duration}-hint`} style={{ color: "var(--color-muted)" }}>
-          {t("en", "catalog.form.duration.hint")}
+          {t("catalog.form.duration.hint")}
         </span>
         {errors.defaultDurationMin && (
           <span id={`${ids.duration}-err`} role="alert" className="field-error">
-            {t("en", errors.defaultDurationMin)}
+            {t(errors.defaultDurationMin)}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor={ids.price}>{t("en", "catalog.form.price.label")}</label>
+        <label htmlFor={ids.price}>{t("catalog.form.price.label")}</label>
         <input
           id={ids.price}
           name="priceGel"
@@ -126,11 +128,11 @@ export function ServiceFormFields({
           aria-describedby={`${ids.price}-hint${errors.priceGel ? ` ${ids.price}-err` : ""}`}
         />
         <span id={`${ids.price}-hint`} style={{ color: "var(--color-muted)" }}>
-          {t("en", "catalog.form.price.hint")}
+          {t("catalog.form.price.hint")}
         </span>
         {errors.priceGel && (
           <span id={`${ids.price}-err`} role="alert" className="field-error">
-            {t("en", errors.priceGel)}
+            {t(errors.priceGel)}
           </span>
         )}
       </div>

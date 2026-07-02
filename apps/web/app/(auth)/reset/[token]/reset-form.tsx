@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   apiBase,
   submitReset,
@@ -28,6 +29,7 @@ import {
 type Phase = "form" | "success" | "failed";
 
 export function ResetForm({ tokenHash }: { tokenHash: string }) {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState({ password: "", confirm: "" });
   const [errors, setErrors] = useState<ResetFieldErrors>({});
@@ -57,15 +59,12 @@ export function ResetForm({ tokenHash }: { tokenHash: string }) {
 
   if (phase === "success") {
     return (
-      <div className="card" role="status" aria-label={t("en", "reset.success.title")}>
+      <div className="card" role="status" aria-label={t("reset.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)", color: "var(--color-success)" }}>
-          {t("en", "reset.success.title")}
+          {t("reset.success.title")}
         </h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "reset.success.title")}
-        </p>
         <Link href="/login" className="btn-primary" style={{ width: "100%" }}>
-          {t("en", "reset.success.login")}
+          {t("reset.success.login")}
         </Link>
       </div>
     );
@@ -73,25 +72,19 @@ export function ResetForm({ tokenHash }: { tokenHash: string }) {
 
   if (phase === "failed") {
     return (
-      <div className="card" role="alert" aria-label={t("en", "reset.failed.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "reset.failed.title")}</h1>
-        <p>{t("en", "reset.failed.body")}</p>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "reset.failed.body")}
-        </p>
+      <div className="card" role="alert" aria-label={t("reset.failed.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("reset.failed.title")}</h1>
+        <p>{t("reset.failed.body")}</p>
         <Link href="/forgot" className="btn-primary" style={{ width: "100%" }}>
-          {t("en", "reset.failed.requestNew")}
+          {t("reset.failed.requestNew")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "reset.region")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "reset.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "reset.title")}
-      </p>
+    <div className="card" role="region" aria-label={t("reset.region")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("reset.title")}</h1>
 
       {serverError && (
         <p
@@ -105,7 +98,7 @@ export function ResetForm({ tokenHash }: { tokenHash: string }) {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "reset.error.server")}
+          {t("reset.error.server")}
         </p>
       )}
 
@@ -137,7 +130,7 @@ export function ResetForm({ tokenHash }: { tokenHash: string }) {
           disabled={submitting}
           aria-busy={submitting}
         >
-          {submitting ? t("en", "reset.submitting") : t("en", "reset.submit")}
+          {submitting ? t("reset.submitting") : t("reset.submit")}
         </button>
       </form>
     </div>
@@ -156,6 +149,7 @@ function PasswordField(props: {
   onToggleShow?: () => void;
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   const errId = `${props.id}-err`;
   const hintId = `${props.id}-hint`;
   const describedBy =
@@ -164,7 +158,7 @@ function PasswordField(props: {
 
   return (
     <div className="field">
-      <label htmlFor={props.id}>{t("en", props.labelKey)}</label>
+      <label htmlFor={props.id}>{t(props.labelKey)}</label>
       <div style={{ display: "flex", gap: "var(--space-8)" }}>
         <input
           id={props.id}
@@ -183,22 +177,22 @@ function PasswordField(props: {
             className="btn-secondary"
             aria-pressed={props.show}
             aria-label={
-              props.show ? t("en", "login.password.hide") : t("en", "login.password.show")
+              props.show ? t("login.password.hide") : t("login.password.show")
             }
             onClick={props.onToggleShow}
           >
-            {props.show ? t("en", "login.password.hide") : t("en", "login.password.show")}
+            {props.show ? t("login.password.hide") : t("login.password.show")}
           </button>
         )}
       </div>
       {props.hintKey && (
         <span id={hintId} className="field-hint">
-          {t("en", props.hintKey)}
+          {t(props.hintKey)}
         </span>
       )}
       {props.errorKey && (
         <span id={errId} role="alert" className="field-error">
-          {t("en", props.errorKey)}
+          {t(props.errorKey)}
         </span>
       )}
     </div>

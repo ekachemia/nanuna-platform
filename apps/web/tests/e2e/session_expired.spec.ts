@@ -11,8 +11,9 @@ test.describe("/login?expired=1 Session-expired", () => {
 
     const banner = page.getByRole("status");
     await expect(banner).toBeVisible();
+    // Single active-locale render (PR B): the suite seeds nanuna_locale=en, so
+    // the banner shows English only (no more side-by-side Georgian twin).
     await expect(banner).toContainText("Your session has expired. Please log in again.");
-    await expect(banner).toContainText("თქვენი სესია ამოიწურა");
 
     // The standard login form (from us_mother_login) is still present.
     await expect(page.getByRole("heading", { name: "Log in", level: 1 })).toBeVisible();

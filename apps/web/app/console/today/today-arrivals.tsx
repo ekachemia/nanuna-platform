@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useT } from "../../../lib/i18n/locale-context";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../lib/auth/authz-fetch";
-import { t } from "../../../lib/i18n";
 import {
   apiBase,
   openVisit,
@@ -30,6 +30,7 @@ import { handoffKey, type VisitHandoff } from "../visits/[visitId]/visit-tab";
  */
 
 export function TodayArrivals() {
+  const t = useT();
   const router = useRouter();
   const [motherId, setMotherId] = useState("");
   const [motherError, setMotherError] = useState<MotherSelectError>(null);
@@ -78,22 +79,22 @@ export function TodayArrivals() {
   }
 
   return (
-    <section aria-label={t("en", "today.title")}>
+    <section aria-label={t("today.title")}>
       <header style={{ marginBottom: "var(--space-24)" }}>
-        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "today.title")}</h1>
+        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("today.title")}</h1>
         <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-          {t("en", "today.subtitle")}
+          {t("today.subtitle")}
         </p>
       </header>
 
       {/* Empty arrivals: the find-mother action stays available (a visit needs no booking, §6). */}
       <p role="status" style={{ color: "var(--color-muted)", marginBottom: "var(--space-16)" }}>
-        {t("en", "today.empty")}
+        {t("today.empty")}
       </p>
 
       <form className="card" onSubmit={onOpen} noValidate>
-        <h2 style={{ marginTop: 0 }}>{t("en", "today.mother.heading")}</h2>
-        <p style={{ color: "var(--color-muted)" }}>{t("en", "today.mother.help")}</p>
+        <h2 style={{ marginTop: 0 }}>{t("today.mother.heading")}</h2>
+        <p style={{ color: "var(--color-muted)" }}>{t("today.mother.help")}</p>
 
         {openError && (
           <p
@@ -102,9 +103,7 @@ export function TodayArrivals() {
             className="field-error"
             style={{ marginBottom: "var(--space-16)" }}
           >
-            {t(
-              "en",
-              openError === "unknown_mother"
+            {t(openError === "unknown_mother"
                 ? "today.open.error.unknownMother"
                 : "today.open.error.server",
             )}
@@ -112,7 +111,7 @@ export function TodayArrivals() {
         )}
 
         <div className="field">
-          <label htmlFor={motherFieldId}>{t("en", "today.mother.label")}</label>
+          <label htmlFor={motherFieldId}>{t("today.mother.label")}</label>
           <input
             id={motherFieldId}
             name="motherId"
@@ -123,7 +122,7 @@ export function TodayArrivals() {
           />
           {motherError && (
             <span id={`${motherFieldId}-err`} role="alert" className="field-error">
-              {t("en", motherError)}
+              {t(motherError)}
             </span>
           )}
         </div>
@@ -134,7 +133,7 @@ export function TodayArrivals() {
           disabled={opening}
           aria-busy={opening}
         >
-          {opening ? t("en", "today.open.opening") : t("en", "today.open.action")}
+          {opening ? t("today.open.opening") : t("today.open.action")}
         </button>
       </form>
     </section>

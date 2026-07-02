@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../lib/i18n";
 import {
   apiBase,
   submitCreateRoom,
@@ -30,6 +30,7 @@ const EMPTY: RoomFormValues = { name: "" };
 type Phase = "form" | "created";
 
 export function CreateRoomForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState<RoomFormValues>(EMPTY);
@@ -76,20 +77,17 @@ export function CreateRoomForm() {
 
   if (phase === "created") {
     return (
-      <div className="card" role="status" aria-label={t("en", "resources.room.create.success.title")}>
+      <div className="card" role="status" aria-label={t("resources.room.create.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
-          {t("en", "resources.room.create.success.title")}
+          {t("resources.room.create.success.title")}
         </h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "resources.room.create.success.title")}
-        </p>
-        <p>{t("en", "resources.room.create.success.body")}</p>
+        <p>{t("resources.room.create.success.body")}</p>
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
           <Link href="/console/catalog/resources" className="btn-primary">
-            {t("en", "resources.room.create.success.backToList")}
+            {t("resources.room.create.success.backToList")}
           </Link>
           <button type="button" className="btn-secondary" onClick={reset}>
-            {t("en", "resources.room.create.success.another")}
+            {t("resources.room.create.success.another")}
           </button>
         </div>
       </div>
@@ -97,11 +95,8 @@ export function CreateRoomForm() {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "resources.room.create.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "resources.room.create.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "resources.room.create.title")}
-      </p>
+    <div className="card" role="region" aria-label={t("resources.room.create.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("resources.room.create.title")}</h1>
 
       {serverError && (
         <p
@@ -115,7 +110,7 @@ export function CreateRoomForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "resources.form.error.server")}
+          {t("resources.form.error.server")}
         </p>
       )}
 
@@ -124,11 +119,11 @@ export function CreateRoomForm() {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "resources.room.create.submitting")
-              : t("en", "resources.room.create.submit")}
+              ? t("resources.room.create.submitting")
+              : t("resources.room.create.submit")}
           </button>
           <Link href="/console/catalog/resources" className="btn-secondary">
-            {t("en", "resources.form.cancel")}
+            {t("resources.form.cancel")}
           </Link>
         </div>
       </form>

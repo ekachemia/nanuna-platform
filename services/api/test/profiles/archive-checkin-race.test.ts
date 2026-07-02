@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type postgres from 'postgres';
 import { makeSql } from '../helpers/pg.js';
+import { ensureCustodyTable } from '../childcare/ensure-custody-table.js';
 import { createDbClient } from '../../src/db/client.js';
 import { seedAuthUser, deleteAuthUsers } from '../helpers/seed-auth-user.js';
 import { ProfilesService } from '../../src/modules/profiles/profiles.service.js';
@@ -34,9 +35,11 @@ import type { Principal } from '../../src/modules/identity/auth/index.js';
 let sql: postgres.Sql;
 let svc: ProfilesService;
 let mother: string;
+let nanuna: string; // real FK target for the cooperating custody insert
+let visit: string; // the mother's open visit — visit_id FK target
 const createdChildIds = new Set<string>();
 const createdUserIds = new Set<string>();
-let fixtureCreated = false;
+const createdVisitIds = new Set<string>();
 
 function principal(motherId: string): Principal {
   return { userId: motherId, role: 'mother', motherId };
@@ -66,7 +69,10 @@ async function checkInLikeChildcare(childId: string): Promise<'checked_in' | 'ch
       select archived_at from public.children where id = ${childId} for update`;
     const archivedAt = rows[0]?.archived_at ?? null;
     if (archivedAt !== null) return 'child_archived';
-    await tx`insert into public.custody_records (child_id, status) values (${childId}, 'in_care')`;
+    // Full valid custody row — the REAL table has NOT NULL mother_id/visit_id/nanuna_id.
+    await tx`
+      insert into public.custody_records (child_id, mother_id, visit_id, nanuna_id, status)
+      values (${childId}, ${mother}, ${visit}, ${nanuna}, 'in_care')`;
     return 'checked_in';
   });
 }
@@ -83,32 +89,39 @@ async function childState(childId: string) {
 
 beforeAll(async () => {
   sql = makeSql(6); // needs several concurrent connections for parallel txns
+  // Use the REAL migrated custody_records (this story owns it) — never a throwaway
+  // table we DROP, which would churn the shared table and break parallel suites.
+  await ensureCustodyTable(sql);
   const db = createDbClient();
   svc = new ProfilesService(db, new TenantScopeService(db));
   const email = `race_${Date.now()}_${Math.random().toString(36).slice(2, 8)}@example.test`;
   mother = await seedAuthUser(sql, email);
   createdUserIds.add(mother);
 
-  // Throwaway fixture so the archive guard's to_regclass branch is ACTIVE and the
-  // cooperating check-in has a table to write. Dropped in afterAll. NOT the real
-  // childcare migration.
-  await sql`
-    create table if not exists public.custody_records (
-      id         uuid primary key default gen_random_uuid(),
-      child_id   uuid not null,
-      status     text not null,
-      created_at timestamptz not null default now()
-    )`;
-  fixtureCreated = true;
+  // Real FK targets for the cooperating custody insert: an active nanuna and the
+  // mother's open visit. mother_id/visit_id/nanuna_id are NOT NULL on the real table.
+  const nanunaEmail = `race_n_${Date.now()}_${Math.random().toString(36).slice(2, 8)}@example.test`;
+  nanuna = await seedAuthUser(sql, nanunaEmail);
+  await sql`update public.users set role = 'nanuna'::user_role where id = ${nanuna}`;
+  createdUserIds.add(nanuna);
+  const vrows = await sql`
+    insert into public.visits (mother_id, status, opened_by, total_gel)
+    values (${mother}, 'open', ${mother}, 0)
+    returning id`;
+  visit = vrows[0]!.id as string;
+  createdVisitIds.add(visit);
 }, 60_000);
 
 afterAll(async () => {
+  // Clean up OWN ROWS only (never DROP the shared custody_records table).
   if (createdChildIds.size) {
     await sql`delete from public.custody_records where child_id in ${sql([...createdChildIds])}`;
     await sql`delete from public.audit_log where entity = 'children' and entity_id in ${sql([...createdChildIds])}`;
     await sql`delete from public.children where id in ${sql([...createdChildIds])}`;
   }
-  if (fixtureCreated) await sql`drop table if exists public.custody_records`;
+  if (createdVisitIds.size) {
+    await sql`delete from public.visits where id in ${sql([...createdVisitIds])}`;
+  }
   await deleteAuthUsers(sql, [...createdUserIds]);
   await sql.end();
 }, 60_000);

@@ -11,5 +11,7 @@ export * from './notifications.js';
 export * from './providers.js';
 export * from './rooms.js';
 export * from './visits.js';
+export * from './custody-records.js';
+export * from './bookings.js';
 export * from './catalog-items.js';
 export * from './line-items.js';
