@@ -719,6 +719,75 @@ export const messages = {
     'postCharge.error.server': 'დარიცხვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'postCharge.posted.announce': 'დარიცხვა დაემატა.',
 
+    // ── Landing / home page (design port). Copy verbatim from the claude.ai
+    //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
+    // nav
+    'landing.nav.home': 'მთავარი',
+    'landing.nav.services': 'სერვისები',
+    'landing.nav.care': 'ბავშვზე ზრუნვა',
+    'landing.nav.about': 'ჩვენ შესახებ',
+    'landing.nav.contact': 'კონტაქტი',
+    'landing.nav.login': 'შესვლა',
+    'landing.nav.join': 'შემოგვიერთდი!',
+    'landing.nav.menu': 'მენიუ',
+    // hero
+    'landing.hero.badge': '✿ სალონი დედებისთვის',
+    'landing.hero.t1': 'სილამაზის სალონი დედებისთვის,',
+    'landing.hero.mark': 'სადაც პატარებს',
+    'landing.hero.t2': 'ნანუნები ეფოფინებიან',
+    'landing.hero.sub':
+      'თმა, ფრჩხილები და სახის მოვლა თბილ, ლამაზ სივრცეში — სანამ ჩვენი მზრუნველი ძიძა შენს პატარებს გაართობს. ბარში კი გემრიელი სასმელით დაისვენე.',
+    'landing.hero.book': 'დაჯავშნე ვიზიტი',
+    'landing.hero.rating': 'დედებს უყვართ',
+    'landing.sticker.nanny': 'ძიძა ადგილზეა',
+    'landing.sticker.slots': 'დღეს: 4 თავისუფალი დრო!',
+    'landing.sticker.safe': 'უსაფრთხო და სახალისო!',
+    'landing.hero.imgAlt': 'დედა ისვენებს სახის მოვლის პროცედურაზე',
+    // services
+    'landing.services.eyebrow': 'რას გთავაზობთ',
+    'landing.services.title': 'ცოტ-ცოტა ყველაფერი საამო',
+    'landing.svc.hair': 'თმა',
+    'landing.svc.nails': 'ფრჩხილები',
+    'landing.svc.facials': 'სახის მოვლა',
+    'landing.svc.bar': 'სახურავის კაფე',
+    'landing.svc.hair.b': 'შეჭრა, შეღებვა და დახუხვა',
+    'landing.svc.nails.b': 'მანიკური, პედიკური, გელი',
+    'landing.svc.facials.b': 'ბზინვარება და დატენიანება',
+    'landing.svc.bar.b': 'ყავა, ჩაი და ჯანსაღი კერძები',
+    // childcare
+    'landing.care.eyebrow': 'ზრუნვა ადგილზე',
+    'landing.care.title': 'შენი პატარები საიმედო ხელშია',
+    'landing.care.body':
+      'დაამატე თითოეული ბავშვის პროფილი — სახელი, ასაკი, ალერგიები და ის პატარა დეტალები, რაც მათ ამშვიდებს — და ჩვენი კვალიფიციური ძიძა ყველაფერს გაითვალისწინებს, სანამ შენ ისვენებ.',
+    'landing.care.cta': 'დაწყება',
+    'landing.care.imgAlt': 'ბედნიერი ბავშვები სათამაშო კუთხეში',
+    // about
+    'landing.about.eyebrow': 'რა არის ნანუნა',
+    'landing.about.title': 'ახალი სივრცე, შექმნილი დედებისთვის',
+    'landing.about.body':
+      'NANUNA არის სივრცე, სადაც საკუთარ თავზე ზრუნვისთვის აღარ გჭირდებათ ბავშვის დამტოვებლის ძებნა. სანამ თმას ან ფრჩხილს იწესრიგებთ, პროცედურას იტარებთ და ყავას მიირთმევთ, თქვენი პატარა ჩვენი „ნანუნების“ მზრუნველ ხელებშია. აპლიკაციაში რამდენიმე წამში დაჯავშნით მომსახურებას, შექმნით ბავშვის პროფილს, მიუთითებთ ალერგიებსა და საჭიროებებს, ხოლო ვიდეოკამერებით ნებისმიერ დროს თვალს ადევნებთ თქვენს პატარას.',
+    'landing.about.f1': 'თავდადებული ნანუნები უვლიან თქვენს პატარას',
+    'landing.about.f2': 'სახურავის კაფე თბილისის ხედებით',
+    'landing.about.f3': 'დაჯავშნა, მართვა და გადახდა — აპში',
+    'landing.about.imgAlt': 'ნანუნას სალონის ინტერიერი',
+    'landing.about.badge': '✿ nanuna',
+    // contact
+    'landing.contact.eyebrow': 'გვესტუმრეთ',
+    'landing.contact.title': 'მოგვწერეთ ან მოგვაკითხეთ',
+    'landing.contact.sub':
+      'სიამოვნებით მიგიღებთ თქვენ და თქვენს პატარებს. მოგვაკითხეთ, დაგვირეკეთ ან მოგვწერეთ.',
+    'landing.c.addr.l': 'მისამართი',
+    'landing.c.addr': 'იაკობ გოგებაშვილის 14, თბილისი',
+    'landing.c.phone.l': 'ტელეფონი',
+    'landing.c.phone': '+995 595 05 56 56',
+    'landing.c.ig.l': 'ინსტაგრამი',
+    'landing.c.ig': '@nanuna.tbilisi',
+    // footer
+    'landing.foot.title': 'მოდი ნანუნაში',
+    'landing.foot.sub':
+      'შემოუერთდი Nanuna-ს და დღესვე დაჯავშნე პირველი ვიზიტი.',
+    'landing.foot.cta': 'შექმენი ანგარიში',
+    'landing.foot.copy': '© 2026 Nanuna · სალონი დედებისთვის',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select
     'book.browse.title': 'დაჯავშნე სერვისი',
@@ -1492,6 +1561,74 @@ export const messages = {
     'postCharge.error.server': "Couldn't post the charge. Please try again.",
     'postCharge.posted.announce': 'Charge added.',
 
+    // ── Landing / home page (design port). Copy verbatim from the claude.ai
+    //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
+    // nav
+    'landing.nav.home': 'Home',
+    'landing.nav.services': 'Services',
+    'landing.nav.care': 'Childcare',
+    'landing.nav.about': 'About',
+    'landing.nav.contact': 'Contact',
+    'landing.nav.login': 'Log in',
+    'landing.nav.join': 'Join us!',
+    'landing.nav.menu': 'Menu',
+    // hero
+    'landing.hero.badge': '✿ a salon made for mamas',
+    'landing.hero.t1': 'Self-care for moms.',
+    'landing.hero.mark': 'Fun',
+    'landing.hero.t2': 'for little ones.',
+    'landing.hero.sub':
+      'Hair, nails & facials in a warm, beautiful space — while our lovely on-site nanny keeps your little ones busy and giggling. Sip something nice from the bar, too.',
+    'landing.hero.book': 'Book my treat',
+    'landing.hero.rating': 'moms love it',
+    'landing.sticker.nanny': 'nanny on-site',
+    'landing.sticker.slots': 'today: 4 slots!',
+    'landing.sticker.safe': 'safe & fun!',
+    'landing.hero.imgAlt': 'A mother relaxing during a facial',
+    // services
+    'landing.services.eyebrow': 'What we offer',
+    'landing.services.title': 'A little of everything lovely',
+    'landing.svc.hair': 'Hair',
+    'landing.svc.nails': 'Nails',
+    'landing.svc.facials': 'Facials',
+    'landing.svc.bar': 'Rooftop Café',
+    'landing.svc.hair.b': 'Cuts, colour & blissful blowouts',
+    'landing.svc.nails.b': 'Manicures, pedicures & gel',
+    'landing.svc.facials.b': 'Glow, hydrate & refresh',
+    'landing.svc.bar.b': 'Coffee, tea & healthy bites',
+    // childcare
+    'landing.care.eyebrow': 'On-site childcare',
+    'landing.care.title': 'Your kiddos are in great hands',
+    'landing.care.body':
+      "Add each child's profile — name, age, allergies & the little things that comfort them — and our qualified nanny will have everything she needs to keep them happy while you unwind.",
+    'landing.care.cta': 'Get started',
+    'landing.care.imgAlt': 'Happy children in the play corner',
+    // about
+    'landing.about.eyebrow': 'What is Nanuna',
+    'landing.about.title': 'A new kind of space, made for mothers',
+    'landing.about.body':
+      "NANUNA is a new kind of beauty and wellness space designed especially for mothers. Enjoy hair, nail, facial and wellness treatments while your little one is cared for by our dedicated Nanunas — trained caregivers who give each child their full attention in a safe, engaging and loving environment. Everything is connected through the Nanuna app: create your child's profile, book in seconds, watch over them via live video, and manage every payment in one place.",
+    'landing.about.f1': 'Dedicated Nanunas care for your child',
+    'landing.about.f2': 'Rooftop café with views over Tbilisi',
+    'landing.about.f3': 'Book, track & pay — all in the app',
+    'landing.about.imgAlt': 'Inside the Nanuna salon',
+    'landing.about.badge': '✿ nanuna',
+    // contact
+    'landing.contact.eyebrow': 'Visit us',
+    'landing.contact.title': 'Come say hello',
+    'landing.contact.sub':
+      "We'd love to welcome you and your little ones. Drop by, call, or message us.",
+    'landing.c.addr.l': 'Address',
+    'landing.c.addr': '14 Iakob Gogebashvili St, Tbilisi',
+    'landing.c.phone.l': 'Phone',
+    'landing.c.phone': '+995 595 05 56 56',
+    'landing.c.ig.l': 'Instagram',
+    'landing.c.ig': '@nanuna.tbilisi',
+    // footer
+    'landing.foot.title': 'Come to Nanuna',
+    'landing.foot.sub': 'Join Nanuna and book your first visit today.',
+    'landing.foot.cta': 'Create your account',
+    'landing.foot.copy': '© 2026 Nanuna · A salon made for mothers',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select
     'book.browse.title': 'Book a service',
