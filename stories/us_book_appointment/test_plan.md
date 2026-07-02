@@ -212,3 +212,93 @@ Merge with origin/main: no conflicts (origin/main already an ancestor of the PR 
 - Golden race: unchanged and still green; loser-error assertion now deterministic under contention.
 - Diff review: 0 blocking, 0 advisory.
 - Cross-story environmental failures (childcare, identity): retried in isolation → green; not looped.
+
+---
+
+## Verify — [fe]
+
+**Author:** verify-engine (fe) · **Date:** 2026-07-02 · **PR:** #73 (`feat/fe_us_book_appointment_v2`) · **Result: GREEN**
+
+Frontend lane for the mother self-service booking flow (`/app/book` + `/app/bookings`), binding the
+merged backend scheduling surface (bookings + mother-readable active catalog/resources, PR #63/#70).
+Web suite only (jsdom + Playwright, all network stubbed) — no API/DB contention. Backend lane merged
+(PR #63, #70) before this run.
+
+### Worktree / merge
+
+Fresh detached worktree off `origin/feat/fe_us_book_appointment_v2` (branch checked out elsewhere).
+`git merge origin/main` → **already up to date** — origin/main (0f0e639) is already an ancestor of the
+PR tip (8dbb0ee), so the anticipated additive `messages.ts` / page-tree conflict did not materialize
+(branch cut from current main). Typecheck re-run clean after merge.
+
+### Coverage Matrix (fe)
+
+| ID | Source | Test name | Type | Status |
+|---|---|---|---|---|
+| AC-1 browse→slot→duration→review→confirmed | spec.md | e2e:ac1_happy_path_browse_to_confirmed · unit:ac1_maps_201_to_booked_and_never_sends_motherId | e2e+unit | ✓ passing |
+| AC-2 409 slot_unavailable recoverable (states nothing booked, back to slot) | spec.md | e2e:ac2_slot_unavailable_409_is_recoverable_and_states_nothing_booked · unit:ac2_maps_409…, ac2_room_conflict_attribution, ac2_unknown_conflict_attribution | e2e+unit | ✓ passing |
+| AC-3 variable duration (chosen window sent, not catalog default) | spec.md | e2e:ac3_chosen_duration_sent_not_catalog_default · unit:ac3_endAt_reflects_chosen_duration_not_catalog_default, ac3_different_duration_yields_different_window | e2e+unit | ✓ passing |
+| AC-4 horizon/lead (1h..30d) | spec.md | e2e:ac4_client_guard_blocks_a_sub_1h_lead_before_submit · unit:ac4_lead_boundary_exactly_1h, ac4_lead_59m, ac4_horizon_boundary_exactly_30d, ac4_horizon_30d_plus_1m, ac4_maps_422_out_of_horizon | e2e+unit | ✓ passing |
+| AC-5 childcare optional (no child gate anywhere in flow) | spec.md | e2e:ac5_childcare_optional_no_child_gate_anywhere_in_flow | e2e | ✓ **added this run** |
+| AC-6 mother scoping (own-list; motherId never sent) | spec.md | e2e:ac6_lists_own_bookings · unit:ac6_maps_200_to_own_bookings, ac1_…never_sends_motherId | e2e+unit | ✓ passing |
+| EDGE-1 §M+3.1 race — FE surface = AC-2 409 recovery | spec.md | (same as AC-2; DB race verified in be lane) | e2e+unit | ✓ passing |
+| EDGE-2 inactive resource (422) recoverable | spec.md | e2e:edge2_inactive_resource_422_recovers_to_slot_picker · unit:edge2_maps_422_inactive_resource | e2e+unit | ✓ passing |
+| EDGE-3 end_at<=start_at guard | spec.md | unit:edge3_rejects_end_equal_start, edge3_rejects_end_before_start, edge3_zero_duration…, edge3_maps_422_invalid_window | unit | ✓ passing |
+| EDGE-4 adjacent half-open | spec.md | (DB-level; no FE surface — verified in be lane) | — | n/a (out of FE scope) |
+| EDGE-5 provider/room different categories | spec.md | (DB/be-level; no FE surface — verified in be lane) | — | n/a (out of FE scope) |
+| Required UI states (loading/empty/error+retry/success) | ux.md / charter | e2e:empty_state_when_no_active_services, error_state_offers_retry_then_recovers, ac1_…confirmed; bookings: empty_state_with_book_cta, error_state_offers_retry | e2e | ✓ passing |
+| i18n runtime pattern (useT(), no hardcoded locale, ka+en parity) | CLAUDE.md Stack | unit:i18n_no_hardcoded_locale (guard) | unit | ✓ passing |
+
+### Gap Analysis — 1 gap filled
+
+- **AC-5 (childcare optional).** The existing happy path only *implicitly* showed no child gate. Added
+  e2e `ac5_childcare_optional_no_child_gate_anywhere_in_flow`: asserts `getByText(/child/i)` count is
+  0 at every step, the full flow reaches "You're booked!", and the URL never leaves `/app/book` (no
+  detour to a child-profile gate). Pins the charter's "never asked for a child profile" negative.
+- EDGE-4 / EDGE-5 have no FE surface (they are DB EXCLUDE / conflict-rule semantics) — covered in the
+  be lane; correctly out of scope for fe, not deferred ACs.
+
+### Code Review (Phase 3b) — 0 blocking, 3 advisory
+
+Reviewed the full diff (`lib/scheduling/bookings.ts`, `app/app/book/book-flow.tsx`,
+`app/app/bookings/my-bookings.tsx`, the two `page.tsx`, `lib/i18n/messages.ts`) against tech.md
+(Typed Contract Slot, §3 authz, AC-6) and spec.md.
+
+- **Contract conformance** — `CreateBookingPayload` / `Booking` / enums / `CreateBookingOutcome`
+  mirror the Typed Contract Slot. `conflictOn:'unknown'` extends `'provider'|'room'` as a benign
+  RISK-2 fallback (matches the be lane). *advisory.*
+- **AC-6 / no forged mother_id** — `submitCreateBooking` POST body carries only
+  `{serviceId, providerId, roomId, startAt, endAt}`; `motherId` never sent (unit
+  `not.toHaveProperty("motherId")` + e2e `ac3`). Own-list GET carries no client id. Session-derived
+  server-side (RLS). Correct.
+- **authzFetch role:mother → /403** — all reads/writes route through `authzFetch`; on `AuthzRedirect`
+  the components early-return, no data painted. Backend RolesGuard + RLS are the real enforcement.
+- **Required states** — loading / empty / error+retry / success all present and e2e-reachable.
+- **i18n** — every string via `useT()`; hardcoded-locale guard passes; ka+en parity complete
+  (symmetric key sets added to both locales).
+- **Coral Crush tokens** — no raw hex, no font literals; colors via `var(--color-*)`/`var(--pill-*)`,
+  spacing via `var(--space-*)`.
+- **Advisory (non-blocking):** (1) `conflictOn:'unknown'` contract extension; (2) `<time>` renders raw
+  ISO strings rather than locale-formatted dates (UX polish); (3) SR-only inline layout constants in
+  `ConfirmedStep` (visually-hidden pattern, not tokens/colors). None block.
+
+### Run Results
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit (Vitest, jsdom/node) | `pnpm --filter @nanuna/web test` | **279/279 passing** (incl. bookings_client 25, i18n guard 2) |
+| Typecheck | `pnpm --filter @nanuna/web run typecheck` | **clean (exit 0)** — before and after adding the AC-5 test |
+| E2E (Playwright, stubbed) | `pnpm exec playwright test book_appointment` | **11/11 passing** (10 original + 1 added AC-5) |
+
+One transient `net::ERR_NETWORK_IO_SUSPENDED` on `ac6_lists_own_bookings` during one dev-server run
+was a navigation flake (dev server IO), self-healed on immediate re-run (11/11). Not looped — no test
+or product change. The `verify.spec.ts` 2 pre-existing Supabase-env failures are environmental and
+not in the web suite (they belong to the api integration suite).
+
+### Coverage Summary (fe)
+
+- ACs covered: **6/6** (all passing; AC-5 added) — acceptance-coverage gate: **PASS**
+- EDGEs covered: EDGE-1/2/3 (FE surface) passing; EDGE-4/5 have no FE surface (be-lane, out of scope)
+- i18n guard: **PASS**; Coral Crush tokens only; ka+en parity complete
+- Code review: 0 blocking, 3 advisory
+- Result: **GREEN** · sensitivity: **false** → merge fe PR + advance test→done
