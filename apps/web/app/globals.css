@@ -40,6 +40,9 @@
   --pill-pending-bg: #fbefd8;
   --pill-error-bg: #fbe3e3;
 
+  /* Modal / overlay scrim (dialogs, e.g. the post-charge picker) */
+  --color-overlay: rgba(12, 43, 43, 0.4);
+
   /* ---- Spacing (4pt scale) ---- */
   --space-4: 4px;
   --space-8: 8px;
