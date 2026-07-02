@@ -1,11 +1,21 @@
 import { Module } from '@nestjs/common';
+import { IdentityModule } from '../identity/identity.module.js';
+import { BillingController } from './billing.controller.js';
+import { BillingService } from './billing.service.js';
+import { BillingEventPublisher } from './billing.events.js';
 
 /**
  * billing — the VISIT spine: visits, line items, café/retail catalog, VAT, voids.
  * The single open container every charge accrues to (context/service_mapping.md §5).
+ *
+ * us_open_visit adds the open-visit surface (POST /v1/billing/visits) — the birth
+ * of the spine, race-safe via the DB partial-unique index (§M+3.2). Imports
+ * IdentityModule to reuse the §3 authz spine (JwtAuthGuard, RolesGuard), the same
+ * guards every module shares.
  */
 @Module({
-  controllers: [],
-  providers: [],
+  imports: [IdentityModule],
+  controllers: [BillingController],
+  providers: [BillingService, BillingEventPublisher],
 })
 export class BillingModule {}
