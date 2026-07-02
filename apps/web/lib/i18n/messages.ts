@@ -470,6 +470,112 @@ export const messages = {
     'mytab.error': 'ანგარიშის ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'mytab.retry': 'სცადეთ ხელახლა',
     'mytab.empty': 'ამჟამად ღია ვიზიტი არ გაქვთ.',
+
+    // --- us_providers_rooms: bookable resources console (providers & rooms) ---
+    'resources.page.title': 'სპეციალისტები და ოთახები',
+    'resources.page.subtitle':
+      'მართეთ დასაჯავშნი რესურსები, რომლებზეც შემოწმდება ორმაგი ჯავშნის აკრძალვა.',
+    'resources.tab.providers': 'სპეციალისტები',
+    'resources.tab.rooms': 'ოთახები',
+    'resources.tablist.label': 'რესურსის ტიპი',
+
+    'resources.filter.label': 'სტატუსის ფილტრი',
+    'resources.filter.active': 'აქტიური',
+    'resources.filter.inactive': 'არააქტიური',
+    'resources.filter.all': 'ყველა',
+    'resources.filter.clear': 'ფილტრის გასუფთავება',
+
+    'resources.status.active': 'აქტიური',
+    'resources.status.inactive': 'არააქტიური',
+    'resources.col.name': 'სახელი',
+    'resources.col.category': 'კატეგორია',
+    'resources.col.status': 'სტატუსი',
+    'resources.col.actions': 'მოქმედებები',
+    'resources.row.edit': 'რედაქტირება',
+    'resources.row.deactivate': 'დეაქტივაცია',
+    'resources.row.reactivate': 'რეაქტივაცია',
+    'resources.row.actionError': 'მოქმედება ვერ შესრულდა. სცადეთ ხელახლა.',
+    'resources.row.notFound': 'ეს ჩანაწერი ვეღარ მოიძებნა.',
+    'resources.row.reactivated': 'ხელახლა გააქტიურდა',
+
+    'resources.category.hair': 'თმა',
+    'resources.category.nail': 'ფრჩხილი',
+    'resources.category.facial': 'სახის მოვლა',
+    'resources.category.wellness': 'ველნესი',
+
+    // Providers list
+    'resources.providers.create': 'ახალი სპეციალისტი',
+    'resources.providers.loading': 'იტვირთება სპეციალისტები…',
+    'resources.providers.error': 'ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'resources.providers.retry': 'სცადეთ ხელახლა',
+    'resources.providers.empty': 'სპეციალისტები ჯერ არ არის.',
+    'resources.providers.emptyActive': 'აქტიური სპეციალისტი არ მოიძებნა.',
+    'resources.providers.emptyInactive': 'არააქტიური სპეციალისტი არ მოიძებნა.',
+
+    // Rooms list
+    'resources.rooms.create': 'ახალი ოთახი',
+    'resources.rooms.loading': 'იტვირთება ოთახები…',
+    'resources.rooms.error': 'ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'resources.rooms.retry': 'სცადეთ ხელახლა',
+    'resources.rooms.empty': 'ოთახები ჯერ არ არის.',
+    'resources.rooms.emptyActive': 'აქტიური ოთახი არ მოიძებნა.',
+    'resources.rooms.emptyInactive': 'არააქტიური ოთახი არ მოიძებნა.',
+
+    // Provider create / edit
+    'resources.provider.create.title': 'ახალი სპეციალისტი',
+    'resources.provider.create.submit': 'შექმნა',
+    'resources.provider.create.submitting': 'მიმდინარეობს…',
+    'resources.provider.create.success.title': 'სპეციალისტი შეიქმნა',
+    'resources.provider.create.success.body': 'ახალი სპეციალისტი დაემატა.',
+    'resources.provider.create.success.backToList': 'სიაში დაბრუნება',
+    'resources.provider.create.success.another': 'სხვის დამატება',
+    'resources.provider.edit.title': 'სპეციალისტის რედაქტირება',
+    'resources.provider.edit.submit': 'ცვლილებების შენახვა',
+    'resources.provider.edit.submitting': 'ინახება…',
+    'resources.provider.edit.loading': 'იტვირთება სპეციალისტი…',
+    'resources.provider.edit.notFound': 'ეს სპეციალისტი ვეღარ მოიძებნა.',
+    'resources.provider.edit.success.title': 'სპეციალისტი განახლდა',
+    'resources.provider.edit.success.backToList': 'სიაში დაბრუნება',
+
+    // Room create / edit
+    'resources.room.create.title': 'ახალი ოთახი',
+    'resources.room.create.submit': 'შექმნა',
+    'resources.room.create.submitting': 'მიმდინარეობს…',
+    'resources.room.create.success.title': 'ოთახი შეიქმნა',
+    'resources.room.create.success.body': 'ახალი ოთახი დაემატა.',
+    'resources.room.create.success.backToList': 'სიაში დაბრუნება',
+    'resources.room.create.success.another': 'სხვის დამატება',
+    'resources.room.edit.title': 'ოთახის რედაქტირება',
+    'resources.room.edit.submit': 'ცვლილებების შენახვა',
+    'resources.room.edit.submitting': 'ინახება…',
+    'resources.room.edit.loading': 'იტვირთება ოთახი…',
+    'resources.room.edit.notFound': 'ეს ოთახი ვეღარ მოიძებნა.',
+    'resources.room.edit.success.title': 'ოთახი განახლდა',
+    'resources.room.edit.success.backToList': 'სიაში დაბრუნება',
+
+    // Shared form labels / errors
+    'resources.form.back': 'უკან სიაზე',
+    'resources.form.cancel': 'გაუქმება',
+    'resources.form.name.label': 'სახელი',
+    'resources.form.roomName.label': 'ოთახის დასახელება',
+    'resources.form.category.label': 'კატეგორია',
+    'resources.form.category.placeholder': '—',
+    'resources.form.error.nameRequired': 'სახელი სავალდებულოა.',
+    'resources.form.error.roomNameRequired': 'ოთახის დასახელება სავალდებულოა.',
+    'resources.form.error.categoryRequired': 'აირჩიეთ სწორი კატეგორია.',
+    'resources.form.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'resources.form.dupHint': 'მსგავსი სახელი უკვე არსებობს — ეს დაშვებულია.',
+
+    // Deactivate confirmation (D-1 soft; EDGE-1 future bookings kept)
+    'resources.deactivate.provider.heading': 'გავხადოთ ეს სპეციალისტი არააქტიური?',
+    'resources.deactivate.room.heading': 'გავხადოთ ეს ოთახი არააქტიური?',
+    'resources.deactivate.body':
+      'ის აღარ შემოთავაზდება ახალ ჯავშნებზე და გამოირიცხება ხელმისაწვდომობიდან, თუმცა არსებული ჯავშნები შენარჩუნდება. შესაძლებელია ხელახლა გააქტიურება. ის არ იშლება.',
+    'resources.deactivate.bookingsWarning':
+      'მომავალი ჯავშნები დარჩება — საჭიროების შემთხვევაში ხელით გადაანაცვლეთ. დეაქტივაცია მათ ავტომატურად არ აუქმებს.',
+    'resources.deactivate.action': 'დადასტურება',
+    'resources.deactivate.working': 'მიმდინარეობს…',
+    'resources.deactivate.cancel': 'გაუქმება',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -923,6 +1029,112 @@ export const messages = {
     'mytab.error': "Couldn't load your tab. Please try again.",
     'mytab.retry': 'Try again',
     'mytab.empty': "You don't have an open visit right now.",
+
+    // --- us_providers_rooms: bookable resources console (providers & rooms) ---
+    'resources.page.title': 'Providers & rooms',
+    'resources.page.subtitle':
+      'Manage the bookable resources the no-double-book rule is checked against.',
+    'resources.tab.providers': 'Providers',
+    'resources.tab.rooms': 'Rooms',
+    'resources.tablist.label': 'Resource type',
+
+    'resources.filter.label': 'Filter by status',
+    'resources.filter.active': 'Active',
+    'resources.filter.inactive': 'Inactive',
+    'resources.filter.all': 'All',
+    'resources.filter.clear': 'Clear filter',
+
+    'resources.status.active': 'Active',
+    'resources.status.inactive': 'Inactive',
+    'resources.col.name': 'Name',
+    'resources.col.category': 'Category',
+    'resources.col.status': 'Status',
+    'resources.col.actions': 'Actions',
+    'resources.row.edit': 'Edit',
+    'resources.row.deactivate': 'Deactivate',
+    'resources.row.reactivate': 'Reactivate',
+    'resources.row.actionError': "Couldn't complete that action. Please try again.",
+    'resources.row.notFound': 'This record could no longer be found.',
+    'resources.row.reactivated': 'Reactivated',
+
+    'resources.category.hair': 'Hair',
+    'resources.category.nail': 'Nail',
+    'resources.category.facial': 'Facial',
+    'resources.category.wellness': 'Wellness',
+
+    // Providers list
+    'resources.providers.create': 'Create provider',
+    'resources.providers.loading': 'Loading providers…',
+    'resources.providers.error': "Couldn't load providers. Please try again.",
+    'resources.providers.retry': 'Try again',
+    'resources.providers.empty': 'No providers yet.',
+    'resources.providers.emptyActive': 'No active providers.',
+    'resources.providers.emptyInactive': 'No inactive providers.',
+
+    // Rooms list
+    'resources.rooms.create': 'Create room',
+    'resources.rooms.loading': 'Loading rooms…',
+    'resources.rooms.error': "Couldn't load rooms. Please try again.",
+    'resources.rooms.retry': 'Try again',
+    'resources.rooms.empty': 'No rooms yet.',
+    'resources.rooms.emptyActive': 'No active rooms.',
+    'resources.rooms.emptyInactive': 'No inactive rooms.',
+
+    // Provider create / edit
+    'resources.provider.create.title': 'New provider',
+    'resources.provider.create.submit': 'Create',
+    'resources.provider.create.submitting': 'Creating…',
+    'resources.provider.create.success.title': 'Provider created',
+    'resources.provider.create.success.body': 'The new provider was added.',
+    'resources.provider.create.success.backToList': 'Back to list',
+    'resources.provider.create.success.another': 'Add another',
+    'resources.provider.edit.title': 'Edit provider',
+    'resources.provider.edit.submit': 'Save changes',
+    'resources.provider.edit.submitting': 'Saving…',
+    'resources.provider.edit.loading': 'Loading provider…',
+    'resources.provider.edit.notFound': 'This provider could no longer be found.',
+    'resources.provider.edit.success.title': 'Provider updated',
+    'resources.provider.edit.success.backToList': 'Back to list',
+
+    // Room create / edit
+    'resources.room.create.title': 'New room',
+    'resources.room.create.submit': 'Create',
+    'resources.room.create.submitting': 'Creating…',
+    'resources.room.create.success.title': 'Room created',
+    'resources.room.create.success.body': 'The new room was added.',
+    'resources.room.create.success.backToList': 'Back to list',
+    'resources.room.create.success.another': 'Add another',
+    'resources.room.edit.title': 'Edit room',
+    'resources.room.edit.submit': 'Save changes',
+    'resources.room.edit.submitting': 'Saving…',
+    'resources.room.edit.loading': 'Loading room…',
+    'resources.room.edit.notFound': 'This room could no longer be found.',
+    'resources.room.edit.success.title': 'Room updated',
+    'resources.room.edit.success.backToList': 'Back to list',
+
+    // Shared form labels / errors
+    'resources.form.back': 'Back to list',
+    'resources.form.cancel': 'Cancel',
+    'resources.form.name.label': 'Name',
+    'resources.form.roomName.label': 'Room name',
+    'resources.form.category.label': 'Category',
+    'resources.form.category.placeholder': '—',
+    'resources.form.error.nameRequired': 'Name is required.',
+    'resources.form.error.roomNameRequired': 'Room name is required.',
+    'resources.form.error.categoryRequired': 'Choose a valid category.',
+    'resources.form.error.server': 'Something went wrong. Please try again.',
+    'resources.form.dupHint': 'Another resource has this name — that is allowed.',
+
+    // Deactivate confirmation (D-1 soft; EDGE-1 future bookings kept)
+    'resources.deactivate.provider.heading': 'Deactivate this provider?',
+    'resources.deactivate.room.heading': 'Deactivate this room?',
+    'resources.deactivate.body':
+      "It won't be offered for new bookings and is excluded from availability, but existing bookings keep it. You can reactivate later. It is not deleted.",
+    'resources.deactivate.bookingsWarning':
+      'Any upcoming bookings stay booked — reschedule them manually if needed. Deactivation does not cancel them.',
+    'resources.deactivate.action': 'Deactivate',
+    'resources.deactivate.working': 'Deactivating…',
+    'resources.deactivate.cancel': 'Cancel',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

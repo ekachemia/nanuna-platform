@@ -7,6 +7,7 @@ export * from './audit-log.js';
 export * from './login-attempts.js';
 export * from './children.js';
 export * from './services.js';
+export * from './notifications.js';
 export * from './providers.js';
 export * from './rooms.js';
 export * from './visits.js';
