@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   apiBase,
   listProviders,
@@ -45,6 +46,7 @@ const CATEGORY_LABEL: Record<ProviderCategory, MessageKey> = {
 };
 
 export function ResourceConsole() {
+  const t = useT();
   const [tab, setTab] = useState<Tab>("providers");
   const providersTabId = useId();
   const roomsTabId = useId();
@@ -52,17 +54,17 @@ export function ResourceConsole() {
   const roomsPanelId = useId();
 
   return (
-    <section aria-label={t("en", "resources.page.title")}>
+    <section aria-label={t("resources.page.title")}>
       <header style={{ marginBottom: "var(--space-24)" }}>
-        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "resources.page.title")}</h1>
+        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("resources.page.title")}</h1>
         <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-          {t("en", "resources.page.subtitle")}
+          {t("resources.page.subtitle")}
         </p>
       </header>
 
       <div
         role="tablist"
-        aria-label={t("en", "resources.tablist.label")}
+        aria-label={t("resources.tablist.label")}
         style={{ display: "flex", gap: "var(--space-8)", marginBottom: "var(--space-24)" }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -113,6 +115,7 @@ function TabButton({
   onSelect: () => void;
   label: MessageKey;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -124,7 +127,7 @@ function TabButton({
       onClick={onSelect}
       className={selected ? "btn-primary" : "btn-secondary"}
     >
-      {t("en", label)}
+      {t(label)}
     </button>
   );
 }
@@ -137,6 +140,7 @@ type ProvidersState =
   | { phase: "ready"; providers: Provider[] };
 
 function ProvidersPanel() {
+  const t = useT();
   const router = useRouter();
   const [filter, setFilter] = useState<ListStatus>("active");
   const [state, setState] = useState<ProvidersState>({ phase: "loading" });
@@ -178,18 +182,18 @@ function ProvidersPanel() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-12)" }}>
           <label htmlFor={filterId} style={{ color: "var(--color-body)" }}>
-            {t("en", "resources.filter.label")}
+            {t("resources.filter.label")}
           </label>
           <StatusFilter id={filterId} value={filter} onChange={setFilter} />
         </div>
         <Link href="/console/catalog/resources/providers/new" className="btn-primary">
-          {t("en", "resources.providers.create")}
+          {t("resources.providers.create")}
         </Link>
       </div>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "resources.providers.loading")}
+          {t("resources.providers.loading")}
         </p>
       )}
 
@@ -203,7 +207,7 @@ function ProvidersPanel() {
 
       {state.phase === "ready" && state.providers.length === 0 && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", emptyKey("providers", filter))}
+          {t(emptyKey("providers", filter))}
         </p>
       )}
 
@@ -242,6 +246,7 @@ function ProviderRow({
   authz: AuthzFetchDeps;
   onChanged: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<null | "error" | "not_found">(null);
@@ -285,7 +290,7 @@ function ProviderRow({
   return (
     <tr>
       <Td>{provider.name}</Td>
-      <Td>{t("en", CATEGORY_LABEL[provider.category])}</Td>
+      <Td>{t(CATEGORY_LABEL[provider.category])}</Td>
       <Td>
         <StatusBadge active={provider.active} />
       </Td>
@@ -321,6 +326,7 @@ function ProviderRow({
 type RoomsState = { phase: "loading" } | { phase: "error" } | { phase: "ready"; rooms: Room[] };
 
 function RoomsPanel() {
+  const t = useT();
   const router = useRouter();
   const [filter, setFilter] = useState<ListStatus>("active");
   const [state, setState] = useState<RoomsState>({ phase: "loading" });
@@ -362,18 +368,18 @@ function RoomsPanel() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-12)" }}>
           <label htmlFor={filterId} style={{ color: "var(--color-body)" }}>
-            {t("en", "resources.filter.label")}
+            {t("resources.filter.label")}
           </label>
           <StatusFilter id={filterId} value={filter} onChange={setFilter} />
         </div>
         <Link href="/console/catalog/resources/rooms/new" className="btn-primary">
-          {t("en", "resources.rooms.create")}
+          {t("resources.rooms.create")}
         </Link>
       </div>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "resources.rooms.loading")}
+          {t("resources.rooms.loading")}
         </p>
       )}
 
@@ -387,7 +393,7 @@ function RoomsPanel() {
 
       {state.phase === "ready" && state.rooms.length === 0 && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", emptyKey("rooms", filter))}
+          {t(emptyKey("rooms", filter))}
         </p>
       )}
 
@@ -506,6 +512,7 @@ function StatusFilter({
   value: ListStatus;
   onChange: (v: ListStatus) => void;
 }) {
+  const t = useT();
   return (
     <select
       id={id}
@@ -520,17 +527,18 @@ function StatusFilter({
         color: "var(--color-ink)",
       }}
     >
-      <option value="active">{t("en", "resources.filter.active")}</option>
-      <option value="inactive">{t("en", "resources.filter.inactive")}</option>
-      <option value="all">{t("en", "resources.filter.all")}</option>
+      <option value="active">{t("resources.filter.active")}</option>
+      <option value="inactive">{t("resources.filter.inactive")}</option>
+      <option value="all">{t("resources.filter.all")}</option>
     </select>
   );
 }
 
 function StatusBadge({ active }: { active: boolean }) {
+  const t = useT();
   return (
     <span className={active ? "pill pill--settled" : "pill"}>
-      {t("en", active ? "resources.status.active" : "resources.status.inactive")}
+      {t(active ? "resources.status.active" : "resources.status.inactive")}
     </span>
   );
 }
@@ -552,20 +560,21 @@ function RowActions({
   onDeactivateClick: () => void;
   onReactivateClick: () => void;
 }) {
+  const t = useT();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
       <div style={{ display: "flex", gap: "var(--space-8)", alignItems: "center" }}>
         <Link href={editHref} className="btn-secondary">
-          {t("en", "resources.row.edit")}
+          {t("resources.row.edit")}
         </Link>
         {active ? (
           <button
             type="button"
             className="btn-secondary"
             onClick={onDeactivateClick}
-            aria-label={`${t("en", "resources.row.deactivate")}: ${name}`}
+            aria-label={`${t("resources.row.deactivate")}: ${name}`}
           >
-            {t("en", "resources.row.deactivate")}
+            {t("resources.row.deactivate")}
           </button>
         ) : (
           <button
@@ -574,15 +583,15 @@ function RowActions({
             onClick={onReactivateClick}
             disabled={working}
             aria-busy={working}
-            aria-label={`${t("en", "resources.row.reactivate")}: ${name}`}
+            aria-label={`${t("resources.row.reactivate")}: ${name}`}
           >
-            {t("en", "resources.row.reactivate")}
+            {t("resources.row.reactivate")}
           </button>
         )}
       </div>
       {error && (
         <span role="alert" style={{ color: "var(--color-error)" }}>
-          {t("en", error === "not_found" ? "resources.row.notFound" : "resources.row.actionError")}
+          {t(error === "not_found" ? "resources.row.notFound" : "resources.row.actionError")}
         </span>
       )}
     </div>
@@ -598,6 +607,7 @@ function ErrorPanel({
   retry: MessageKey;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div
       role="alert"
@@ -608,15 +618,16 @@ function ErrorPanel({
         color: "var(--color-error)",
       }}
     >
-      <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>{t("en", message)}</p>
+      <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>{t(message)}</p>
       <button type="button" className="btn-secondary" onClick={onRetry}>
-        {t("en", retry)}
+        {t(retry)}
       </button>
     </div>
   );
 }
 
 function Th({ k }: { k: MessageKey }) {
+  const t = useT();
   return (
     <th
       scope="col"
@@ -627,7 +638,7 @@ function Th({ k }: { k: MessageKey }) {
         color: "var(--color-body)",
       }}
     >
-      {t("en", k)}
+      {t(k)}
     </th>
   );
 }
@@ -665,6 +676,7 @@ function DeactivateConfirm({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const headingId = useId();
   return (
     <div
@@ -675,18 +687,16 @@ function DeactivateConfirm({
       style={{ padding: "var(--space-16)", maxWidth: 400, marginTop: "var(--space-8)" }}
     >
       <h2 id={headingId} style={{ fontSize: "var(--space-24)", margin: "0 0 var(--space-8)" }}>
-        {t(
-          "en",
-          kind === "provider"
+        {t(kind === "provider"
             ? "resources.deactivate.provider.heading"
             : "resources.deactivate.room.heading",
         )}
       </h2>
       <p style={{ color: "var(--color-body)", margin: "0 0 var(--space-12)" }}>
-        {t("en", "resources.deactivate.body")}
+        {t("resources.deactivate.body")}
       </p>
       <p style={{ color: "var(--color-body)", margin: "0 0 var(--space-16)" }}>
-        {t("en", "resources.deactivate.bookingsWarning")}
+        {t("resources.deactivate.bookingsWarning")}
       </p>
       <p style={{ color: "var(--color-muted)", margin: "0 0 var(--space-16)" }}>{resourceName}</p>
       <div style={{ display: "flex", gap: "var(--space-12)" }}>
@@ -698,7 +708,7 @@ function DeactivateConfirm({
           disabled={working}
           autoFocus
         >
-          {t("en", "resources.deactivate.cancel")}
+          {t("resources.deactivate.cancel")}
         </button>
         <button
           type="button"
@@ -708,8 +718,8 @@ function DeactivateConfirm({
           aria-busy={working}
         >
           {working
-            ? t("en", "resources.deactivate.working")
-            : t("en", "resources.deactivate.action")}
+            ? t("resources.deactivate.working")
+            : t("resources.deactivate.action")}
         </button>
       </div>
     </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../lib/i18n";
 import {
   apiBase,
   submitCreateProvider,
@@ -31,6 +31,7 @@ const EMPTY: ProviderFormValues = { name: "", category: "" };
 type Phase = "form" | "created";
 
 export function CreateProviderForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState<ProviderFormValues>(EMPTY);
@@ -77,20 +78,17 @@ export function CreateProviderForm() {
 
   if (phase === "created") {
     return (
-      <div className="card" role="status" aria-label={t("en", "resources.provider.create.success.title")}>
+      <div className="card" role="status" aria-label={t("resources.provider.create.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
-          {t("en", "resources.provider.create.success.title")}
+          {t("resources.provider.create.success.title")}
         </h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "resources.provider.create.success.title")}
-        </p>
-        <p>{t("en", "resources.provider.create.success.body")}</p>
+        <p>{t("resources.provider.create.success.body")}</p>
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
           <Link href="/console/catalog/resources" className="btn-primary">
-            {t("en", "resources.provider.create.success.backToList")}
+            {t("resources.provider.create.success.backToList")}
           </Link>
           <button type="button" className="btn-secondary" onClick={reset}>
-            {t("en", "resources.provider.create.success.another")}
+            {t("resources.provider.create.success.another")}
           </button>
         </div>
       </div>
@@ -98,11 +96,8 @@ export function CreateProviderForm() {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "resources.provider.create.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "resources.provider.create.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "resources.provider.create.title")}
-      </p>
+    <div className="card" role="region" aria-label={t("resources.provider.create.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("resources.provider.create.title")}</h1>
 
       {serverError && (
         <p
@@ -116,7 +111,7 @@ export function CreateProviderForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "resources.form.error.server")}
+          {t("resources.form.error.server")}
         </p>
       )}
 
@@ -125,11 +120,11 @@ export function CreateProviderForm() {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "resources.provider.create.submitting")
-              : t("en", "resources.provider.create.submit")}
+              ? t("resources.provider.create.submitting")
+              : t("resources.provider.create.submit")}
           </button>
           <Link href="/console/catalog/resources" className="btn-secondary">
-            {t("en", "resources.form.cancel")}
+            {t("resources.form.cancel")}
           </Link>
         </div>
       </form>
