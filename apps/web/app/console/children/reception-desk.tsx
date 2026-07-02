@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import {
   buildUpdateBody,
   childToFormValues,
@@ -58,6 +59,7 @@ const EMPTY: AddChildFormValues = {
 };
 
 export function ReceptionDesk() {
+  const t = useT();
   const router = useRouter();
   const [motherId, setMotherId] = useState("");
   const [confirmedMother, setConfirmedMother] = useState<string | null>(null);
@@ -83,14 +85,11 @@ export function ReceptionDesk() {
   }
 
   return (
-    <section aria-label={t("en", "reception.title")}>
+    <section aria-label={t("reception.title")}>
       <header style={{ marginBottom: "var(--space-24)" }}>
-        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "reception.title")}</h1>
-        <p lang="ka" style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-          {t(DEFAULT_LOCALE, "reception.title")}
-        </p>
+        <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("reception.title")}</h1>
         <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-          {t("en", "reception.subtitle")}
+          {t("reception.subtitle")}
         </p>
       </header>
 
@@ -99,10 +98,10 @@ export function ReceptionDesk() {
 
       {confirmedMother === null ? (
         <form className="card" onSubmit={confirmMother} noValidate>
-          <h2 style={{ fontSize: "20px", marginTop: 0 }}>{t("en", "reception.mother.heading")}</h2>
-          <p style={{ color: "var(--color-muted)" }}>{t("en", "reception.mother.help")}</p>
+          <h2 style={{ fontSize: "20px", marginTop: 0 }}>{t("reception.mother.heading")}</h2>
+          <p style={{ color: "var(--color-muted)" }}>{t("reception.mother.help")}</p>
           <div className="field">
-            <label htmlFor={motherFieldId}>{t("en", "reception.mother.label")}</label>
+            <label htmlFor={motherFieldId}>{t("reception.mother.label")}</label>
             <input
               id={motherFieldId}
               name="motherId"
@@ -113,12 +112,12 @@ export function ReceptionDesk() {
             />
             {motherError && (
               <span id={`${motherFieldId}-err`} role="alert" className="field-error">
-                {t("en", motherError)}
+                {t(motherError)}
               </span>
             )}
           </div>
           <button type="submit" className="btn-primary">
-            {t("en", "reception.mother.confirm")}
+            {t("reception.mother.confirm")}
           </button>
         </form>
       ) : (
@@ -130,10 +129,11 @@ export function ReceptionDesk() {
 
 /** The on-behalf attribution chip (D-1, §M+2) — text + icon, never colour alone. */
 function AttributionChip() {
+  const t = useT();
   return (
     <p
       role="note"
-      aria-label={t("en", "reception.attribution.region")}
+      aria-label={t("reception.attribution.region")}
       style={{
         display: "flex",
         gap: "var(--space-8)",
@@ -146,7 +146,7 @@ function AttributionChip() {
       }}
     >
       <span aria-hidden="true">👤</span>
-      <span>{t("en", "reception.attribution")}</span>
+      <span>{t("reception.attribution")}</span>
     </p>
   );
 }
@@ -158,6 +158,7 @@ function ManagePanel(props: {
   authz: AuthzFetchDeps;
   onChangeMother: () => void;
 }) {
+  const t = useT();
   const { motherId, authz } = props;
   const [mode, setMode] = useState<ManageMode>("menu");
   const [editChild, setEditChild] = useState<ChildResponse | null>(null);
@@ -174,22 +175,22 @@ function ManagePanel(props: {
         }}
       >
         <div>
-          <h2 style={{ fontSize: "20px", margin: 0 }}>{t("en", "reception.manage.heading")}</h2>
+          <h2 style={{ fontSize: "20px", margin: 0 }}>{t("reception.manage.heading")}</h2>
           {/* The selected mother reference (an opaque id the operator confirmed) —
               no child health data is ever shown here. */}
           <p className="field-hint" style={{ margin: "var(--space-4) 0 0" }}>
-            {t("en", "reception.mother.selected")}: <code>{motherId}</code>
+            {t("reception.mother.selected")}: <code>{motherId}</code>
           </p>
         </div>
         <button type="button" className="btn-secondary" onClick={props.onChangeMother}>
-          {t("en", "reception.mother.change")}
+          {t("reception.mother.change")}
         </button>
       </header>
 
       {mode === "menu" && (
         <div style={{ display: "flex", gap: "var(--space-12)", flexWrap: "wrap" }}>
           <button type="button" className="btn-primary" onClick={() => setMode("add")}>
-            {t("en", "reception.manage.add")}
+            {t("reception.manage.add")}
           </button>
           <button
             type="button"
@@ -199,7 +200,7 @@ function ManagePanel(props: {
               setMode("edit");
             }}
           >
-            {t("en", "reception.manage.edit")}
+            {t("reception.manage.edit")}
           </button>
         </div>
       )}
@@ -237,6 +238,7 @@ function ChildFields(props: {
   setValues: (updater: (s: AddChildFormValues) => AddChildFormValues) => void;
   refs: React.MutableRefObject<Record<string, HTMLElement | null>>;
 }) {
+  const t = useT();
   const { values, errors, setValues, refs } = props;
   const ids = {
     name: useId(),
@@ -251,10 +253,10 @@ function ChildFields(props: {
     <>
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 var(--space-24)" }}>
         <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-          {t("en", "children.add.required.heading")}
+          {t("children.add.required.heading")}
         </legend>
         <div className="field">
-          <label htmlFor={ids.name}>{t("en", "children.add.name.label")}</label>
+          <label htmlFor={ids.name}>{t("children.add.name.label")}</label>
           <input
             id={ids.name}
             ref={(el) => {
@@ -268,12 +270,12 @@ function ChildFields(props: {
           />
           {errors.name && (
             <span id={`${ids.name}-err`} role="alert" className="field-error">
-              {t("en", errors.name)}
+              {t(errors.name)}
             </span>
           )}
         </div>
         <div className="field">
-          <label htmlFor={ids.dob}>{t("en", "children.add.dob.label")}</label>
+          <label htmlFor={ids.dob}>{t("children.add.dob.label")}</label>
           <input
             id={ids.dob}
             ref={(el) => {
@@ -287,7 +289,7 @@ function ChildFields(props: {
           />
           {errors.dateOfBirth && (
             <span id={`${ids.dob}-err`} role="alert" className="field-error">
-              {t("en", errors.dateOfBirth)}
+              {t(errors.dateOfBirth)}
             </span>
           )}
         </div>
@@ -295,7 +297,7 @@ function ChildFields(props: {
 
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-          {t("en", "children.add.optional.heading")}
+          {t("children.add.optional.heading")}
         </legend>
         {/* Sensitivity banner — text + icon, never colour alone (a11y / §M+2). */}
         <p
@@ -310,7 +312,7 @@ function ChildFields(props: {
           }}
         >
           <span aria-hidden="true">🔒</span>
-          <span>{t("en", "children.add.sensitivity.banner")}</span>
+          <span>{t("children.add.sensitivity.banner")}</span>
         </p>
         <CareField
           id={ids.allergies}
@@ -357,12 +359,13 @@ function CareField(props: {
   inputRef: (el: HTMLTextAreaElement | null) => void;
   onChange: (v: string) => void;
 }) {
-  const count = t("en", "children.add.charCount")
+  const t = useT();
+  const count = t("children.add.charCount")
     .replace("{n}", String(props.value.length))
     .replace("{max}", String(FREE_TEXT_MAX));
   return (
     <div className="field">
-      <label htmlFor={props.id}>{t("en", props.labelKey)}</label>
+      <label htmlFor={props.id}>{t(props.labelKey)}</label>
       <textarea
         id={props.id}
         ref={props.inputRef}
@@ -386,7 +389,7 @@ function CareField(props: {
       </span>
       {props.error && (
         <span id={`${props.id}-err`} role="alert" className="field-error">
-          {t("en", props.error)}
+          {t(props.error)}
         </span>
       )}
     </div>
@@ -399,6 +402,7 @@ function AddOnBehalf(props: {
   authz: AuthzFetchDeps;
   onDone: () => void;
 }) {
+  const t = useT();
   const [values, setValues] = useState<AddChildFormValues>(EMPTY);
   const [errors, setErrors] = useState<AddChildFieldErrors>({});
   const [serverError, setServerError] = useState(false);
@@ -437,37 +441,37 @@ function AddOnBehalf(props: {
 
   if (created) {
     return (
-      <div role="region" aria-label={t("en", "reception.created.toast")}>
+      <div role="region" aria-label={t("reception.created.toast")}>
         <p role="status" aria-live="polite" className="pill pill--settled">
-          {t("en", "reception.created.toast")}
+          {t("reception.created.toast")}
         </p>
         <h3 style={{ margin: "var(--space-16) 0 var(--space-4)" }}>{created.name}</h3>
         <button type="button" className="btn-secondary" onClick={props.onDone}>
-          {t("en", "children.view.backToList")}
+          {t("children.view.backToList")}
         </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label={t("en", "reception.manage.add")}>
+    <form onSubmit={onSubmit} noValidate aria-label={t("reception.manage.add")}>
       {motherNotFound && (
         <p role="alert" tabIndex={-1} className="field-error" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "reception.mother.error.notFound")}
+          {t("reception.mother.error.notFound")}
         </p>
       )}
       {serverError && (
         <p role="alert" tabIndex={-1} className="field-error" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "children.add.error.server")}
+          {t("children.add.error.server")}
         </p>
       )}
       <ChildFields values={values} errors={errors} setValues={setValues} refs={refs} />
       <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
         <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-          {submitting ? t("en", "children.add.saving") : t("en", "children.add.save")}
+          {submitting ? t("children.add.saving") : t("children.add.save")}
         </button>
         <button type="button" className="btn-secondary" onClick={props.onDone}>
-          {t("en", "children.add.cancel")}
+          {t("children.add.cancel")}
         </button>
       </div>
     </form>
@@ -484,6 +488,7 @@ function LoadChild(props: {
   onLoaded: (child: ChildResponse) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const fieldId = useId();
   const [childId, setChildId] = useState("");
   const [notFound, setNotFound] = useState(false);
@@ -513,10 +518,10 @@ function LoadChild(props: {
   }
 
   return (
-    <form onSubmit={onLoad} noValidate aria-label={t("en", "reception.manage.edit")}>
-      <p style={{ color: "var(--color-muted)" }}>{t("en", "reception.manage.editHelp")}</p>
+    <form onSubmit={onLoad} noValidate aria-label={t("reception.manage.edit")}>
+      <p style={{ color: "var(--color-muted)" }}>{t("reception.manage.editHelp")}</p>
       <div className="field">
-        <label htmlFor={fieldId}>{t("en", "reception.manage.childId.label")}</label>
+        <label htmlFor={fieldId}>{t("reception.manage.childId.label")}</label>
         <input
           id={fieldId}
           value={childId}
@@ -526,16 +531,16 @@ function LoadChild(props: {
         />
         {notFound && (
           <span id={`${fieldId}-err`} role="alert" className="field-error">
-            {t("en", "reception.manage.notFound")}
+            {t("reception.manage.notFound")}
           </span>
         )}
       </div>
       <div style={{ display: "flex", gap: "var(--space-12)" }}>
         <button type="submit" className="btn-primary" disabled={loading} aria-busy={loading}>
-          {t("en", "reception.manage.load")}
+          {t("reception.manage.load")}
         </button>
         <button type="button" className="btn-secondary" onClick={props.onCancel}>
-          {t("en", "children.add.cancel")}
+          {t("children.add.cancel")}
         </button>
       </div>
     </form>
@@ -550,6 +555,7 @@ function EditOnBehalf(props: {
   authz: AuthzFetchDeps;
   onDone: () => void;
 }) {
+  const t = useT();
   const [child, setChild] = useState<ChildResponse>(props.child);
   const [values, setValues] = useState<AddChildFormValues>(childToFormValues(props.child));
   const [errors, setErrors] = useState<AddChildFieldErrors>({});
@@ -618,9 +624,9 @@ function EditOnBehalf(props: {
   if (archivePhase === "done") {
     return (
       <div role="status" aria-live="polite">
-        <p className="pill pill--settled">{t("en", "reception.archive.done")}</p>
+        <p className="pill pill--settled">{t("reception.archive.done")}</p>
         <button type="button" className="btn-secondary" onClick={props.onDone}>
-          {t("en", "children.view.backToList")}
+          {t("children.view.backToList")}
         </button>
       </div>
     );
@@ -628,44 +634,44 @@ function EditOnBehalf(props: {
 
   return (
     <div>
-      <h3 style={{ margin: "0 0 var(--space-8)" }}>{t("en", "reception.edit.heading")}</h3>
+      <h3 style={{ margin: "0 0 var(--space-8)" }}>{t("reception.edit.heading")}</h3>
 
       {saved && (
         <p role="status" className="pill pill--settled" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "reception.edit.saved")}
+          {t("reception.edit.saved")}
         </p>
       )}
       {noChange && (
         <p role="status" className="field-hint" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "reception.edit.noChange")}
+          {t("reception.edit.noChange")}
         </p>
       )}
       {serverError && (
         <p role="alert" tabIndex={-1} className="field-error" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "children.add.error.server")}
+          {t("children.add.error.server")}
         </p>
       )}
       {archivePhase === "already" && (
         <p role="status" className="field-hint" style={{ marginBottom: "var(--space-16)" }}>
-          {t("en", "reception.archive.alreadyArchived")}
+          {t("reception.archive.alreadyArchived")}
         </p>
       )}
 
-      <form onSubmit={onSave} noValidate aria-label={t("en", "reception.edit.heading")}>
+      <form onSubmit={onSave} noValidate aria-label={t("reception.edit.heading")}>
         <ChildFields values={values} errors={errors} setValues={setValues} refs={refs} />
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
           <button type="submit" className="btn-primary" disabled={saving} aria-busy={saving}>
-            {saving ? t("en", "reception.edit.saving") : t("en", "reception.edit.save")}
+            {saving ? t("reception.edit.saving") : t("reception.edit.save")}
           </button>
           <button type="button" className="btn-secondary" onClick={props.onDone}>
-            {t("en", "children.add.cancel")}
+            {t("children.add.cancel")}
           </button>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => setArchivePhase("confirm")}
           >
-            {t("en", "reception.edit.archive")}
+            {t("reception.edit.archive")}
           </button>
         </div>
       </form>
@@ -673,7 +679,7 @@ function EditOnBehalf(props: {
       {archivePhase === "confirm" && (
         <div
           role="dialog"
-          aria-label={t("en", "reception.archive.confirm.heading")}
+          aria-label={t("reception.archive.confirm.heading")}
           style={{
             marginTop: "var(--space-24)",
             padding: "var(--space-16)",
@@ -681,8 +687,8 @@ function EditOnBehalf(props: {
             border: "1px solid var(--color-border)",
           }}
         >
-          <h4 style={{ marginTop: 0 }}>{t("en", "reception.archive.confirm.heading")}</h4>
-          <p>{t("en", "reception.archive.confirm.body")}</p>
+          <h4 style={{ marginTop: 0 }}>{t("reception.archive.confirm.heading")}</h4>
+          <p>{t("reception.archive.confirm.body")}</p>
           <div style={{ display: "flex", gap: "var(--space-12)" }}>
             <button
               type="button"
@@ -692,15 +698,15 @@ function EditOnBehalf(props: {
               aria-busy={archiving}
             >
               {archiving
-                ? t("en", "reception.archive.archiving")
-                : t("en", "reception.archive.confirm.action")}
+                ? t("reception.archive.archiving")
+                : t("reception.archive.confirm.action")}
             </button>
             <button
               type="button"
               className="btn-secondary"
               onClick={() => setArchivePhase("idle")}
             >
-              {t("en", "reception.archive.confirm.cancel")}
+              {t("reception.archive.confirm.cancel")}
             </button>
           </div>
         </div>
@@ -717,13 +723,13 @@ function EditOnBehalf(props: {
           }}
         >
           <h4 style={{ marginTop: 0, color: "var(--color-error)" }}>
-            {t("en", "reception.archive.blocked.heading")}
+            {t("reception.archive.blocked.heading")}
           </h4>
           <p style={{ color: "var(--color-error)" }}>
-            {t("en", "reception.archive.blocked.body")}
+            {t("reception.archive.blocked.body")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => setArchivePhase("idle")}>
-            {t("en", "reception.archive.blocked.dismiss")}
+            {t("reception.archive.blocked.dismiss")}
           </button>
         </div>
       )}

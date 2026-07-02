@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { t } from "../../../../lib/i18n";
 import {
   apiBase,
   getChild,
@@ -53,6 +53,7 @@ type ArchiveUi =
   | { kind: "alreadyArchived" };
 
 export function ChildProfile({ childId }: { childId: string }) {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ phase: "loading" });
   const [archive, setArchive] = useState<ArchiveUi>({ kind: "idle" });
@@ -114,7 +115,7 @@ export function ChildProfile({ childId }: { childId: string }) {
   if (state.phase === "loading") {
     return (
       <p role="status" style={{ color: "var(--color-muted)" }}>
-        {t("en", "children.view.loading")}
+        {t("children.view.loading")}
       </p>
     );
   }
@@ -131,10 +132,10 @@ export function ChildProfile({ childId }: { childId: string }) {
         }}
       >
         <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-          {t("en", "children.view.error")}
+          {t("children.view.error")}
         </p>
         <button type="button" className="btn-secondary" onClick={() => void load()}>
-          {t("en", "children.view.retry")}
+          {t("children.view.retry")}
         </button>
       </div>
     );
@@ -143,27 +144,27 @@ export function ChildProfile({ childId }: { childId: string }) {
   if (state.phase === "notFound") {
     return (
       <div className="card" role="status" style={{ textAlign: "center" }}>
-        <h1 style={{ margin: "0 0 var(--space-8)" }}>{t("en", "children.view.notFound.heading")}</h1>
-        <p style={{ color: "var(--color-body)" }}>{t("en", "children.view.notFound.body")}</p>
+        <h1 style={{ margin: "0 0 var(--space-8)" }}>{t("children.view.notFound.heading")}</h1>
+        <p style={{ color: "var(--color-body)" }}>{t("children.view.notFound.body")}</p>
         <Link href="/app/children" className="btn-primary" style={{ marginTop: "var(--space-16)" }}>
-          {t("en", "children.view.backToList")}
+          {t("children.view.backToList")}
         </Link>
       </div>
     );
   }
 
   const { child } = state;
-  const np = t("en", "children.view.notProvided");
+  const np = t("children.view.notProvided");
   const archived = isArchived(child);
 
   return (
-    <div className="card" role="region" aria-label={t("en", "children.view.region")}>
+    <div className="card" role="region" aria-label={t("children.view.region")}>
       <header style={{ display: "flex", alignItems: "center", gap: "var(--space-16)" }}>
         <Avatar name={child.name} />
         <div>
           <h1 style={{ margin: 0 }}>{child.name}</h1>
           <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t("en", "children.view.age").replace("{n}", String(ageYears(child.dateOfBirth)))}
+            {t("children.view.age").replace("{n}", String(ageYears(child.dateOfBirth)))}
           </p>
         </div>
       </header>
@@ -180,8 +181,8 @@ export function ChildProfile({ childId }: { childId: string }) {
             color: "var(--color-ink)",
           }}
         >
-          <strong className="pill">{t("en", "children.view.archivedBadge")}</strong>
-          <p style={{ margin: "var(--space-8) 0 0" }}>{t("en", "children.view.archivedNote")}</p>
+          <strong className="pill">{t("children.view.archivedBadge")}</strong>
+          <p style={{ margin: "var(--space-8) 0 0" }}>{t("children.view.archivedNote")}</p>
         </div>
       )}
 
@@ -193,42 +194,42 @@ export function ChildProfile({ childId }: { childId: string }) {
           border: "1px solid var(--color-border)",
           backgroundColor: "var(--color-primary-tint)",
         }}
-        aria-label={t("en", "children.view.sensitive.heading")}
+        aria-label={t("children.view.sensitive.heading")}
       >
         <h2 style={{ display: "flex", gap: "var(--space-8)", fontSize: "18px" }}>
           <span aria-hidden="true">🔒</span>
-          {t("en", "children.view.sensitive.heading")}
+          {t("children.view.sensitive.heading")}
         </h2>
-        <p className="field-hint">{t("en", "children.view.sensitive.note")}</p>
+        <p className="field-hint">{t("children.view.sensitive.note")}</p>
         <dl style={{ margin: 0 }}>
-          <Row label={t("en", "children.add.allergies.label")} value={child.allergies ?? np} />
-          <Row label={t("en", "children.add.medicalNotes.label")} value={child.medicalNotes ?? np} />
-          <Row label={t("en", "children.add.specialNeeds.label")} value={child.specialNeeds ?? np} />
+          <Row label={t("children.add.allergies.label")} value={child.allergies ?? np} />
+          <Row label={t("children.add.medicalNotes.label")} value={child.medicalNotes ?? np} />
+          <Row label={t("children.add.specialNeeds.label")} value={child.specialNeeds ?? np} />
         </dl>
       </section>
 
       <dl style={{ marginTop: "var(--space-24)" }}>
-        <Row label={t("en", "children.add.preferences.label")} value={child.preferences ?? np} />
+        <Row label={t("children.add.preferences.label")} value={child.preferences ?? np} />
       </dl>
 
       {/* Entry points to edit / archive (AC-3). Hidden once archived (no restore, D-4). */}
       {!archived && (
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
           <Link href={`/app/children/${encodeURIComponent(child.id)}/edit`} className="btn-primary">
-            {t("en", "children.view.edit")}
+            {t("children.view.edit")}
           </Link>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => setArchive({ kind: "confirm" })}
           >
-            {t("en", "children.view.archive")}
+            {t("children.view.archive")}
           </button>
         </div>
       )}
 
       <p style={{ marginTop: "var(--space-24)" }}>
-        <Link href="/app/children">← {t("en", "children.view.backToList")}</Link>
+        <Link href="/app/children">← {t("children.view.backToList")}</Link>
       </p>
 
       {archive.kind === "confirm" && (
@@ -240,7 +241,7 @@ export function ChildProfile({ childId }: { childId: string }) {
 
       {archive.kind === "archiving" && (
         <p role="status" style={{ color: "var(--color-muted)", marginTop: "var(--space-16)" }}>
-          {t("en", "children.archive.archiving")}
+          {t("children.archive.archiving")}
         </p>
       )}
 
@@ -253,13 +254,13 @@ export function ChildProfile({ childId }: { childId: string }) {
           role="status"
           style={{ marginTop: "var(--space-16)", color: "var(--color-body)" }}
         >
-          {t("en", "children.archive.alreadyArchived")}
+          {t("children.archive.alreadyArchived")}
         </p>
       )}
 
       {archive.kind === "error" && (
         <p role="alert" style={{ marginTop: "var(--space-16)", color: "var(--color-error)" }}>
-          {t("en", "children.archive.error")}
+          {t("children.archive.error")}
         </p>
       )}
     </div>
@@ -272,11 +273,12 @@ export function ChildProfile({ childId }: { childId: string }) {
  * labelled by its heading.
  */
 function ConfirmDialog(props: { onConfirm: () => void; onCancel: () => void }) {
+  const t = useT();
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={t("en", "children.archive.confirm.heading")}
+      aria-label={t("children.archive.confirm.heading")}
       style={{
         marginTop: "var(--space-24)",
         padding: "var(--space-16)",
@@ -286,15 +288,15 @@ function ConfirmDialog(props: { onConfirm: () => void; onCancel: () => void }) {
       }}
     >
       <h2 style={{ margin: "0 0 var(--space-8)", fontSize: "18px" }}>
-        {t("en", "children.archive.confirm.heading")}
+        {t("children.archive.confirm.heading")}
       </h2>
-      <p style={{ color: "var(--color-body)" }}>{t("en", "children.archive.confirm.body")}</p>
+      <p style={{ color: "var(--color-body)" }}>{t("children.archive.confirm.body")}</p>
       <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
         <button type="button" className="btn-primary" onClick={props.onConfirm}>
-          {t("en", "children.archive.confirm.action")}
+          {t("children.archive.confirm.action")}
         </button>
         <button type="button" className="btn-secondary" onClick={props.onCancel}>
-          {t("en", "children.archive.confirm.cancel")}
+          {t("children.archive.confirm.cancel")}
         </button>
       </div>
     </div>
@@ -303,6 +305,7 @@ function ConfirmDialog(props: { onConfirm: () => void; onCancel: () => void }) {
 
 /** Archive-blocked notice (AC-5) — child is in care; release first. */
 function BlockedNotice(props: { onDismiss: () => void }) {
+  const t = useT();
   return (
     <div
       role="alert"
@@ -314,16 +317,16 @@ function BlockedNotice(props: { onDismiss: () => void }) {
       }}
     >
       <h2 style={{ margin: "0 0 var(--space-8)", fontSize: "18px", color: "var(--color-error)" }}>
-        {t("en", "children.archive.blocked.heading")}
+        {t("children.archive.blocked.heading")}
       </h2>
-      <p style={{ color: "var(--color-error)" }}>{t("en", "children.archive.blocked.body")}</p>
+      <p style={{ color: "var(--color-error)" }}>{t("children.archive.blocked.body")}</p>
       <button
         type="button"
         className="btn-secondary"
         onClick={props.onDismiss}
         style={{ marginTop: "var(--space-12)" }}
       >
-        {t("en", "children.archive.blocked.dismiss")}
+        {t("children.archive.blocked.dismiss")}
       </button>
     </div>
   );

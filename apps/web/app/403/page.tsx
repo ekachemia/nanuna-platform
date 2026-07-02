@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DEFAULT_LOCALE, t } from "../../lib/i18n";
+import { t } from "../../lib/i18n";
+import { getLocale } from "../../lib/i18n/server";
 
 /**
  * Forbidden / not-authorized — route /403 (us_role_access_control, ux.md).
@@ -15,9 +16,9 @@ import { DEFAULT_LOCALE, t } from "../../lib/i18n";
  * region; "Back to home" is a real link in tab order. All strings via i18n.
  */
 export default function ForbiddenPage() {
-  // SSR default to Georgian (primary). A client locale toggle lands with the
-  // localization work; both languages already exist in the catalog.
-  const locale = DEFAULT_LOCALE;
+  // Render in the visitor's active locale (cookie-resolved; falls back to the
+  // primary locale, Georgian). All strings come from the i18n catalog.
+  const locale = getLocale();
 
   return (
     <main
@@ -78,16 +79,10 @@ export default function ForbiddenPage() {
           autoFocus
           aria-live="polite"
         >
-          {t("en", "forbidden.title")}
+          {t(locale, "forbidden.title")}
         </h1>
-        <p lang="ka" style={{ color: "var(--color-muted)", marginBottom: "var(--space-16)" }}>
-          {t("ka", "forbidden.title")}
-        </p>
 
-        <p>{t("en", "forbidden.body")}</p>
-        <p lang="ka" style={{ color: "var(--color-body)" }}>
-          {t("ka", "forbidden.body")}
-        </p>
+        <p>{t(locale, "forbidden.body")}</p>
 
         <div
           style={{
@@ -102,7 +97,7 @@ export default function ForbiddenPage() {
               /caregiver) is resolved by the authed shell; "/" is the safe,
               role-agnostic default reachable without leaking role state. */}
           <Link href="/" className="btn-primary">
-            {t("en", "forbidden.primary")} · {t("ka", "forbidden.primary")}
+            {t(locale, "forbidden.primary")}
           </Link>
         </div>
       </section>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../../lib/i18n";
 import {
   apiBase,
   listRooms,
@@ -37,6 +37,7 @@ type Phase =
   | { kind: "updated" };
 
 export function EditRoomForm({ roomId }: { roomId: string }) {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [values, setValues] = useState<RoomFormValues>({ name: "" });
@@ -103,7 +104,7 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
   if (phase.kind === "loading") {
     return (
       <p role="status" style={{ color: "var(--color-muted)" }}>
-        {t("en", "resources.room.edit.loading")}
+        {t("resources.room.edit.loading")}
       </p>
     );
   }
@@ -111,9 +112,9 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
   if (phase.kind === "not_found") {
     return (
       <div className="card" role="alert">
-        <p style={{ color: "var(--color-error)" }}>{t("en", "resources.room.edit.notFound")}</p>
+        <p style={{ color: "var(--color-error)" }}>{t("resources.room.edit.notFound")}</p>
         <Link href="/console/catalog/resources" className="btn-secondary">
-          {t("en", "resources.form.back")}
+          {t("resources.form.back")}
         </Link>
       </div>
     );
@@ -123,10 +124,10 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
     return (
       <div className="card" role="alert">
         <p style={{ color: "var(--color-error)", margin: "0 0 var(--space-12)" }}>
-          {t("en", "resources.rooms.error")}
+          {t("resources.rooms.error")}
         </p>
         <button type="button" className="btn-secondary" onClick={() => void load()}>
-          {t("en", "resources.rooms.retry")}
+          {t("resources.rooms.retry")}
         </button>
       </div>
     );
@@ -134,23 +135,20 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
 
   if (phase.kind === "updated") {
     return (
-      <div className="card" role="status" aria-label={t("en", "resources.room.edit.success.title")}>
+      <div className="card" role="status" aria-label={t("resources.room.edit.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
-          {t("en", "resources.room.edit.success.title")}
+          {t("resources.room.edit.success.title")}
         </h1>
         <Link href="/console/catalog/resources" className="btn-primary">
-          {t("en", "resources.room.edit.success.backToList")}
+          {t("resources.room.edit.success.backToList")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "resources.room.edit.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "resources.room.edit.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "resources.room.edit.title")}
-      </p>
+    <div className="card" role="region" aria-label={t("resources.room.edit.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("resources.room.edit.title")}</h1>
 
       {serverError && (
         <p
@@ -164,7 +162,7 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "resources.form.error.server")}
+          {t("resources.form.error.server")}
         </p>
       )}
 
@@ -173,11 +171,11 @@ export function EditRoomForm({ roomId }: { roomId: string }) {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "resources.room.edit.submitting")
-              : t("en", "resources.room.edit.submit")}
+              ? t("resources.room.edit.submitting")
+              : t("resources.room.edit.submit")}
           </button>
           <Link href="/console/catalog/resources" className="btn-secondary">
-            {t("en", "resources.form.cancel")}
+            {t("resources.form.cancel")}
           </Link>
         </div>
       </form>

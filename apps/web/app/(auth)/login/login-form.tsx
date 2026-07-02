@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { forwardRef, useId, useRef, useState } from "react";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import {
   apiBase,
   submitLogin,
@@ -41,6 +42,7 @@ type Notice =
   | { kind: "error" };
 
 export function LoginForm() {
+  const t = useT();
   const params = useSearchParams();
   // Re-sanitize defense-in-depth: the post-login destination must be a safe
   // internal path; an unsafe param falls back to the mother's home (/app).
@@ -92,10 +94,7 @@ export function LoginForm() {
 
   return (
     <div className="card">
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "login.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "login.title")}
-      </p>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("login.title")}</h1>
 
       {notice.kind === "email_unverified" ? (
         <VerifyFirstNotice ref={noticeRef} email={values.email} />
@@ -113,7 +112,7 @@ export function LoginForm() {
         >
           {notice.kind === "locked" && (
             <p style={{ margin: "var(--space-8) 0 0" }}>
-              <Link href="/forgot">{t("en", "login.locked.forgot")}</Link>
+              <Link href="/forgot">{t("login.locked.forgot")}</Link>
             </p>
           )}
         </AlertNotice>
@@ -124,7 +123,7 @@ export function LoginForm() {
             mirrors the value used for client-side post-login routing. */}
         {returnTo && <input type="hidden" name={RETURN_TO_PARAM} value={returnTo} />}
         <div className="field">
-          <label htmlFor={ids.email}>{t("en", "login.email.label")}</label>
+          <label htmlFor={ids.email}>{t("login.email.label")}</label>
           <input
             id={ids.email}
             name="email"
@@ -137,13 +136,13 @@ export function LoginForm() {
           />
           {errors.email && (
             <span id={`${ids.email}-err`} role="alert" className="field-error">
-              {t("en", errors.email)}
+              {t(errors.email)}
             </span>
           )}
         </div>
 
         <div className="field">
-          <label htmlFor={ids.password}>{t("en", "login.password.label")}</label>
+          <label htmlFor={ids.password}>{t("login.password.label")}</label>
           <div style={{ display: "flex", gap: "var(--space-8)" }}>
             <input
               id={ids.password}
@@ -161,16 +160,16 @@ export function LoginForm() {
               className="btn-secondary"
               aria-pressed={showPassword}
               aria-label={
-                showPassword ? t("en", "login.password.hide") : t("en", "login.password.show")
+                showPassword ? t("login.password.hide") : t("login.password.show")
               }
               onClick={() => setShowPassword((v) => !v)}
             >
-              {showPassword ? t("en", "login.password.hide") : t("en", "login.password.show")}
+              {showPassword ? t("login.password.hide") : t("login.password.show")}
             </button>
           </div>
           {errors.password && (
             <span id={`${ids.password}-err`} role="alert" className="field-error">
-              {t("en", errors.password)}
+              {t(errors.password)}
             </span>
           )}
         </div>
@@ -182,15 +181,15 @@ export function LoginForm() {
           disabled={submitting || locked}
           aria-busy={submitting}
         >
-          {submitting ? t("en", "login.submitting") : t("en", "login.submit")}
+          {submitting ? t("login.submitting") : t("login.submit")}
         </button>
       </form>
 
       <p style={{ marginTop: "var(--space-24)", marginBottom: 0 }}>
-        <Link href="/forgot">{t("en", "login.forgot")}</Link>
+        <Link href="/forgot">{t("login.forgot")}</Link>
       </p>
       <p style={{ marginBottom: 0 }}>
-        {t("en", "login.noAccount")} <Link href="/signup">{t("en", "login.signup")}</Link>
+        {t("login.noAccount")} <Link href="/signup">{t("login.signup")}</Link>
       </p>
     </div>
   );
@@ -201,6 +200,7 @@ const AlertNotice = forwardRef<
   HTMLDivElement,
   { messageKey: MessageKey; tone: "error" | "warning"; children?: React.ReactNode }
 >(function AlertNotice({ messageKey, tone, children }, ref) {
+  const t = useT();
   return (
     <div
       ref={ref}
@@ -214,10 +214,7 @@ const AlertNotice = forwardRef<
         margin: "0 0 var(--space-16)",
       }}
     >
-      <p style={{ margin: 0, color: "inherit" }}>{t("en", messageKey)}</p>
-      <p lang="ka" style={{ margin: 0, color: "inherit" }}>
-        {t(DEFAULT_LOCALE, messageKey)}
-      </p>
+      <p style={{ margin: 0, color: "inherit" }}>{t(messageKey)}</p>
       {children}
     </div>
   );
@@ -226,6 +223,7 @@ const AlertNotice = forwardRef<
 /** Verify-email-first notice (AC-2) with a resend affordance. */
 const VerifyFirstNotice = forwardRef<HTMLDivElement, { email: string }>(
   function VerifyFirstNotice({ email }, ref) {
+    const t = useT();
     const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
     async function onResend() {
@@ -247,11 +245,8 @@ const VerifyFirstNotice = forwardRef<HTMLDivElement, { email: string }>(
           margin: "0 0 var(--space-16)",
         }}
       >
-        <p style={{ margin: "0 0 var(--space-8)", color: "inherit" }}>
-          {t("en", "login.unverified.message")}
-        </p>
-        <p lang="ka" style={{ margin: "0 0 var(--space-12)", color: "inherit" }}>
-          {t(DEFAULT_LOCALE, "login.unverified.message")}
+        <p style={{ margin: "0 0 var(--space-12)", color: "inherit" }}>
+          {t("login.unverified.message")}
         </p>
         <button
           type="button"
@@ -261,17 +256,17 @@ const VerifyFirstNotice = forwardRef<HTMLDivElement, { email: string }>(
           aria-busy={state === "sending"}
         >
           {state === "sending"
-            ? t("en", "login.unverified.sending")
-            : t("en", "login.unverified.resend")}
+            ? t("login.unverified.sending")
+            : t("login.unverified.resend")}
         </button>
         {state === "sent" && (
           <p role="status" style={{ margin: "var(--space-12) 0 0", color: "var(--color-success)" }}>
-            {t("en", "login.unverified.sent")}
+            {t("login.unverified.sent")}
           </p>
         )}
         {state === "error" && (
           <p style={{ margin: "var(--space-12) 0 0", color: "var(--color-error)" }}>
-            {t("en", "login.unverified.resendError")}
+            {t("login.unverified.resendError")}
           </p>
         )}
       </div>

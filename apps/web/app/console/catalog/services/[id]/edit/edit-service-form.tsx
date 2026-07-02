@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../lib/i18n";
 import {
   apiBase,
   listServices,
@@ -51,6 +51,7 @@ function toFormValues(s: Service): ServiceFormValues {
 }
 
 export function EditServiceForm({ serviceId }: { serviceId: string }) {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [values, setValues] = useState<ServiceFormValues>({
@@ -122,7 +123,7 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
   if (phase.kind === "loading") {
     return (
       <p role="status" style={{ color: "var(--color-muted)" }}>
-        {t("en", "catalog.edit.loading")}
+        {t("catalog.edit.loading")}
       </p>
     );
   }
@@ -130,9 +131,9 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
   if (phase.kind === "not_found") {
     return (
       <div className="card" role="alert">
-        <p style={{ color: "var(--color-error)" }}>{t("en", "catalog.edit.notFound")}</p>
+        <p style={{ color: "var(--color-error)" }}>{t("catalog.edit.notFound")}</p>
         <Link href="/console/catalog/services" className="btn-secondary">
-          {t("en", "catalog.form.back")}
+          {t("catalog.form.back")}
         </Link>
       </div>
     );
@@ -142,10 +143,10 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
     return (
       <div className="card" role="alert">
         <p style={{ color: "var(--color-error)", margin: "0 0 var(--space-12)" }}>
-          {t("en", "catalog.list.error")}
+          {t("catalog.list.error")}
         </p>
         <button type="button" className="btn-secondary" onClick={() => void load()}>
-          {t("en", "catalog.list.retry")}
+          {t("catalog.list.retry")}
         </button>
       </div>
     );
@@ -153,26 +154,23 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
 
   if (phase.kind === "updated") {
     return (
-      <div className="card" role="status" aria-label={t("en", "catalog.edit.success.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "catalog.edit.success.title")}</h1>
+      <div className="card" role="status" aria-label={t("catalog.edit.success.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("catalog.edit.success.title")}</h1>
         <Link href="/console/catalog/services" className="btn-primary">
-          {t("en", "catalog.edit.success.backToList")}
+          {t("catalog.edit.success.backToList")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "catalog.edit.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "catalog.edit.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "catalog.edit.title")}
-      </p>
-      <p>{t("en", "catalog.edit.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("catalog.edit.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("catalog.edit.title")}</h1>
+      <p>{t("catalog.edit.subtitle")}</p>
 
       {/* EDGE-4 / D-2: informational note — never blocks the edit. */}
       <p role="note" style={{ color: "var(--color-muted)", margin: "0 0 var(--space-16)" }}>
-        {t("en", "catalog.edit.noRepricing")}
+        {t("catalog.edit.noRepricing")}
       </p>
 
       {serverError && (
@@ -187,7 +185,7 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "catalog.form.error.server")}
+          {t("catalog.form.error.server")}
         </p>
       )}
 
@@ -195,10 +193,10 @@ export function EditServiceForm({ serviceId }: { serviceId: string }) {
         <ServiceFormFields values={values} errors={errors} ids={ids} onChange={setValues} />
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t("en", "catalog.edit.submitting") : t("en", "catalog.edit.submit")}
+            {submitting ? t("catalog.edit.submitting") : t("catalog.edit.submit")}
           </button>
           <Link href="/console/catalog/services" className="btn-secondary">
-            {t("en", "catalog.form.cancel")}
+            {t("catalog.form.cancel")}
           </Link>
         </div>
       </form>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import {
   apiBase,
   resendVerification,
@@ -30,17 +31,12 @@ type Phase = "form" | "verification_sent" | "already_registered";
 
 /** Bilingual line — English then Georgian, matching the existing auth shell. */
 function Bi({ k, className }: { k: MessageKey; className?: string }) {
-  return (
-    <>
-      <span className={className}>{t("en", k)}</span>
-      <span lang="ka" className={className} style={{ display: "block", color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, k)}
-      </span>
-    </>
-  );
+  const t = useT();
+  return <span className={className}>{t(k)}</span>;
 }
 
 export function SignupForm() {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState({ email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState<SignupFieldErrors>({});
@@ -78,7 +74,7 @@ export function SignupForm() {
 
   if (phase === "already_registered") {
     return (
-      <div className="card" role="region" aria-label={t("en", "signup.exists.title")}>
+      <div className="card" role="region" aria-label={t("signup.exists.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
           <Bi k="signup.exists.title" />
         </h1>
@@ -86,7 +82,7 @@ export function SignupForm() {
           <Bi k="signup.exists.body" />
         </p>
         <Link href="/login" className="btn-primary" style={{ width: "100%" }}>
-          {t("en", "signup.exists.login")}
+          {t("signup.exists.login")}
         </Link>
       </div>
     );
@@ -94,11 +90,8 @@ export function SignupForm() {
 
   return (
     <div className="card">
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "signup.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "signup.title")}
-      </p>
-      <p>{t("en", "signup.subtitle")}</p>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("signup.title")}</h1>
+      <p>{t("signup.subtitle")}</p>
 
       {serverError && (
         <p
@@ -112,7 +105,7 @@ export function SignupForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "signup.error.server")}
+          {t("signup.error.server")}
         </p>
       )}
 
@@ -155,13 +148,13 @@ export function SignupForm() {
           disabled={submitting}
           aria-busy={submitting}
         >
-          {submitting ? t("en", "signup.submitting") : t("en", "signup.submit")}
+          {submitting ? t("signup.submitting") : t("signup.submit")}
         </button>
       </form>
 
       <p style={{ marginTop: "var(--space-24)", marginBottom: 0 }}>
-        {t("en", "signup.haveAccount")}{" "}
-        <Link href="/login">{t("en", "signup.login")}</Link>
+        {t("signup.haveAccount")}{" "}
+        <Link href="/login">{t("signup.login")}</Link>
       </p>
     </div>
   );
@@ -179,6 +172,7 @@ function Field(props: {
   errorKey?: MessageKey;
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   const errId = `${props.id}-err`;
   const hintId = `${props.id}-hint`;
   const describedBy =
@@ -188,7 +182,7 @@ function Field(props: {
 
   return (
     <div className="field">
-      <label htmlFor={props.id}>{t("en", props.labelKey)}</label>
+      <label htmlFor={props.id}>{t(props.labelKey)}</label>
       <input
         id={props.id}
         name={props.name}
@@ -201,12 +195,12 @@ function Field(props: {
       />
       {props.hintKey && (
         <span id={hintId} className="field-hint">
-          {t("en", props.hintKey)}
+          {t(props.hintKey)}
         </span>
       )}
       {props.errorKey && (
         <span id={errId} role="alert" className="field-error">
-          {t("en", props.errorKey)}
+          {t(props.errorKey)}
         </span>
       )}
     </div>
@@ -219,6 +213,7 @@ function Field(props: {
  * status (role="status") without revealing account existence.
  */
 function CheckYourEmail({ email }: { email: string }) {
+  const t = useT();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function onResend() {
@@ -228,14 +223,11 @@ function CheckYourEmail({ email }: { email: string }) {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "checkEmail.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "checkEmail.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "checkEmail.title")}
-      </p>
-      <p>{t("en", "checkEmail.body")}</p>
+    <div className="card" role="region" aria-label={t("checkEmail.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("checkEmail.title")}</h1>
+      <p>{t("checkEmail.body")}</p>
 
-      <p style={{ marginBottom: "var(--space-8)" }}>{t("en", "checkEmail.resend.prompt")}</p>
+      <p style={{ marginBottom: "var(--space-8)" }}>{t("checkEmail.resend.prompt")}</p>
       <button
         type="button"
         className="btn-secondary"
@@ -244,18 +236,18 @@ function CheckYourEmail({ email }: { email: string }) {
         aria-busy={state === "sending"}
       >
         {state === "sending"
-          ? t("en", "checkEmail.resend.sending")
-          : t("en", "checkEmail.resend.action")}
+          ? t("checkEmail.resend.sending")
+          : t("checkEmail.resend.action")}
       </button>
 
       {state === "sent" && (
         <p role="status" style={{ marginTop: "var(--space-16)", color: "var(--color-success)" }}>
-          {t("en", "checkEmail.resend.sent")}
+          {t("checkEmail.resend.sent")}
         </p>
       )}
       {state === "error" && (
         <p role="alert" style={{ marginTop: "var(--space-16)", color: "var(--color-error)" }}>
-          {t("en", "checkEmail.resend.error")}
+          {t("checkEmail.resend.error")}
         </p>
       )}
     </div>

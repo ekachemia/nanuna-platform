@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../../lib/i18n";
 import {
   apiBase,
   listCatalogItems,
@@ -52,6 +52,7 @@ function toFormValues(item: CatalogItem): CatalogItemFormValues {
 }
 
 export function EditCafeItemForm({ itemId }: { itemId: string }) {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [values, setValues] = useState<CatalogItemFormValues>({ kind: "", name: "", priceGel: "" });
@@ -121,7 +122,7 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
   if (phase.kind === "loading") {
     return (
       <p role="status" style={{ color: "var(--color-muted)" }}>
-        {t("en", "cafeCatalog.edit.loading")}
+        {t("cafeCatalog.edit.loading")}
       </p>
     );
   }
@@ -129,9 +130,9 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
   if (phase.kind === "not_found") {
     return (
       <div className="card" role="alert">
-        <p style={{ color: "var(--color-error)" }}>{t("en", "cafeCatalog.edit.notFound")}</p>
+        <p style={{ color: "var(--color-error)" }}>{t("cafeCatalog.edit.notFound")}</p>
         <Link href="/console/catalog/cafe-retail" className="btn-secondary">
-          {t("en", "cafeCatalog.form.back")}
+          {t("cafeCatalog.form.back")}
         </Link>
       </div>
     );
@@ -141,10 +142,10 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
     return (
       <div className="card" role="alert">
         <p style={{ color: "var(--color-error)", margin: "0 0 var(--space-12)" }}>
-          {t("en", "cafeCatalog.list.error")}
+          {t("cafeCatalog.list.error")}
         </p>
         <button type="button" className="btn-secondary" onClick={() => void load()}>
-          {t("en", "cafeCatalog.list.retry")}
+          {t("cafeCatalog.list.retry")}
         </button>
       </div>
     );
@@ -152,26 +153,23 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
 
   if (phase.kind === "updated") {
     return (
-      <div className="card" role="status" aria-label={t("en", "cafeCatalog.edit.success.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "cafeCatalog.edit.success.title")}</h1>
+      <div className="card" role="status" aria-label={t("cafeCatalog.edit.success.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("cafeCatalog.edit.success.title")}</h1>
         <Link href="/console/catalog/cafe-retail" className="btn-primary">
-          {t("en", "cafeCatalog.edit.success.backToList")}
+          {t("cafeCatalog.edit.success.backToList")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "cafeCatalog.edit.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "cafeCatalog.edit.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "cafeCatalog.edit.title")}
-      </p>
-      <p>{t("en", "cafeCatalog.edit.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("cafeCatalog.edit.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("cafeCatalog.edit.title")}</h1>
+      <p>{t("cafeCatalog.edit.subtitle")}</p>
 
       {/* EDGE-3 / D-3: non-retroactive pricing note — never blocks the edit. */}
       <p role="note" style={{ color: "var(--color-muted)", margin: "0 0 var(--space-16)" }}>
-        {t("en", "cafeCatalog.edit.noRepricing")}
+        {t("cafeCatalog.edit.noRepricing")}
       </p>
 
       {serverError && (
@@ -186,7 +184,7 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "cafeCatalog.form.error.server")}
+          {t("cafeCatalog.form.error.server")}
         </p>
       )}
 
@@ -195,11 +193,11 @@ export function EditCafeItemForm({ itemId }: { itemId: string }) {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "cafeCatalog.edit.submitting")
-              : t("en", "cafeCatalog.edit.submit")}
+              ? t("cafeCatalog.edit.submitting")
+              : t("cafeCatalog.edit.submit")}
           </button>
           <Link href="/console/catalog/cafe-retail" className="btn-secondary">
-            {t("en", "cafeCatalog.form.cancel")}
+            {t("cafeCatalog.form.cancel")}
           </Link>
         </div>
       </form>

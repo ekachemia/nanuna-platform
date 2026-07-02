@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   apiBase,
   formatGel,
@@ -43,6 +44,7 @@ const CATEGORY_LABEL: Record<ServiceCategory, MessageKey> = {
 };
 
 export function ServiceCatalog() {
+  const t = useT();
   const router = useRouter();
   const [filter, setFilter] = useState<ListStatus>("active");
   const [state, setState] = useState<LoadState>({ phase: "loading" });
@@ -72,7 +74,7 @@ export function ServiceCatalog() {
   }, [load, filter]);
 
   return (
-    <section aria-label={t("en", "catalog.list.title")}>
+    <section aria-label={t("catalog.list.title")}>
       <header
         style={{
           display: "flex",
@@ -83,13 +85,13 @@ export function ServiceCatalog() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("en", "catalog.list.title")}</h1>
+          <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("catalog.list.title")}</h1>
           <p style={{ color: "var(--color-muted)", margin: "var(--space-4) 0 0" }}>
-            {t("en", "catalog.list.subtitle")}
+            {t("catalog.list.subtitle")}
           </p>
         </div>
         <Link href="/console/catalog/services/new" className="btn-primary">
-          {t("en", "catalog.list.create")}
+          {t("catalog.list.create")}
         </Link>
       </header>
 
@@ -102,7 +104,7 @@ export function ServiceCatalog() {
         }}
       >
         <label htmlFor={filterId} style={{ color: "var(--color-body)" }}>
-          {t("en", "catalog.filter.label")}
+          {t("catalog.filter.label")}
         </label>
         <select
           id={filterId}
@@ -117,15 +119,15 @@ export function ServiceCatalog() {
             color: "var(--color-ink)",
           }}
         >
-          <option value="active">{t("en", "catalog.filter.active")}</option>
-          <option value="inactive">{t("en", "catalog.filter.inactive")}</option>
-          <option value="all">{t("en", "catalog.filter.all")}</option>
+          <option value="active">{t("catalog.filter.active")}</option>
+          <option value="inactive">{t("catalog.filter.inactive")}</option>
+          <option value="all">{t("catalog.filter.all")}</option>
         </select>
       </div>
 
       {state.phase === "loading" && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", "catalog.list.loading")}
+          {t("catalog.list.loading")}
         </p>
       )}
 
@@ -140,17 +142,17 @@ export function ServiceCatalog() {
           }}
         >
           <p style={{ margin: "0 0 var(--space-12)", color: "var(--color-error)" }}>
-            {t("en", "catalog.list.error")}
+            {t("catalog.list.error")}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void load(filter)}>
-            {t("en", "catalog.list.retry")}
+            {t("catalog.list.retry")}
           </button>
         </div>
       )}
 
       {state.phase === "ready" && state.services.length === 0 && (
         <p role="status" style={{ color: "var(--color-muted)" }}>
-          {t("en", filter === "inactive" ? "catalog.list.emptyInactive" : "catalog.list.empty")}
+          {t(filter === "inactive" ? "catalog.list.emptyInactive" : "catalog.list.empty")}
         </p>
       )}
 
@@ -178,6 +180,7 @@ export function ServiceCatalog() {
 }
 
 function Th({ k }: { k: MessageKey }) {
+  const t = useT();
   return (
     <th
       scope="col"
@@ -188,7 +191,7 @@ function Th({ k }: { k: MessageKey }) {
         color: "var(--color-body)",
       }}
     >
-      {t("en", k)}
+      {t(k)}
     </th>
   );
 }
@@ -217,6 +220,7 @@ function ServiceRow({
   authz: AuthzFetchDeps;
   onChanged: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<null | "error" | "not_found">(null);
@@ -256,14 +260,14 @@ function ServiceRow({
   return (
     <tr>
       <Td>{service.name}</Td>
-      <Td>{t("en", CATEGORY_LABEL[service.category])}</Td>
+      <Td>{t(CATEGORY_LABEL[service.category])}</Td>
       <Td>
-        {service.defaultDurationMin} {t("en", "catalog.duration.minutes")}
+        {service.defaultDurationMin} {t("catalog.duration.minutes")}
       </Td>
       <Td>{formatGel(service.priceGel)}</Td>
       <Td>
         <span className={service.active ? "pill pill--settled" : "pill"}>
-          {t("en", service.active ? "catalog.status.active" : "catalog.status.inactive")}
+          {t(service.active ? "catalog.status.active" : "catalog.status.inactive")}
         </span>
       </Td>
       <Td>
@@ -273,16 +277,16 @@ function ServiceRow({
               href={`/console/catalog/services/${encodeURIComponent(service.id)}/edit`}
               className="btn-secondary"
             >
-              {t("en", "catalog.row.edit")}
+              {t("catalog.row.edit")}
             </Link>
             {service.active ? (
               <button
                 type="button"
                 className="btn-secondary"
                 onClick={() => setConfirming(true)}
-                aria-label={`${t("en", "catalog.row.deactivate")}: ${service.name}`}
+                aria-label={`${t("catalog.row.deactivate")}: ${service.name}`}
               >
-                {t("en", "catalog.row.deactivate")}
+                {t("catalog.row.deactivate")}
               </button>
             ) : (
               <button
@@ -291,16 +295,16 @@ function ServiceRow({
                 onClick={() => void doReactivate()}
                 disabled={working}
                 aria-busy={working}
-                aria-label={`${t("en", "catalog.row.reactivate")}: ${service.name}`}
+                aria-label={`${t("catalog.row.reactivate")}: ${service.name}`}
               >
-                {t("en", "catalog.row.reactivate")}
+                {t("catalog.row.reactivate")}
               </button>
             )}
           </div>
 
           {error && (
             <span role="alert" style={{ color: "var(--color-error)" }}>
-              {t("en", error === "not_found" ? "catalog.row.notFound" : "catalog.row.actionError")}
+              {t(error === "not_found" ? "catalog.row.notFound" : "catalog.row.actionError")}
             </span>
           )}
 
@@ -333,6 +337,7 @@ function DeactivateConfirm({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const headingId = useId();
   return (
     <div
@@ -343,10 +348,10 @@ function DeactivateConfirm({
       style={{ padding: "var(--space-16)", maxWidth: 360 }}
     >
       <h2 id={headingId} style={{ fontSize: "var(--space-24)", margin: "0 0 var(--space-8)" }}>
-        {t("en", "catalog.deactivate.confirm.heading")}
+        {t("catalog.deactivate.confirm.heading")}
       </h2>
       <p style={{ color: "var(--color-body)", margin: "0 0 var(--space-16)" }}>
-        {t("en", "catalog.deactivate.confirm.body")}
+        {t("catalog.deactivate.confirm.body")}
       </p>
       <p style={{ color: "var(--color-muted)", margin: "0 0 var(--space-16)" }}>{serviceName}</p>
       <div style={{ display: "flex", gap: "var(--space-12)" }}>
@@ -358,11 +363,11 @@ function DeactivateConfirm({
           aria-busy={working}
         >
           {working
-            ? t("en", "catalog.deactivate.confirm.working")
-            : t("en", "catalog.deactivate.confirm.action")}
+            ? t("catalog.deactivate.confirm.working")
+            : t("catalog.deactivate.confirm.action")}
         </button>
         <button type="button" className="btn-secondary" onClick={onCancel} disabled={working}>
-          {t("en", "catalog.deactivate.confirm.cancel")}
+          {t("catalog.deactivate.confirm.cancel")}
         </button>
       </div>
     </div>

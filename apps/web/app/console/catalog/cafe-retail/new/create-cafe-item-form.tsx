@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../lib/i18n";
 import {
   apiBase,
   submitCreateCatalogItem,
@@ -32,6 +32,7 @@ const EMPTY: CatalogItemFormValues = { kind: "", name: "", priceGel: "" };
 type Phase = "form" | "created";
 
 export function CreateCafeItemForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState<CatalogItemFormValues>(EMPTY);
@@ -78,20 +79,17 @@ export function CreateCafeItemForm() {
 
   if (phase === "created") {
     return (
-      <div className="card" role="status" aria-label={t("en", "cafeCatalog.create.success.title")}>
+      <div className="card" role="status" aria-label={t("cafeCatalog.create.success.title")}>
         <h1 style={{ fontSize: "var(--space-32)" }}>
-          {t("en", "cafeCatalog.create.success.title")}
+          {t("cafeCatalog.create.success.title")}
         </h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "cafeCatalog.create.success.title")}
-        </p>
-        <p>{t("en", "cafeCatalog.create.success.body")}</p>
+        <p>{t("cafeCatalog.create.success.body")}</p>
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
           <Link href="/console/catalog/cafe-retail" className="btn-primary">
-            {t("en", "cafeCatalog.create.success.backToList")}
+            {t("cafeCatalog.create.success.backToList")}
           </Link>
           <button type="button" className="btn-secondary" onClick={reset}>
-            {t("en", "cafeCatalog.create.success.another")}
+            {t("cafeCatalog.create.success.another")}
           </button>
         </div>
       </div>
@@ -99,12 +97,9 @@ export function CreateCafeItemForm() {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "cafeCatalog.create.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "cafeCatalog.create.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "cafeCatalog.create.title")}
-      </p>
-      <p>{t("en", "cafeCatalog.create.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("cafeCatalog.create.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("cafeCatalog.create.title")}</h1>
+      <p>{t("cafeCatalog.create.subtitle")}</p>
 
       {serverError && (
         <p
@@ -118,7 +113,7 @@ export function CreateCafeItemForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "cafeCatalog.form.error.server")}
+          {t("cafeCatalog.form.error.server")}
         </p>
       )}
 
@@ -127,11 +122,11 @@ export function CreateCafeItemForm() {
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting
-              ? t("en", "cafeCatalog.create.submitting")
-              : t("en", "cafeCatalog.create.submit")}
+              ? t("cafeCatalog.create.submitting")
+              : t("cafeCatalog.create.submit")}
           </button>
           <Link href="/console/catalog/cafe-retail" className="btn-secondary">
-            {t("en", "cafeCatalog.form.cancel")}
+            {t("cafeCatalog.form.cancel")}
           </Link>
         </div>
       </form>

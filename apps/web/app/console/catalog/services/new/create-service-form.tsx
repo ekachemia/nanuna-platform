@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../../../lib/i18n/locale-context";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t } from "../../../../../lib/i18n";
 import {
   apiBase,
   submitCreateService,
@@ -32,6 +32,7 @@ const EMPTY: ServiceFormValues = { name: "", category: "", defaultDurationMin: "
 type Phase = "form" | "created";
 
 export function CreateServiceForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [values, setValues] = useState<ServiceFormValues>(EMPTY);
@@ -78,18 +79,15 @@ export function CreateServiceForm() {
 
   if (phase === "created") {
     return (
-      <div className="card" role="status" aria-label={t("en", "catalog.create.success.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "catalog.create.success.title")}</h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "catalog.create.success.title")}
-        </p>
-        <p>{t("en", "catalog.create.success.body")}</p>
+      <div className="card" role="status" aria-label={t("catalog.create.success.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("catalog.create.success.title")}</h1>
+        <p>{t("catalog.create.success.body")}</p>
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-16)" }}>
           <Link href="/console/catalog/services" className="btn-primary">
-            {t("en", "catalog.create.success.backToList")}
+            {t("catalog.create.success.backToList")}
           </Link>
           <button type="button" className="btn-secondary" onClick={reset}>
-            {t("en", "catalog.create.success.another")}
+            {t("catalog.create.success.another")}
           </button>
         </div>
       </div>
@@ -97,12 +95,9 @@ export function CreateServiceForm() {
   }
 
   return (
-    <div className="card" role="region" aria-label={t("en", "catalog.create.title")}>
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "catalog.create.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "catalog.create.title")}
-      </p>
-      <p>{t("en", "catalog.create.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("catalog.create.title")}>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("catalog.create.title")}</h1>
+      <p>{t("catalog.create.subtitle")}</p>
 
       {serverError && (
         <p
@@ -116,7 +111,7 @@ export function CreateServiceForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "catalog.form.error.server")}
+          {t("catalog.form.error.server")}
         </p>
       )}
 
@@ -124,10 +119,10 @@ export function CreateServiceForm() {
         <ServiceFormFields values={values} errors={errors} ids={ids} onChange={setValues} />
         <div style={{ display: "flex", gap: "var(--space-12)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t("en", "catalog.create.submitting") : t("en", "catalog.create.submit")}
+            {submitting ? t("catalog.create.submitting") : t("catalog.create.submit")}
           </button>
           <Link href="/console/catalog/services" className="btn-secondary">
-            {t("en", "catalog.form.cancel")}
+            {t("catalog.form.cancel")}
           </Link>
         </div>
       </form>

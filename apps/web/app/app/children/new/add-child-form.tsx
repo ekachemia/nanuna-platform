@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../../../lib/auth/authz-fetch";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import { createClient } from "../../../../lib/supabase/client";
 import {
   apiBase,
@@ -56,6 +57,7 @@ const EMPTY: AddChildFormValues = {
 };
 
 export function AddChildForm() {
+  const t = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("form");
   const [created, setCreated] = useState<ChildResponse | null>(null);
@@ -180,12 +182,9 @@ export function AddChildForm() {
   const errorKeys = FIELD_ORDER.filter((k) => errors[k]);
 
   return (
-    <div className="card" role="region" aria-label={t("en", "children.add.title")}>
-      <h1 style={{ margin: 0 }}>{t("en", "children.add.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "children.add.title")}
-      </p>
-      <p>{t("en", "children.add.subtitle")}</p>
+    <div className="card" role="region" aria-label={t("children.add.title")}>
+      <h1 style={{ margin: 0 }}>{t("children.add.title")}</h1>
+      <p>{t("children.add.subtitle")}</p>
 
       {serverError && (
         <p
@@ -199,7 +198,7 @@ export function AddChildForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "children.add.error.server")}
+          {t("children.add.error.server")}
         </p>
       )}
 
@@ -215,7 +214,7 @@ export function AddChildForm() {
           }}
         >
           <strong style={{ color: "var(--color-error)" }}>
-            {t("en", "children.add.errorSummary.heading")}
+            {t("children.add.errorSummary.heading")}
           </strong>
           <ul style={{ margin: "var(--space-8) 0 0", paddingLeft: "var(--space-24)" }}>
             {errorKeys.map((k) => (
@@ -228,7 +227,7 @@ export function AddChildForm() {
                     fieldRefs.current[k]?.focus();
                   }}
                 >
-                  {t("en", errors[k] as MessageKey)}
+                  {t(errors[k] as MessageKey)}
                 </a>
               </li>
             ))}
@@ -239,21 +238,21 @@ export function AddChildForm() {
       <form onSubmit={onSubmit} noValidate>
         <fieldset style={{ border: "none", padding: 0, margin: "0 0 var(--space-24)" }}>
           <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-            {t("en", "children.add.required.heading")}
+            {t("children.add.required.heading")}
           </legend>
 
           <TextField
             id={ids.name}
-            label={t("en", "children.add.name.label")}
+            label={t("children.add.name.label")}
             value={values.name}
-            error={errors.name ? t("en", errors.name) : null}
+            error={errors.name ? t(errors.name) : null}
             maxLength={NAME_MAX}
             inputRef={(el) => (fieldRefs.current.name = el)}
             onChange={(v) => setValues((s) => ({ ...s, name: v }))}
           />
 
           <div className="field">
-            <label htmlFor={ids.dob}>{t("en", "children.add.dob.label")}</label>
+            <label htmlFor={ids.dob}>{t("children.add.dob.label")}</label>
             <input
               id={ids.dob}
               ref={(el) => {
@@ -268,7 +267,7 @@ export function AddChildForm() {
             />
             {errors.dateOfBirth && (
               <span id={`${ids.dob}-err`} role="alert" className="field-error">
-                {t("en", errors.dateOfBirth)}
+                {t(errors.dateOfBirth)}
               </span>
             )}
           </div>
@@ -276,7 +275,7 @@ export function AddChildForm() {
 
         <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
           <legend style={{ fontWeight: 600, color: "var(--color-ink)" }}>
-            {t("en", "children.add.optional.heading")}
+            {t("children.add.optional.heading")}
           </legend>
 
           {/* Sensitivity banner — text + icon, never colour alone (a11y / §M+2). */}
@@ -292,38 +291,38 @@ export function AddChildForm() {
             }}
           >
             <span aria-hidden="true">🔒</span>
-            <span>{t("en", "children.add.sensitivity.banner")}</span>
+            <span>{t("children.add.sensitivity.banner")}</span>
           </p>
 
           <TextAreaField
             id={ids.allergies}
-            label={t("en", "children.add.allergies.label")}
+            label={t("children.add.allergies.label")}
             value={values.allergies}
-            error={errors.allergies ? t("en", errors.allergies) : null}
+            error={errors.allergies ? t(errors.allergies) : null}
             inputRef={(el) => (fieldRefs.current.allergies = el)}
             onChange={(v) => setValues((s) => ({ ...s, allergies: v }))}
           />
           <TextAreaField
             id={ids.medicalNotes}
-            label={t("en", "children.add.medicalNotes.label")}
+            label={t("children.add.medicalNotes.label")}
             value={values.medicalNotes}
-            error={errors.medicalNotes ? t("en", errors.medicalNotes) : null}
+            error={errors.medicalNotes ? t(errors.medicalNotes) : null}
             inputRef={(el) => (fieldRefs.current.medicalNotes = el)}
             onChange={(v) => setValues((s) => ({ ...s, medicalNotes: v }))}
           />
           <TextAreaField
             id={ids.specialNeeds}
-            label={t("en", "children.add.specialNeeds.label")}
+            label={t("children.add.specialNeeds.label")}
             value={values.specialNeeds}
-            error={errors.specialNeeds ? t("en", errors.specialNeeds) : null}
+            error={errors.specialNeeds ? t(errors.specialNeeds) : null}
             inputRef={(el) => (fieldRefs.current.specialNeeds = el)}
             onChange={(v) => setValues((s) => ({ ...s, specialNeeds: v }))}
           />
           <TextAreaField
             id={ids.preferences}
-            label={t("en", "children.add.preferences.label")}
+            label={t("children.add.preferences.label")}
             value={values.preferences}
-            error={errors.preferences ? t("en", errors.preferences) : null}
+            error={errors.preferences ? t(errors.preferences) : null}
             inputRef={(el) => (fieldRefs.current.preferences = el)}
             onChange={(v) => setValues((s) => ({ ...s, preferences: v }))}
           />
@@ -333,10 +332,10 @@ export function AddChildForm() {
 
         <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
           <button type="submit" className="btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t("en", "children.add.saving") : t("en", "children.add.save")}
+            {submitting ? t("children.add.saving") : t("children.add.save")}
           </button>
           <Link href="/app/children" className="btn-secondary">
-            {t("en", "children.add.cancel")}
+            {t("children.add.cancel")}
           </Link>
         </div>
       </form>
@@ -398,7 +397,8 @@ function TextAreaField(props: {
   inputRef: (el: HTMLTextAreaElement | null) => void;
   onChange: (v: string) => void;
 }) {
-  const count = t("en", "children.add.charCount")
+  const t = useT();
+  const count = t("children.add.charCount")
     .replace("{n}", String(props.value.length))
     .replace("{max}", String(FREE_TEXT_MAX));
   return (
@@ -441,18 +441,19 @@ function PhotoControl(props: {
   onPick: (file: File | undefined) => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const inputId = useId();
   const { photo } = props;
   return (
     <div className="field">
-      <label htmlFor={inputId}>{t("en", "children.photo.add")}</label>
+      <label htmlFor={inputId}>{t("children.photo.add")}</label>
       <input
         id={inputId}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         onChange={(e) => props.onPick(e.target.files?.[0])}
       />
-      <span className="field-hint">{t("en", "children.photo.hint")}</span>
+      <span className="field-hint">{t("children.photo.hint")}</span>
 
       {photo.kind !== "none" && (
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-12)" }}>
@@ -460,7 +461,7 @@ function PhotoControl(props: {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photo.previewUrl}
-            alt={t("en", "children.photo.preview")}
+            alt={t("children.photo.preview")}
             style={{
               width: "64px",
               height: "64px",
@@ -470,28 +471,28 @@ function PhotoControl(props: {
             }}
           />
           <button type="button" className="btn-secondary" onClick={props.onRemove}>
-            {t("en", "children.photo.remove")}
+            {t("children.photo.remove")}
           </button>
         </div>
       )}
 
       {photo.kind === "uploading" && (
         <span role="status" className="field-hint">
-          {t("en", "children.photo.uploading")}
+          {t("children.photo.uploading")}
         </span>
       )}
 
       {photo.kind === "failed" && (
         <div role="alert" style={{ color: "var(--color-error)" }}>
           <p style={{ color: "var(--color-error)", margin: "var(--space-8) 0" }}>
-            {t("en", "children.photo.failed")}
+            {t("children.photo.failed")}
           </p>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => props.onPick(photo.file)}
           >
-            {t("en", "children.photo.retry")}
+            {t("children.photo.retry")}
           </button>
         </div>
       )}
@@ -505,12 +506,13 @@ function PhotoControl(props: {
  * sees her own values; empty optionals render "Not provided", never blank gaps.
  */
 export function ChildProfileView(props: { child: ChildResponse; onAddAnother: () => void }) {
+  const t = useT();
   const { child } = props;
-  const np = t("en", "children.view.notProvided");
+  const np = t("children.view.notProvided");
   return (
-    <div className="card" role="region" aria-label={t("en", "children.view.region")}>
+    <div className="card" role="region" aria-label={t("children.view.region")}>
       <p role="status" aria-live="polite" className="pill pill--settled">
-        {t("en", "children.created.toast")}
+        {t("children.created.toast")}
       </p>
 
       <h1 style={{ margin: "var(--space-16) 0 var(--space-4)" }}>{child.name}</h1>
@@ -523,36 +525,36 @@ export function ChildProfileView(props: { child: ChildResponse; onAddAnother: ()
           border: "1px solid var(--color-border)",
           backgroundColor: "var(--color-primary-tint)",
         }}
-        aria-label={t("en", "children.view.sensitive.heading")}
+        aria-label={t("children.view.sensitive.heading")}
       >
         <h2 style={{ display: "flex", gap: "var(--space-8)", fontSize: "18px" }}>
           <span aria-hidden="true">🔒</span>
-          {t("en", "children.view.sensitive.heading")}
+          {t("children.view.sensitive.heading")}
         </h2>
-        <p className="field-hint">{t("en", "children.view.sensitive.note")}</p>
+        <p className="field-hint">{t("children.view.sensitive.note")}</p>
         <dl style={{ margin: 0 }}>
-          <Row label={t("en", "children.add.allergies.label")} value={child.allergies ?? np} />
+          <Row label={t("children.add.allergies.label")} value={child.allergies ?? np} />
           <Row
-            label={t("en", "children.add.medicalNotes.label")}
+            label={t("children.add.medicalNotes.label")}
             value={child.medicalNotes ?? np}
           />
           <Row
-            label={t("en", "children.add.specialNeeds.label")}
+            label={t("children.add.specialNeeds.label")}
             value={child.specialNeeds ?? np}
           />
         </dl>
       </section>
 
       <dl style={{ marginTop: "var(--space-24)" }}>
-        <Row label={t("en", "children.add.preferences.label")} value={child.preferences ?? np} />
+        <Row label={t("children.add.preferences.label")} value={child.preferences ?? np} />
       </dl>
 
       <div style={{ display: "flex", gap: "var(--space-12)", marginTop: "var(--space-24)" }}>
         <Link href="/app/children" className="btn-primary">
-          {t("en", "children.view.backToList")}
+          {t("children.view.backToList")}
         </Link>
         <button type="button" className="btn-secondary" onClick={props.onAddAnother}>
-          {t("en", "children.view.addAnother")}
+          {t("children.view.addAnother")}
         </button>
       </div>
     </div>

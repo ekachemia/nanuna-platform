@@ -14,11 +14,12 @@ test.describe("/403 Forbidden", () => {
     // Labelled region for screen readers (ux.md a11y).
     await expect(page.getByRole("region", { name: /access restricted|წვდომა შეზღუდულია/i })).toBeVisible();
 
-    // Headline (English + Georgian), real heading element.
+    // Headline in the active locale (the suite seeds nanuna_locale=en). The page
+    // now renders a SINGLE locale (PR B runtime-locale sweep) rather than the old
+    // side-by-side English+Georgian pair.
     await expect(
       page.getByRole("heading", { name: "You don't have access to this", level: 1 }),
     ).toBeVisible();
-    await expect(page.getByText("თქვენ არ გაქვთ წვდომა ამ გვერდზე")).toBeVisible();
 
     // Neutral body — does not confirm the resource exists.
     await expect(

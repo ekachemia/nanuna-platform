@@ -1,6 +1,7 @@
 "use client";
 
-import { t } from "../../../../lib/i18n";
+import { type MessageKey } from "../../../../lib/i18n";
+import { useT } from "../../../../lib/i18n/locale-context";
 import {
   CATALOG_ITEM_KINDS,
   type CatalogItemFieldErrors,
@@ -17,7 +18,7 @@ import {
  * a11y: real <label htmlFor>, aria-invalid + aria-describedby on each field.
  */
 
-const KIND_LABEL: Record<CatalogItemKind, Parameters<typeof t>[1]> = {
+const KIND_LABEL: Record<CatalogItemKind, MessageKey> = {
   cafe: "cafeCatalog.kind.cafe",
   retail: "cafeCatalog.kind.retail",
 };
@@ -35,12 +36,13 @@ export function CafeFormFields({
   kindDisabled?: boolean;
   onChange: (next: CatalogItemFormValues) => void;
 }) {
+  const t = useT();
   const set = (patch: Partial<CatalogItemFormValues>) => onChange({ ...values, ...patch });
 
   return (
     <>
       <div className="field">
-        <label htmlFor={ids.kind}>{t("en", "cafeCatalog.form.kind.label")}</label>
+        <label htmlFor={ids.kind}>{t("cafeCatalog.form.kind.label")}</label>
         <select
           id={ids.kind}
           name="kind"
@@ -59,22 +61,22 @@ export function CafeFormFields({
           }}
         >
           {/* Placeholder + ONLY the two valid kinds — invalid is unselectable (EDGE-4). */}
-          <option value="">{t("en", "cafeCatalog.form.kind.placeholder")}</option>
+          <option value="">{t("cafeCatalog.form.kind.placeholder")}</option>
           {CATALOG_ITEM_KINDS.map((k) => (
             <option key={k} value={k}>
-              {t("en", KIND_LABEL[k])}
+              {t(KIND_LABEL[k])}
             </option>
           ))}
         </select>
         {errors.kind && (
           <span id={`${ids.kind}-err`} role="alert" className="field-error">
-            {t("en", errors.kind)}
+            {t(errors.kind)}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor={ids.name}>{t("en", "cafeCatalog.form.name.label")}</label>
+        <label htmlFor={ids.name}>{t("cafeCatalog.form.name.label")}</label>
         <input
           id={ids.name}
           name="name"
@@ -86,13 +88,13 @@ export function CafeFormFields({
         />
         {errors.name && (
           <span id={`${ids.name}-err`} role="alert" className="field-error">
-            {t("en", errors.name)}
+            {t(errors.name)}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor={ids.price}>{t("en", "cafeCatalog.form.price.label")}</label>
+        <label htmlFor={ids.price}>{t("cafeCatalog.form.price.label")}</label>
         <input
           id={ids.price}
           name="priceGel"
@@ -104,11 +106,11 @@ export function CafeFormFields({
           aria-describedby={`${ids.price}-hint${errors.priceGel ? ` ${ids.price}-err` : ""}`}
         />
         <span id={`${ids.price}-hint`} style={{ color: "var(--color-muted)" }}>
-          {t("en", "cafeCatalog.form.price.hint")}
+          {t("cafeCatalog.form.price.hint")}
         </span>
         {errors.priceGel && (
           <span id={`${ids.price}-err`} role="alert" className="field-error">
-            {t("en", errors.priceGel)}
+            {t(errors.priceGel)}
           </span>
         )}
       </div>
