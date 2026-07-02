@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "../../../../lib/i18n";
+import { getLocale } from "../../../../lib/i18n/server";
 import { AddChildForm } from "./add-child-form";
 
 /**
@@ -19,7 +20,7 @@ export default function NewChildPage() {
       }}
     >
       <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/app/children">← {t("en", "children.add.back")}</Link>
+        <Link href="/app/children">← {t(getLocale(), "children.add.back")}</Link>
       </p>
       <AddChildForm />
     </main>
