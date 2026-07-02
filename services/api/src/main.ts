@@ -4,7 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true captures the exact request bytes so the notifications
+  // auth-webhook can HMAC-verify the Supabase signature (us_email_verification).
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   // Global validation: strip unknown props, reject extras.
   app.useGlobalPipes(
