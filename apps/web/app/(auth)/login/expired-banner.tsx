@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { DEFAULT_LOCALE, t } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 
 /**
  * Session-expired banner (us_role_access_control, ux.md "Session-expired /
@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, t } from "../../../lib/i18n";
  * and "expired" — both surface the same neutral banner (no session-state leak).
  */
 export function ExpiredSessionBanner() {
+  const t = useT();
   const params = useSearchParams();
   if (params.get("expired") !== "1") return null;
 
@@ -29,13 +30,7 @@ export function ExpiredSessionBanner() {
       }}
     >
       <p style={{ margin: 0, color: "var(--color-primary-hover)" }}>
-        {t("en", "sessionExpired.banner")}
-      </p>
-      <p
-        lang="ka"
-        style={{ margin: 0, color: "var(--color-primary-hover)" }}
-      >
-        {t(DEFAULT_LOCALE, "sessionExpired.banner")}
+        {t("sessionExpired.banner")}
       </p>
     </div>
   );

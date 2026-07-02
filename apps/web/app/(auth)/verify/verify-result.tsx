@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { DEFAULT_LOCALE, t, type MessageKey } from "../../../lib/i18n";
+import { type MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../lib/i18n/locale-context";
 import { createClient } from "../../../lib/supabase/client";
 import { runVerifyOtp, type VerifyStatus } from "../../../lib/identity/verify-otp";
 import {
@@ -36,6 +37,7 @@ const RESULT_COPY: Record<
 };
 
 export function VerifyResult() {
+  const t = useT();
   const params = useSearchParams();
   const [status, setStatus] = useState<VerifyStatus | null>(null);
 
@@ -60,11 +62,8 @@ export function VerifyResult() {
 
   if (status === null) {
     return (
-      <div className="card" role="status" aria-label={t("en", "verify.region")}>
-        <p style={{ margin: 0 }}>{t("en", "verify.loading")}</p>
-        <p lang="ka" style={{ margin: 0, color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "verify.loading")}
-        </p>
+      <div className="card" role="status" aria-label={t("verify.region")}>
+        <p style={{ margin: 0 }}>{t("verify.loading")}</p>
       </div>
     );
   }
@@ -73,16 +72,13 @@ export function VerifyResult() {
   const success = status === "verified" || status === "already_verified";
 
   return (
-    <div className="card" role="region" aria-label={t("en", "verify.region")}>
+    <div className="card" role="region" aria-label={t("verify.region")}>
       <Heading k={copy.title} success={success} />
-      <p>{t("en", copy.body)}</p>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, copy.body)}
-      </p>
+      <p>{t(copy.body)}</p>
 
       {success ? (
         <Link href="/login" className="btn-primary" style={{ width: "100%" }}>
-          {t("en", "verify.success.login")}
+          {t("verify.success.login")}
         </Link>
       ) : (
         <ResendForm />
@@ -92,6 +88,7 @@ export function VerifyResult() {
 }
 
 function Heading({ k, success }: { k: MessageKey; success: boolean }) {
+  const t = useT();
   return (
     <h1
       tabIndex={-1}
@@ -101,13 +98,14 @@ function Heading({ k, success }: { k: MessageKey; success: boolean }) {
       }}
       ref={(el) => el?.focus()}
     >
-      {t("en", k)}
+      {t(k)}
     </h1>
   );
 }
 
 /** Resend-verification affordance for the expired/invalid result (AC-5 / EDGE-2). */
 function ResendForm() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error" | "empty">("idle");
 
@@ -125,7 +123,7 @@ function ResendForm() {
   return (
     <form onSubmit={onSubmit} noValidate style={{ marginTop: "var(--space-16)" }}>
       <div className="field">
-        <label htmlFor="verify-resend-email">{t("en", "verify.resend.label")}</label>
+        <label htmlFor="verify-resend-email">{t("verify.resend.label")}</label>
         <input
           id="verify-resend-email"
           name="email"
@@ -138,7 +136,7 @@ function ResendForm() {
         />
         {state === "empty" && (
           <span id="verify-resend-err" role="alert" className="field-error">
-            {t("en", "verify.resend.emailRequired")}
+            {t("verify.resend.emailRequired")}
           </span>
         )}
       </div>
@@ -150,17 +148,17 @@ function ResendForm() {
         aria-busy={state === "sending"}
       >
         {state === "sending"
-          ? t("en", "verify.resend.sending")
-          : t("en", "verify.resend.action")}
+          ? t("verify.resend.sending")
+          : t("verify.resend.action")}
       </button>
       {state === "sent" && (
         <p role="status" style={{ marginTop: "var(--space-16)", color: "var(--color-success)" }}>
-          {t("en", "verify.resend.sent")}
+          {t("verify.resend.sent")}
         </p>
       )}
       {state === "error" && (
         <p role="alert" style={{ marginTop: "var(--space-16)", color: "var(--color-error)" }}>
-          {t("en", "verify.resend.error")}
+          {t("verify.resend.error")}
         </p>
       )}
     </form>

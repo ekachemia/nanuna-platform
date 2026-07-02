@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "../../../lib/i18n/locale-context";
 import { useId, useState } from "react";
-import { DEFAULT_LOCALE, t } from "../../../lib/i18n";
 import {
   apiBase,
   normalizeEmail,
@@ -24,6 +24,7 @@ import {
 type Phase = "form" | "sent";
 
 export function ForgotForm() {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("form");
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<
@@ -60,22 +61,16 @@ export function ForgotForm() {
 
   if (phase === "sent") {
     return (
-      <div className="card" role="status" aria-label={t("en", "forgot.sent.title")}>
-        <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "forgot.sent.title")}</h1>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "forgot.sent.title")}
-        </p>
-        <p>{t("en", "forgot.sent.body")}</p>
-        <p lang="ka" style={{ color: "var(--color-muted)" }}>
-          {t(DEFAULT_LOCALE, "forgot.sent.body")}
-        </p>
+      <div className="card" role="status" aria-label={t("forgot.sent.title")}>
+        <h1 style={{ fontSize: "var(--space-32)" }}>{t("forgot.sent.title")}</h1>
+        <p>{t("forgot.sent.body")}</p>
         <p style={{ marginBottom: 0 }}>
           <Link href="/forgot" onClick={() => setPhase("form")}>
-            {t("en", "forgot.sent.retry")}
+            {t("forgot.sent.retry")}
           </Link>
         </p>
         <p style={{ marginBottom: 0 }}>
-          <Link href="/login">{t("en", "forgot.backToLogin")}</Link>
+          <Link href="/login">{t("forgot.backToLogin")}</Link>
         </p>
       </div>
     );
@@ -83,11 +78,8 @@ export function ForgotForm() {
 
   return (
     <div className="card">
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("en", "forgot.title")}</h1>
-      <p lang="ka" style={{ color: "var(--color-muted)" }}>
-        {t(DEFAULT_LOCALE, "forgot.title")}
-      </p>
-      <p>{t("en", "forgot.subtitle")}</p>
+      <h1 style={{ fontSize: "var(--space-32)" }}>{t("forgot.title")}</h1>
+      <p>{t("forgot.subtitle")}</p>
 
       {serverError && (
         <p
@@ -101,13 +93,13 @@ export function ForgotForm() {
             margin: "0 0 var(--space-16)",
           }}
         >
-          {t("en", "forgot.error.server")}
+          {t("forgot.error.server")}
         </p>
       )}
 
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
-          <label htmlFor={emailId}>{t("en", "forgot.email.label")}</label>
+          <label htmlFor={emailId}>{t("forgot.email.label")}</label>
           <input
             id={emailId}
             name="email"
@@ -120,7 +112,7 @@ export function ForgotForm() {
           />
           {emailError && (
             <span id={`${emailId}-err`} role="alert" className="field-error">
-              {t("en", emailError)}
+              {t(emailError)}
             </span>
           )}
         </div>
@@ -131,12 +123,12 @@ export function ForgotForm() {
           disabled={submitting}
           aria-busy={submitting}
         >
-          {submitting ? t("en", "forgot.submitting") : t("en", "forgot.submit")}
+          {submitting ? t("forgot.submitting") : t("forgot.submit")}
         </button>
       </form>
 
       <p style={{ marginTop: "var(--space-24)", marginBottom: 0 }}>
-        <Link href="/login">{t("en", "forgot.backToLogin")}</Link>
+        <Link href="/login">{t("forgot.backToLogin")}</Link>
       </p>
     </div>
   );
