@@ -38,6 +38,7 @@ export interface LineItemDto {
   amountGel: number; // tetri, VAT-inclusive — SNAPSHOTTED at post (D-3)
   voidedAt: string | null;
   voidedBy: string | null;
+  voidReason: string | null; // set on void (us_void_line_item, D-2); null while live
   createdAt: string; // ISO timestamp
 }
 
@@ -75,4 +76,46 @@ export interface ChildcareCustodyReleasedEvent {
 export interface ConsumeChargeResult {
   lineItem: LineItemDto | null;
   created: boolean;
+}
+
+/**
+ * Typed contract for us_void_line_item (see stories/us_void_line_item/tech.md
+ * §Typed Contract Slot).
+ *
+ * POST /v1/billing/line-items/:id/void — reception voids a mistaken/cancelled
+ * charge on an OPEN visit (pre-settlement, D-1). The body carries only the
+ * required reason; the actor (voidedBy) is the session, never the body (§3).
+ */
+
+/**
+ * Void request body. reason is required, trimmed, non-empty — a blank/whitespace
+ * reason is rejected by Zod before any DB work (AC-2, EDGE-3). Bounded to 300
+ * chars to match the line_items description budget.
+ */
+export const VoidLineItemRequest = z.object({
+  reason: z.string().trim().min(1).max(300),
+});
+export type VoidLineItemRequest = z.infer<typeof VoidLineItemRequest>;
+
+/**
+ * Void response. `voided` is true on a real void, false on an idempotent no-op
+ * (the item was already voided — original metadata preserved, no second audit or
+ * event) (AC-5, EDGE-4). `lineItem` is the voided row either way.
+ */
+export interface VoidLineItemResponse {
+  lineItem: LineItemDto;
+  voided: boolean;
+}
+
+/**
+ * billing.line_item.voided — emitted on a REAL void only, never on the idempotent
+ * no-op (AC-5, EDGE-4). Downstream consumers (e.g. tab display refresh) react to
+ * a charge being removed from the tab.
+ */
+export interface BillingLineItemVoidedEvent {
+  type: 'billing.line_item.voided';
+  visitId: string;
+  lineItemId: string;
+  voidedBy: string;
+  reason: string;
 }
