@@ -429,6 +429,48 @@ export const messages = {
     'catalog.edit.success.title': 'სერვისი განახლდა',
     'catalog.edit.success.backToList': 'კატალოგზე დაბრუნება',
 
+    // --- us_open_visit: Today / Arrivals (open-visit action) ---
+    'today.title': 'დღევანდელი მისვლები',
+    'today.subtitle': 'იპოვეთ მისული დედა და გახსენით მისი ვიზიტი.',
+    'today.mother.heading': 'აირჩიეთ დედა',
+    'today.mother.help':
+      'შეიყვანეთ დედის იდენტიფიკატორი (ID) ვიზიტის გასახსნელად. ჯავშანი სავალდებულო არ არის.',
+    'today.mother.label': 'დედის ID',
+    'today.mother.error.required': 'დედის ID სავალდებულოა.',
+    'today.mother.error.invalid': 'შეიყვანეთ სწორი დედის ID.',
+    'today.empty': 'დღეს ჯერ არავინ მისულა. დედა ID-ით მაინც შეგიძლიათ მოძებნოთ.',
+    'today.open.action': 'ვიზიტის გახსნა',
+    'today.open.opening': 'იხსნება…',
+    'today.open.error.unknownMother': 'უცნობი დედა — ეს პირი რეგისტრირებული დედა არ არის.',
+    'today.open.error.server': 'ვიზიტის გახსნა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'today.open.announce': 'ვიზიტი გაიხსნა.',
+
+    // --- us_open_visit: Visit Tab (canonical) — opened-state delta ---
+    'visit.tab.title': 'ვიზიტის ანგარიში',
+    'visit.tab.loading': 'ანგარიში იტვირთება…',
+    'visit.tab.error': 'ანგარიშის ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'visit.tab.retry': 'სცადეთ ხელახლა',
+    'visit.tab.status.open': 'ღია',
+    'visit.tab.status.payment_pending': 'გადახდის მოლოდინში',
+    'visit.tab.status.settled': 'დახურული',
+    'visit.tab.mother': 'დედა',
+    'visit.tab.openedAt': 'გაიხსნა',
+    'visit.tab.openedBy': 'გახსნა',
+    'visit.tab.total.label': 'ჯამი (დღგ-ის ჩათვლით)',
+    'visit.tab.reused.banner': 'ამ დედას უკვე აქვს ღია ვიზიტი — ნაჩვენებია არსებული ანგარიში.',
+    'visit.tab.reused.dismiss': 'დახურვა',
+    'visit.tab.col.item': 'ერთეული',
+    'visit.tab.col.type': 'ტიპი',
+    'visit.tab.col.amount': 'თანხა',
+    'visit.tab.empty': 'ჯერ არცერთი დარიცხვა. სერვისები, ბავშვის მოვლა, კაფე და მაღაზია აქ გამოჩნდება.',
+
+    // --- us_open_visit: mother's own tab (/app/tab) ---
+    'mytab.title': 'ჩემი ანგარიში',
+    'mytab.loading': 'ანგარიში იტვირთება…',
+    'mytab.error': 'ანგარიშის ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    'mytab.retry': 'სცადეთ ხელახლა',
+    'mytab.empty': 'ამჟამად ღია ვიზიტი არ გაქვთ.',
+
     // --- us_providers_rooms: bookable resources console (providers & rooms) ---
     'resources.page.title': 'სპეციალისტები და ოთახები',
     'resources.page.subtitle':
@@ -945,6 +987,48 @@ export const messages = {
     'catalog.create.success.another': 'Add another',
     'catalog.edit.success.title': 'Service updated',
     'catalog.edit.success.backToList': 'Back to catalog',
+
+    // --- us_open_visit: Today / Arrivals (open-visit action) ---
+    'today.title': 'Today / Arrivals',
+    'today.subtitle': 'Find the arriving mother and open her visit.',
+    'today.mother.heading': 'Select a mother',
+    'today.mother.help':
+      "Enter the mother's ID to open her visit. A booking is not required.",
+    'today.mother.label': 'Mother ID',
+    'today.mother.error.required': 'Mother ID is required.',
+    'today.mother.error.invalid': 'Enter a valid mother ID.',
+    'today.empty': 'No arrivals yet today. You can still open a visit for any mother by ID.',
+    'today.open.action': 'Open visit',
+    'today.open.opening': 'Opening…',
+    'today.open.error.unknownMother': 'Unknown mother — this person is not a registered mother.',
+    'today.open.error.server': "Couldn't open the visit. Please try again.",
+    'today.open.announce': 'Visit opened.',
+
+    // --- us_open_visit: Visit Tab (canonical) — opened-state delta ---
+    'visit.tab.title': 'Visit tab',
+    'visit.tab.loading': 'Loading the tab…',
+    'visit.tab.error': "Couldn't load the tab. Please try again.",
+    'visit.tab.retry': 'Try again',
+    'visit.tab.status.open': 'Open',
+    'visit.tab.status.payment_pending': 'Payment pending',
+    'visit.tab.status.settled': 'Settled',
+    'visit.tab.mother': 'Mother',
+    'visit.tab.openedAt': 'Opened',
+    'visit.tab.openedBy': 'Opened by',
+    'visit.tab.total.label': 'Total (VAT incl.)',
+    'visit.tab.reused.banner': 'This mother already has an open visit — showing her existing tab.',
+    'visit.tab.reused.dismiss': 'Dismiss',
+    'visit.tab.col.item': 'Item',
+    'visit.tab.col.type': 'Type',
+    'visit.tab.col.amount': 'Amount',
+    'visit.tab.empty': 'No charges yet. Services, childcare, café and retail will appear here as they accrue.',
+
+    // --- us_open_visit: mother's own tab (/app/tab) ---
+    'mytab.title': 'My tab',
+    'mytab.loading': 'Loading your tab…',
+    'mytab.error': "Couldn't load your tab. Please try again.",
+    'mytab.retry': 'Try again',
+    'mytab.empty': "You don't have an open visit right now.",
 
     // --- us_providers_rooms: bookable resources console (providers & rooms) ---
     'resources.page.title': 'Providers & rooms',
