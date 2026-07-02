@@ -378,6 +378,26 @@ describe('us_walk_in_booking — reception creates a walk-in (service, live DB)'
     expect(created.status).toBe('in_progress');
   }, 30_000);
 
+  it('authz_non_operator_rejected: a mother principal driving createWalkIn ⇒ 403, no row', async () => {
+    // Operator-gated (§3, tech.md): the route is RolesGuard('reception_admin','admin');
+    // the SERVICE also enforces the role as defence-in-depth. A mother (or nanuna) that
+    // reached the service must be rejected 403 and create nothing — this covers the
+    // service's ForbiddenException branch that the RolesGuard-only e2e path never hits.
+    const provider = await seedProvider();
+    const room = await seedRoom();
+    const w = window(0, 60);
+    const motherAsCaller: Principal = { userId: motherId, role: 'mother', motherId };
+    await expect(
+      svc.createWalkIn(
+        req({ providerId: provider, roomId: room, startAt: w.startAt, endAt: w.endAt }),
+        motherAsCaller,
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    const [{ n }] = await sql<{ n: number }[]>`
+      select count(*)::int as n from public.bookings where provider_id = ${provider}`;
+    expect(n).toBe(0);
+  }, 30_000);
+
   it('edge4_lifecycle_supports_booked_then_in_progress: the enum + machine hold', async () => {
     // Default create is in_progress (D-1). This confirms the enum still carries the
     // booked → in_progress path for a pre-arrival pre-create (EDGE-4) without schema change.
