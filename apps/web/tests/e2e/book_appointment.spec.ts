@@ -111,6 +111,39 @@ test.describe("/app/book — mother self-service booking", () => {
     );
   });
 
+  test("ac5_childcare_optional_no_child_gate_anywhere_in_flow", async ({ page }) => {
+    // AC-5 / D-4: booking is NEVER gated on a child profile. A mother with no child
+    // in care completes the whole flow with no "add a child first" interstitial and
+    // never leaves /app/book for a child-profile step. This pins the negative that the
+    // happy path only demonstrates implicitly (charter: "never asked for a child profile").
+    await stubForm(page);
+    await page.route(BOOKINGS, (r: Route, req) => {
+      if (req.method() === "POST") return r.fulfill({ status: 201, json: BOOKING });
+      return r.fulfill({ json: { bookings: [] } });
+    });
+
+    await page.goto("/app/book");
+    // At every step, no child-profile prompt/gate is present.
+    const childGate = page.getByText(/child/i);
+    await expect(page.getByRole("button", { name: "Select" })).toBeVisible();
+    await expect(childGate).toHaveCount(0);
+    await page.getByRole("button", { name: "Select" }).click();
+    await page.getByLabel("Start time").fill(FUTURE_LOCAL);
+    await page.getByLabel("Provider").selectOption(NINO.id);
+    await page.getByLabel("Room").selectOption(ROOM_A.id);
+    await expect(childGate).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Review booking" }).click();
+    await expect(childGate).toHaveCount(0);
+    await page.getByRole("button", { name: "Confirm booking" }).click();
+
+    // Reached the success screen with no child ever specified — the URL stayed on
+    // /app/book throughout (no detour to a child-profile gate).
+    await expect(page.getByRole("heading", { name: "You're booked!", level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/book$/);
+    await expect(childGate).toHaveCount(0);
+  });
+
   test("ac3_chosen_duration_sent_not_catalog_default", async ({ page }) => {
     await stubForm(page);
     let sentBody: { startAt?: string; endAt?: string; motherId?: string } = {};
