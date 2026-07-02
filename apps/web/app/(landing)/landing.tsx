@@ -86,7 +86,7 @@ function LandingNav() {
           type="button"
           onClick={() => go("home")}
           aria-label="Nanuna"
-          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center" }}
+          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", flexShrink: 0 }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -94,7 +94,7 @@ function LandingNav() {
             alt="Nanuna"
             width={44}
             height={44}
-            style={{ display: "block", width: 44, height: 44, borderRadius: "50%", objectFit: "cover" }}
+            style={{ display: "block", width: 44, height: 44, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
           />
         </button>
 
@@ -130,7 +130,7 @@ function LandingNav() {
           <button type="button" className="btn btn-ghost btn-sm land-login">
             {t("landing.nav.login")}
           </button>
-          <button type="button" className="btn btn-primary btn-sm">
+          <button type="button" className="btn btn-primary btn-sm land-join">
             {t("landing.nav.join")}
           </button>
           <button
