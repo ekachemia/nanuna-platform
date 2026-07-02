@@ -3,6 +3,8 @@ import { IdentityModule } from '../identity/identity.module.js';
 import { BillingController } from './billing.controller.js';
 import { BillingService } from './billing.service.js';
 import { BillingEventPublisher } from './billing.events.js';
+import { CatalogController } from './catalog.controller.js';
+import { CatalogService } from './catalog.service.js';
 
 /**
  * billing — the VISIT spine: visits, line items, café/retail catalog, VAT, voids.
@@ -15,7 +17,7 @@ import { BillingEventPublisher } from './billing.events.js';
  */
 @Module({
   imports: [IdentityModule],
-  controllers: [BillingController],
-  providers: [BillingService, BillingEventPublisher],
+  controllers: [BillingController, CatalogController],
+  providers: [BillingService, BillingEventPublisher, CatalogService],
 })
 export class BillingModule {}
