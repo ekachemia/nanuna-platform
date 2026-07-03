@@ -6,8 +6,9 @@ import { LocaleProvider } from "../../lib/i18n/locale-context";
 
 /**
  * Landing page (app/(landing)/landing.tsx): renders the ported hero + sections,
- * flips all copy when the locale changes, and keeps the auth/booking buttons
- * visual-only (no navigation).
+ * flips all copy when the locale changes, wires the auth CTAs (Get started →
+ * /signup, Log in → /login), and keeps the Book CTA a disabled "Coming soon"
+ * button (booking not live yet — no navigation).
  */
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -72,19 +73,29 @@ describe("Landing", () => {
     ).toContain("Self-care for moms.");
   });
 
-  it("keeps auth/booking CTAs visual-only (type=button, no links)", () => {
+  it("wires auth CTAs to /signup and /login", () => {
     renderLanding("en");
-    // "Join us!" and "Book my treat" must be non-navigating buttons.
-    const join = screen.getByRole("button", { name: /Join us/i });
-    expect(join.getAttribute("type")).toBe("button");
-    // At least one "Book my treat" CTA, and it's a button (not an anchor).
-    const book = screen.getAllByRole("button", { name: /Book my treat/i });
-    expect(book.length).toBeGreaterThan(0);
-    book.forEach((b) => expect(b.tagName).toBe("BUTTON"));
-    // No link points at /login, /signup, or /book.
+    // "Get started" CTAs (nav + childcare band) navigate to /signup.
+    const getStarted = screen.getAllByRole("link", { name: /Get started/i });
+    expect(getStarted.length).toBeGreaterThan(0);
+    getStarted.forEach((l) => expect(l.getAttribute("href")).toBe("/signup"));
+    // "Log in" navigates to /login.
+    const login = screen.getAllByRole("link", { name: /Log in/i });
+    expect(login.length).toBeGreaterThan(0);
+    login.forEach((l) => expect(l.getAttribute("href")).toBe("/login"));
+  });
+
+  it("keeps the Book CTA a disabled, non-navigating 'Coming soon' button", () => {
+    renderLanding("en");
+    const comingSoon = screen.getAllByRole("button", { name: /Coming soon/i });
+    expect(comingSoon.length).toBeGreaterThan(0);
+    comingSoon.forEach((b) => {
+      expect(b.tagName).toBe("BUTTON");
+      expect(b.hasAttribute("disabled")).toBe(true);
+    });
+    // Book must never link to /book.
     for (const a of Array.from(document.querySelectorAll("a"))) {
-      const href = a.getAttribute("href") ?? "";
-      expect(["/login", "/signup", "/book"]).not.toContain(href);
+      expect(a.getAttribute("href")).not.toBe("/book");
     }
   });
 
