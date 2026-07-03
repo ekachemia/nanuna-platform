@@ -246,7 +246,8 @@ img {
   font-weight: 500;
   color: var(--color-body);
 }
-.field input {
+.field input,
+.field textarea {
   padding: var(--space-12) var(--space-16);
   font-family: var(--font-body);
   font-size: 15px;
@@ -255,13 +256,18 @@ img {
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
 }
-.field input:focus-visible {
+.field textarea {
+  resize: vertical;
+}
+.field input:focus-visible,
+.field textarea:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 1px;
   border-color: var(--color-primary);
 }
 /* Invalid input (aria-invalid set by the field component). */
-.field input[aria-invalid="true"] {
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--color-error);
 }
 
