@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useT } from "../../lib/i18n/locale-context";
-import { HERO_IMAGE, CHILDCARE_IMAGE } from "../../lib/home-images";
+import { HERO_IMAGE, CHILDCARE_IMAGE, ABOUT_IMAGE } from "../../lib/home-images";
 import { Sticker, Squiggle, Confetti } from "./landing-ui";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
@@ -375,7 +375,7 @@ export function Landing() {
               <div style={{ position: "absolute", width: "min(340px, 82%)", aspectRatio: "1", background: "var(--peach)", borderRadius: "var(--blob)", top: 8, transform: "rotate(-6deg)" }} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={CHILDCARE_IMAGE}
+                src={ABOUT_IMAGE}
                 alt={t("landing.about.imgAlt")}
                 style={{ position: "relative", width: "min(340px, 80%)", aspectRatio: "1", borderRadius: "var(--blob2)", objectFit: "cover", boxShadow: "var(--shadow-card)" }}
               />
