@@ -21,5 +21,8 @@ import { LineItemsService } from './line-items.service.js';
   imports: [IdentityModule],
   controllers: [BillingController, CatalogController, LineItemsController],
   providers: [BillingService, BillingEventPublisher, CatalogService, LineItemsService],
+  // us_childcare_metering: childcare consumes LineItemsService to post the
+  // childcare LINE_ITEM (billing owns LINE_ITEMS; childcare is the producer, D-3).
+  exports: [LineItemsService],
 })
 export class BillingModule {}
