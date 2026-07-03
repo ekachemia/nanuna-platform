@@ -728,7 +728,7 @@ export const messages = {
     'landing.nav.about': 'ჩვენ შესახებ',
     'landing.nav.contact': 'კონტაქტი',
     'landing.nav.login': 'შესვლა',
-    'landing.nav.join': 'შემოგვიერთდი!',
+    'landing.nav.join': 'დაწყება',
     'landing.nav.menu': 'მენიუ',
     // hero
     'landing.hero.badge': '✿ სალონი დედებისთვის',
@@ -737,7 +737,7 @@ export const messages = {
     'landing.hero.t2': 'ნანუნები ეფოფინებიან',
     'landing.hero.sub':
       'თმა, ფრჩხილები და სახის მოვლა თბილ, ლამაზ სივრცეში — სანამ ჩვენი მზრუნველი ძიძა შენს პატარებს გაართობს. ბარში კი გემრიელი სასმელით დაისვენე.',
-    'landing.hero.book': 'დაჯავშნე ვიზიტი',
+    'landing.hero.book': 'მალე',
     'landing.hero.rating': 'დედებს უყვართ',
     'landing.sticker.nanny': 'ძიძა ადგილზეა',
     'landing.sticker.slots': 'დღეს: 4 თავისუფალი დრო!',
@@ -865,6 +865,112 @@ export const messages = {
     'bookings.status.done': 'დასრულებული',
     'bookings.status.cancelled': 'გაუქმებული',
     'bookings.status.no_show': 'არ გამოცხადდა',
+
+    // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
+    'walkin.title': 'ახალი ვიზიტი (walk-in)',
+    'walkin.subtitle': 'შექმენით მისვლისთანავე ვიზიტი მოსულ დედას.',
+    'walkin.loading': 'იტვირთება…',
+    'walkin.error': 'ჩატვირთვა ვერ მოხერხდა.',
+    'walkin.retry': 'სცადეთ ხელახლა',
+    // Mother (server-validated as role=mother; no search in contract — id confirmed)
+    'walkin.mother.heading': 'დედა',
+    'walkin.mother.label': 'დედის იდენტიფიკატორი',
+    'walkin.mother.help': 'დაადასტურეთ მოსული დედის იდენტიფიკატორი.',
+    'walkin.mother.error.required': 'აირჩიეთ დედა.',
+    'walkin.mother.error.invalid': 'შეიყვანეთ სწორი იდენტიფიკატორი.',
+    // Service (active only)
+    'walkin.service.label': 'სერვისი',
+    'walkin.service.placeholder': 'აირჩიეთ სერვისი',
+    'walkin.service.empty': 'აქტიური სერვისი არ არის.',
+    // Window (start = now, D-2/AC-4; no lead/horizon)
+    'walkin.window.starts': 'დაწყება (ახლა)',
+    'walkin.duration.label': 'ხანგრძლივობა (წუთი)',
+    'walkin.duration.hint': 'შემოთავაზებული {n} წთ — საჭიროებისამებრ შეცვალეთ',
+    'walkin.window.error.durationInvalid': 'ხანგრძლივობა უნდა იყოს დადებითი.',
+    // Provider / Room pickers (active only; Free/Busy visibility EDGE-2)
+    'walkin.provider.label': 'სპეციალისტი',
+    'walkin.provider.placeholder': 'აირჩიეთ სპეციალისტი',
+    'walkin.room.label': 'ოთახი',
+    'walkin.room.placeholder': 'აირჩიეთ ოთახი',
+    'walkin.availability.title': 'ახლა თავისუფალი',
+    'walkin.availability.free': 'თავისუფალი',
+    'walkin.availability.busy': 'დაკავებული',
+    'walkin.availability.noProviders':
+      'ამ მომენტში თავისუფალი სპეციალისტი არ არის — აირჩიეთ სხვა დრო ან დაელოდეთ.',
+    'walkin.availability.noRooms':
+      'ამ მომენტში თავისუფალი ოთახი არ არის — აირჩიეთ სხვა დრო ან დაელოდეთ.',
+    // Footer actions
+    'walkin.cancel': 'გაუქმება',
+    'walkin.submit': 'შექმნა',
+    'walkin.submitting': 'მიმდინარეობს…',
+    'walkin.submit.error': 'შექმნა ვერ მოხერხდა.',
+    // Resource-busy notice (§M+3.1 / AC-2 / EDGE-1 — recoverable)
+    'walkin.busy.title': 'ეს რესურსი დაკავებულია',
+    'walkin.busy.body':
+      'ეს სპეციალისტი ან ოთახი ახლახან დაიკავეს გადაფარულ დროზე. აირჩიეთ სხვა — ჩანაწერი არ შექმნილა.',
+    'walkin.busy.retry': 'აირჩიე სხვა',
+    // Inactive resource (EDGE-3) reached via a stale form
+    'walkin.inactive':
+      'ეს რესურსი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა.',
+    // Confirmed (D-1 — status in_progress)
+    'walkin.confirmed.title': 'Walk-in შეიქმნა',
+    'walkin.confirmed.announce': 'Walk-in შეიქმნა.',
+    'walkin.confirmed.status': 'სტატუსი',
+    'walkin.confirmed.statusInProgress': 'მიმდინარე',
+    'walkin.confirmed.service': 'სერვისი',
+    'walkin.confirmed.provider': 'სპეციალისტი',
+    'walkin.confirmed.room': 'ოთახი',
+    'walkin.confirmed.another': 'კიდევ ერთი walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.subtitle': 'ამჟამად თქვენზე მიბმული ბავშვები.',
+    'caregiver.dashboard.region': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.loading': 'იტვირთება…',
+    'caregiver.dashboard.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.dashboard.retry': 'ხელახლა ცდა',
+    'caregiver.dashboard.inCareSince': 'მოვლაშია {time}-დან',
+    'caregiver.dashboard.age': '{n} წლის',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'ამჟამად ბავშვები არ გყავთ მოვლაში',
+    'caregiver.empty.body':
+      'როცა ბავშვს მიიღებენ და თქვენ მოგანდობენ, ის აქ გამოჩნდება.',
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'ალერგია',
+    'caregiver.badge.medical': 'სამედიცინო',
+    'caregiver.badge.specialNeeds': 'სპეციალური საჭიროება',
+    // Care card (AC-2)
+    'caregiver.card.region': 'ბავშვის მოვლის ბარათი',
+    'caregiver.card.loading': 'იტვირთება…',
+    'caregiver.card.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.card.retry': 'ხელახლა ცდა',
+    'caregiver.card.back': 'დაბრუნება',
+    'caregiver.card.allergies': 'ალერგია',
+    'caregiver.card.medicalNotes': 'სამედიცინო ჩანაწერები',
+    'caregiver.card.specialNeeds': 'სპეციალური საჭიროებები',
+    'caregiver.card.preferences': 'პრეფერენციები',
+    'caregiver.card.allergies.none': 'ალერგია არ არის მითითებული',
+    'caregiver.card.medicalNotes.none': 'სამედიცინო ჩანაწერი არ არის',
+    'caregiver.card.specialNeeds.none': 'სპეციალური საჭიროება არ არის მითითებული',
+    'caregiver.card.preferences.none': 'პრეფერენცია არ არის მითითებული',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'ეს ბავშვი აღარ არის თქვენს მოვლაში',
+    'caregiver.card.notYours.body':
+      'ამ ბავშვზე წვდომა თქვენ არ გაქვთ. დაბრუნდით თქვენს ბავშვების სიაზე.',
+    'caregiver.card.notYours.back': 'დაფაზე დაბრუნება',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'აქტივობის ჩაწერა',
+    'caregiver.activity.label': 'ჩანაწერი',
+    'caregiver.activity.placeholder': 'დაამატეთ ჩანაწერი (მაგ. ჭამა, ძილი, თამაში)',
+    'caregiver.activity.save': 'შენახვა',
+    'caregiver.activity.saving': 'ინახება…',
+    'caregiver.activity.saved': 'ჩანაწერი შენახულია',
+    'caregiver.activity.error.empty': 'შენახვამდე დაამატეთ ჩანაწერი',
+    'caregiver.activity.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'ბოლო ჩანაწერები',
+    'caregiver.activity.recent.empty': 'ჯერ არცერთი აქტივობა არ არის ჩაწერილი',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -1570,7 +1676,7 @@ export const messages = {
     'landing.nav.about': 'About',
     'landing.nav.contact': 'Contact',
     'landing.nav.login': 'Log in',
-    'landing.nav.join': 'Join us!',
+    'landing.nav.join': 'Get started',
     'landing.nav.menu': 'Menu',
     // hero
     'landing.hero.badge': '✿ a salon made for mamas',
@@ -1579,7 +1685,7 @@ export const messages = {
     'landing.hero.t2': 'for little ones.',
     'landing.hero.sub':
       'Hair, nails & facials in a warm, beautiful space — while our lovely on-site nanny keeps your little ones busy and giggling. Sip something nice from the bar, too.',
-    'landing.hero.book': 'Book my treat',
+    'landing.hero.book': 'Coming soon',
     'landing.hero.rating': 'moms love it',
     'landing.sticker.nanny': 'nanny on-site',
     'landing.sticker.slots': 'today: 4 slots!',
@@ -1627,7 +1733,7 @@ export const messages = {
     // footer
     'landing.foot.title': 'Come to Nanuna',
     'landing.foot.sub': 'Join Nanuna and book your first visit today.',
-    'landing.foot.cta': 'Create your account',
+    'landing.foot.cta': 'Create account',
     'landing.foot.copy': '© 2026 Nanuna · A salon made for mothers',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select
@@ -1706,6 +1812,110 @@ export const messages = {
     'bookings.status.done': 'Done',
     'bookings.status.cancelled': 'Cancelled',
     'bookings.status.no_show': 'No show',
+
+    // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
+    'walkin.title': 'New walk-in',
+    'walkin.subtitle': 'Create an on-arrival visit for a mother at the desk.',
+    'walkin.loading': 'Loading…',
+    'walkin.error': "Couldn't load.",
+    'walkin.retry': 'Try again',
+    // Mother
+    'walkin.mother.heading': 'Mother',
+    'walkin.mother.label': 'Mother ID',
+    'walkin.mother.help': 'Confirm the arriving mother’s ID.',
+    'walkin.mother.error.required': 'Select the mother.',
+    'walkin.mother.error.invalid': 'Enter a valid ID.',
+    // Service
+    'walkin.service.label': 'Service',
+    'walkin.service.placeholder': 'Select a service',
+    'walkin.service.empty': 'No active services to book.',
+    // Window
+    'walkin.window.starts': 'Starts (now)',
+    'walkin.duration.label': 'Duration (minutes)',
+    'walkin.duration.hint': 'Suggested {n} min — adjust as needed',
+    'walkin.window.error.durationInvalid': 'Duration must be positive.',
+    // Provider / Room
+    'walkin.provider.label': 'Provider',
+    'walkin.provider.placeholder': 'Select a provider',
+    'walkin.room.label': 'Room',
+    'walkin.room.placeholder': 'Select a room',
+    'walkin.availability.title': 'Free right now',
+    'walkin.availability.free': 'Free',
+    'walkin.availability.busy': 'Busy',
+    'walkin.availability.noProviders':
+      'No free providers right now — pick another window or wait.',
+    'walkin.availability.noRooms': 'No free rooms right now — pick another window or wait.',
+    // Footer actions
+    'walkin.cancel': 'Cancel',
+    'walkin.submit': 'Create walk-in',
+    'walkin.submitting': 'Creating…',
+    'walkin.submit.error': "Couldn't create walk-in.",
+    // Resource-busy notice (§M+3.1 / AC-2 / EDGE-1 — recoverable)
+    'walkin.busy.title': 'That resource is busy',
+    'walkin.busy.body':
+      'This provider or room was just booked for an overlapping time. Pick another — nothing was created.',
+    'walkin.busy.retry': 'Pick another',
+    // Inactive resource (EDGE-3)
+    'walkin.inactive': 'That resource is no longer available. Pick another.',
+    // Confirmed (D-1 — status in_progress)
+    'walkin.confirmed.title': 'Walk-in created',
+    'walkin.confirmed.announce': 'Walk-in created.',
+    'walkin.confirmed.status': 'Status',
+    'walkin.confirmed.statusInProgress': 'In progress',
+    'walkin.confirmed.service': 'Service',
+    'walkin.confirmed.provider': 'Provider',
+    'walkin.confirmed.room': 'Room',
+    'walkin.confirmed.another': 'Another walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'My children in care',
+    'caregiver.dashboard.subtitle': 'The children currently assigned to you.',
+    'caregiver.dashboard.region': 'My children in care',
+    'caregiver.dashboard.loading': 'Loading…',
+    'caregiver.dashboard.error': "Couldn't load your children.",
+    'caregiver.dashboard.retry': 'Try again',
+    'caregiver.dashboard.inCareSince': 'In care since {time}',
+    'caregiver.dashboard.age': '{n} yrs',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'No children in your care right now',
+    'caregiver.empty.body':
+      "When a child is checked in and assigned to you, they'll appear here.",
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'Allergy',
+    'caregiver.badge.medical': 'Medical',
+    'caregiver.badge.specialNeeds': 'Special needs',
+    // Care card (AC-2)
+    'caregiver.card.region': 'Child care card',
+    'caregiver.card.loading': 'Loading…',
+    'caregiver.card.error': "Couldn't load this child.",
+    'caregiver.card.retry': 'Try again',
+    'caregiver.card.back': 'Back',
+    'caregiver.card.allergies': 'Allergies',
+    'caregiver.card.medicalNotes': 'Medical notes',
+    'caregiver.card.specialNeeds': 'Special needs',
+    'caregiver.card.preferences': 'Preferences',
+    'caregiver.card.allergies.none': 'No allergies recorded',
+    'caregiver.card.medicalNotes.none': 'No medical notes',
+    'caregiver.card.specialNeeds.none': 'No special needs recorded',
+    'caregiver.card.preferences.none': 'No preferences recorded',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'This child is no longer in your care',
+    'caregiver.card.notYours.body':
+      "You don't have access to this child. Return to your dashboard.",
+    'caregiver.card.notYours.back': 'Back to dashboard',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'Log activity',
+    'caregiver.activity.label': 'Note',
+    'caregiver.activity.placeholder': 'Add a note (e.g. fed, napped, played)',
+    'caregiver.activity.save': 'Save',
+    'caregiver.activity.saving': 'Saving…',
+    'caregiver.activity.saved': 'Activity saved',
+    'caregiver.activity.error.empty': 'Add a note before saving',
+    'caregiver.activity.error.server': "Couldn't save. Please try again.",
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'Recent activity',
+    'caregiver.activity.recent.empty': 'No activity logged yet',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

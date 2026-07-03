@@ -1,5 +1,5 @@
 import { createPublicKey, createVerify, type KeyObject } from 'node:crypto';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import type { AppRole, Principal } from './principal.js';
 
 interface Jwk {
@@ -47,9 +47,9 @@ export class JwtVerifier {
   private cacheExpiry = 0;
 
   constructor(
-    private readonly jwksUrl = process.env.SUPABASE_JWKS_URL,
+    @Optional() private readonly jwksUrl = process.env.SUPABASE_JWKS_URL,
     /** clock skew leeway, seconds */
-    private readonly leewaySec = 0,
+    @Optional() private readonly leewaySec = 0,
   ) {}
 
   /** Verify a raw token and return the resolved {@link Principal}. Throws on any failure. */

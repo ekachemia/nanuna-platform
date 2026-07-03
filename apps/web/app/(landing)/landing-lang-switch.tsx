@@ -50,11 +50,14 @@ export function LandingLangSwitch() {
               background: active ? "var(--green)" : "transparent",
               color: active ? "#fff" : "var(--ink-soft)",
               borderRadius: 999,
-              padding: "7px 14px",
+              padding: "7px 12px",
+              minWidth: 46,
+              textAlign: "center",
               fontWeight: 700,
               fontSize: 13,
+              lineHeight: 1.2,
               cursor: active ? "default" : "pointer",
-              transition: "all .15s",
+              transition: "color .15s, background .15s",
             }}
           >
             {LABELS[option]}
