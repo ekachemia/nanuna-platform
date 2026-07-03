@@ -63,9 +63,15 @@ export const lineItems = pgTable(
      * (price * quantity), SNAPSHOTTED at post (D-3). CHECK > 0.
      */
     amountGel: bigint('amount_gel', { mode: 'number' }).notNull(),
-    /** set by us_void_line_item (sibling story). */
+    /** set by us_void_line_item — the pre-settlement soft-void mark (D-2). */
     voidedAt: timestamp('voided_at', { withTimezone: true }),
     voidedBy: uuid('voided_by').references(() => users.id),
+    /**
+     * required reason captured at void time (us_void_line_item, §M+2 audit "why").
+     * NULL while the row is a live charge; a voided row always carries one (DB
+     * CHECK line_items_void_reason_ck + Zod non-empty gate). See migration 0019.
+     */
+    voidReason: text('void_reason'),
     /** operator who posted (session id); null for system-posted event charges. */
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
