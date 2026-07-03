@@ -183,6 +183,37 @@ test.describe("/console/bookings/new — reception walk-in", () => {
     await expect(page.getByRole("button", { name: "Create walk-in" })).toBeDisabled();
   });
 
+  test("edge2_no_free_room_blocks_creation", async ({ page }) => {
+    // Symmetric EDGE-2 branch — no free ROOM (distinct code path + i18n key from the
+    // no-providers case). "every room busy" must also block creation.
+    await page.route(SERVICES, (r: Route) => r.fulfill({ json: { services: [HAIRCUT] } }));
+    await page.route(PROVIDERS, (r: Route) => r.fulfill({ json: { providers: [NINO] } }));
+    await page.route(ROOMS, (r: Route) => r.fulfill({ json: { rooms: [] } })); // EDGE-2
+
+    await page.goto("/console/bookings/new");
+    await expect(
+      page.getByText("No free rooms right now — pick another window or wait."),
+    ).toBeVisible();
+    // Create is unsatisfiable until a free room exists (EDGE-2).
+    await expect(page.getByRole("button", { name: "Create walk-in" })).toBeDisabled();
+  });
+
+  test("operator_only_route_guard_403_redirects_to_403", async ({ page }) => {
+    // Operator-only route guard: a non-operator loading /console/bookings/new gets a
+    // 403 {forbidden} on the active-set reads → authzFetch bounces to /403 before any
+    // form renders. The backend RolesGuard + RLS are authoritative; this is the UI gate
+    // (tech.md threat model). Nothing is painted on denial.
+    await page.route(SERVICES, (r: Route) => r.fulfill({ status: 403, json: { status: "forbidden" } }));
+    await page.route(PROVIDERS, (r: Route) => r.fulfill({ status: 403, json: { status: "forbidden" } }));
+    await page.route(ROOMS, (r: Route) => r.fulfill({ status: 403, json: { status: "forbidden" } }));
+
+    await page.goto("/console/bookings/new");
+    await expect(page).toHaveURL(/\/403$/);
+    // The form never rendered — no walk-in heading, no create button.
+    await expect(page.getByRole("heading", { name: "New walk-in", level: 1 })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Create walk-in" })).toHaveCount(0);
+  });
+
   test("loading_then_form_and_error_retry", async ({ page }) => {
     // First load: services error → error state + retry (required UI state).
     await page.route(SERVICES, (r: Route) => r.fulfill({ status: 500, json: { message: "boom" } }));
