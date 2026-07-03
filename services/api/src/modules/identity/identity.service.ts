@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/client.js';
@@ -64,7 +64,7 @@ export class IdentityService {
   constructor(
     @Inject(DB) private readonly db: Database,
     @Inject(SUPABASE_ADMIN) private readonly supabase: SupabaseClient,
-    anonFactory?: () => SupabaseClient,
+    @Optional() anonFactory?: () => SupabaseClient,
   ) {
     this.anonFactory =
       anonFactory ??

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useT } from "../../lib/i18n/locale-context";
-import { HERO_IMAGE, CHILDCARE_IMAGE } from "../../lib/home-images";
-import { Logo, Sticker, Squiggle, Confetti } from "./landing-ui";
+import { HERO_IMAGE, CHILDCARE_IMAGE, ABOUT_IMAGE } from "../../lib/home-images";
+import { Sticker, Squiggle, Confetti } from "./landing-ui";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
   IconArrow,
@@ -64,8 +65,10 @@ function LandingNav() {
   return (
     <header
       style={{
-        position: "sticky",
+        position: "fixed",
         top: 0,
+        left: 0,
+        right: 0,
         zIndex: 120,
         background: "rgba(255,246,241,0.9)",
         backdropFilter: "blur(10px)",
@@ -74,22 +77,28 @@ function LandingNav() {
     >
       <div
         style={{
-          maxWidth: 1180,
-          margin: "0 auto",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          padding: "12px 22px",
+          padding: "8px 32px",
         }}
       >
         <button
           type="button"
           onClick={() => go("home")}
           aria-label="Nanuna"
-          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer" }}
+          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", flexShrink: 0 }}
         >
-          <Logo size={24} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.jpeg"
+            alt="Nanuna"
+            width={44}
+            height={44}
+            style={{ display: "block", width: 44, height: 44, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+          />
         </button>
 
         {/* center links — desktop (shown ≥820px via .land-links) */}
@@ -105,9 +114,10 @@ function LandingNav() {
                 background: "transparent",
                 color: "var(--ink-soft)",
                 borderRadius: 999,
-                padding: "9px 16px",
+                padding: "9px 14px",
                 fontWeight: 700,
-                fontSize: 15,
+                fontSize: 14.5,
+                whiteSpace: "nowrap",
                 cursor: "pointer",
               }}
             >
@@ -120,12 +130,12 @@ function LandingNav() {
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <LandingLangSwitch />
           {/* Visual-only: does not navigate (auth design pending). */}
-          <button type="button" className="btn btn-ghost btn-sm land-login">
+          <Link href="/login" className="btn btn-ghost btn-sm land-login">
             {t("landing.nav.login")}
-          </button>
-          <button type="button" className="btn btn-primary btn-sm">
+          </Link>
+          <Link href="/signup" className="btn btn-primary btn-sm land-join">
             {t("landing.nav.join")}
-          </button>
+          </Link>
           <button
             type="button"
             className="land-burger"
@@ -182,15 +192,22 @@ function LandingNav() {
               {l.label}
             </button>
           ))}
-          {/* Visual-only: does not navigate (auth design pending). */}
-          <button
-            type="button"
-            className="btn btn-ghost btn-block"
+          <Link
+            href="/signup"
+            className="btn btn-primary btn-block"
             style={{ marginTop: 14 }}
             onClick={() => setOpen(false)}
           >
+            {t("landing.nav.join")}
+          </Link>
+          <Link
+            href="/login"
+            className="btn btn-ghost btn-block"
+            style={{ marginTop: 10 }}
+            onClick={() => setOpen(false)}
+          >
             {t("landing.nav.login")}
-          </button>
+          </Link>
         </div>
       )}
     </header>
@@ -211,7 +228,7 @@ export function Landing() {
     <div className="landing" style={{ position: "relative", overflow: "hidden", minHeight: "100vh", background: "var(--bg)" }}>
       <LandingNav />
 
-      <div style={{ position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "relative", overflow: "hidden", paddingTop: 64 }}>
         <Confetti
           dots={[
             { t: 90, l: "8%", c: "var(--gold)", s: 14 },
@@ -228,7 +245,7 @@ export function Landing() {
               <Sticker rotate={-5} bg="var(--gold)" style={{ marginBottom: 18, color: "#fff" }}>
                 {t("landing.hero.badge")}
               </Sticker>
-              <h1 className="f-display" style={{ fontSize: "clamp(34px, 6vw, 60px)", fontWeight: 700, lineHeight: 1.06, margin: "0 0 14px", letterSpacing: "-0.02em", color: "var(--ink)" }}>
+              <h1 className="f-display" style={{ fontSize: "clamp(27px, 3.8vw, 40px)", fontWeight: 700, lineHeight: 1.12, margin: "0 0 14px", letterSpacing: "-0.01em", color: "var(--ink)" }}>
                 {t("landing.hero.t1")}
                 <br />
                 <span className="mark">
@@ -239,13 +256,13 @@ export function Landing() {
               <div style={{ margin: "6px 0 20px" }}>
                 <Squiggle w={230} color="var(--green)" />
               </div>
-              <p style={{ fontSize: 18, lineHeight: 1.6, color: "var(--ink-soft)", maxWidth: 460, margin: "0 0 28px" }}>
+              <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--ink-soft)", maxWidth: 460, margin: "0 0 28px" }}>
                 {t("landing.hero.sub")}
               </p>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
                 {/* Visual-only: does not navigate (booking design pending). */}
-                <button type="button" className="btn btn-primary btn-lg">
-                  {t("landing.hero.book")} <IconArrow size={20} />
+                <button type="button" className="btn btn-primary btn-lg" disabled aria-disabled="true" style={{ opacity: 0.6, cursor: "default" }}>
+                  {t("landing.hero.book")}
                 </button>
                 <span className="f-display" style={{ fontWeight: 700, color: "var(--gold)", fontSize: 15 }}>
                   ★★★★★ <span style={{ color: "var(--ink-soft)" }}>{t("landing.hero.rating")}</span>
@@ -278,7 +295,7 @@ export function Landing() {
         <section id="services" style={{ position: "relative", maxWidth: 1180, margin: "0 auto", padding: "18px 22px 48px", scrollMarginTop: 70 }}>
           <div style={{ textAlign: "center", marginBottom: 26 }}>
             <div className="h-eyebrow" style={{ marginBottom: 6 }}>{t("landing.services.eyebrow")}</div>
-            <h2 className="f-display" style={{ fontSize: "clamp(26px, 4.4vw, 40px)", fontWeight: 700, margin: 0, color: "var(--ink)" }}>
+            <h2 className="f-display" style={{ fontSize: "clamp(21px, 2.8vw, 30px)", fontWeight: 700, margin: 0, color: "var(--ink)" }}>
               {t("landing.services.title")}
             </h2>
           </div>
@@ -290,7 +307,7 @@ export function Landing() {
                   <div style={{ width: 66, height: 66, borderRadius: "var(--blob)", background: s.color, color: "#fff", display: "grid", placeItems: "center", margin: "0 auto 12px" }}>
                     <I size={30} />
                   </div>
-                  <div className="f-display" style={{ fontSize: 19, fontWeight: 700, color: "var(--ink)" }}>{s.label}</div>
+                  <div className="f-display" style={{ fontSize: 17, fontWeight: 700, color: "var(--ink)" }}>{s.label}</div>
                   <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 3, lineHeight: 1.4 }}>{s.blurb}</div>
                 </div>
               );
@@ -315,16 +332,16 @@ export function Landing() {
               </div>
               <div>
                 <div className="h-eyebrow" style={{ marginBottom: 8 }}>{t("landing.care.eyebrow")}</div>
-                <h2 className="f-display" style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 700, margin: "0 0 14px", lineHeight: 1.08, color: "var(--ink)" }}>
+                <h2 className="f-display" style={{ fontSize: "clamp(22px, 3.2vw, 32px)", fontWeight: 700, margin: "0 0 14px", lineHeight: 1.12, color: "var(--ink)" }}>
                   {t("landing.care.title")}
                 </h2>
                 <p style={{ fontSize: 17, lineHeight: 1.6, color: "var(--ink-soft)", margin: "0 0 22px", maxWidth: 460 }}>
                   {t("landing.care.body")}
                 </p>
                 {/* Visual-only: does not navigate. */}
-                <button type="button" className="btn btn-primary">
+                <Link href="/signup" className="btn btn-primary">
                   {t("landing.care.cta")} <IconArrow size={18} />
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -335,7 +352,7 @@ export function Landing() {
           <div className="about-grid" style={{ display: "grid", gap: 36, alignItems: "center" }}>
             <div>
               <div className="h-eyebrow" style={{ marginBottom: 8 }}>{t("landing.about.eyebrow")}</div>
-              <h2 className="f-display" style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 700, margin: "0 0 16px", lineHeight: 1.08, color: "var(--ink)" }}>
+              <h2 className="f-display" style={{ fontSize: "clamp(22px, 3.2vw, 32px)", fontWeight: 700, margin: "0 0 16px", lineHeight: 1.12, color: "var(--ink)" }}>
                 {t("landing.about.title")}
               </h2>
               <p style={{ fontSize: 17, lineHeight: 1.65, color: "var(--ink-soft)", margin: "0 0 22px", maxWidth: 500 }}>
@@ -358,7 +375,7 @@ export function Landing() {
               <div style={{ position: "absolute", width: "min(340px, 82%)", aspectRatio: "1", background: "var(--peach)", borderRadius: "var(--blob)", top: 8, transform: "rotate(-6deg)" }} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={CHILDCARE_IMAGE}
+                src={ABOUT_IMAGE}
                 alt={t("landing.about.imgAlt")}
                 style={{ position: "relative", width: "min(340px, 80%)", aspectRatio: "1", borderRadius: "var(--blob2)", objectFit: "cover", boxShadow: "var(--shadow-card)" }}
               />
@@ -380,7 +397,7 @@ export function Landing() {
             />
             <div style={{ position: "relative", textAlign: "center", marginBottom: 26 }}>
               <div className="h-eyebrow" style={{ marginBottom: 6 }}>{t("landing.contact.eyebrow")}</div>
-              <h2 className="f-display" style={{ fontSize: "clamp(26px, 4.4vw, 40px)", fontWeight: 700, margin: "0 0 8px", color: "var(--ink)" }}>
+              <h2 className="f-display" style={{ fontSize: "clamp(21px, 2.8vw, 30px)", fontWeight: 700, margin: "0 0 8px", color: "var(--ink)" }}>
                 {t("landing.contact.title")}
               </h2>
               <p style={{ color: "var(--ink-soft)", fontSize: 16, margin: "0 auto", maxWidth: 420, lineHeight: 1.5 }}>
@@ -415,8 +432,8 @@ export function Landing() {
             </div>
             <div style={{ position: "relative", textAlign: "center" }}>
               {/* Visual-only: does not navigate (booking design pending). */}
-              <button type="button" className="btn btn-primary btn-lg">
-                {t("landing.hero.book")} <IconArrow size={20} />
+              <button type="button" className="btn btn-primary btn-lg" disabled aria-disabled="true" style={{ opacity: 0.6, cursor: "default" }}>
+                {t("landing.hero.book")}
               </button>
             </div>
           </div>
@@ -424,14 +441,14 @@ export function Landing() {
 
         {/* footer cta */}
         <footer style={{ background: "var(--green)", color: "#fff", textAlign: "center", padding: "46px 22px 50px" }}>
-          <h2 className="f-display" style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 700, margin: "0 0 10px", color: "#fff" }}>
+          <h2 className="f-display" style={{ fontSize: "clamp(20px, 2.8vw, 28px)", fontWeight: 700, margin: "0 0 10px", color: "#fff" }}>
             {t("landing.foot.title")}
           </h2>
           <p style={{ opacity: 0.9, margin: "0 0 22px", fontSize: 17 }}>{t("landing.foot.sub")}</p>
           {/* Visual-only: does not navigate (auth design pending). */}
-          <button type="button" className="btn btn-coral btn-lg">
+          <Link href="/signup" className="btn btn-coral btn-lg">
             {t("landing.foot.cta")}
-          </button>
+          </Link>
           <div style={{ marginTop: 30, opacity: 0.8, fontSize: 14 }}>{t("landing.foot.copy")}</div>
         </footer>
       </div>
