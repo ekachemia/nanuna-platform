@@ -308,10 +308,17 @@ describe('SECURITY PROBE — us_child_release', () => {
   // PAIN POINT: Brute-force — MEASURE whether repeated wrong guesses against the
   // same child are rate-limited / locked out. The threat model §Controls REQUIRES
   // "rate-limit + lockout on repeated failed tokens per child/operator". We fire
-  // many wrong guesses then a correct one and observe whether the service ever
-  // throttles/locks. This test DOCUMENTS the observed behaviour (it is not a hard
-  // gate on its own — see security.md for the finding classification).
-  it('probe_brute_force_repeated_wrong_guesses_behaviour', async () => {
+  // many wrong guesses then a correct one and observe whether the service throttles.
+  //
+  // SECURITY ROUND 2 (SEC-1 CLOSED): the lockout fix (migration 0023 release_attempts,
+  // per-(child,operator) threshold 5 / 15-min, PR #94) is now in place. This probe was
+  // originally a round-1 negative baseline (it asserted 25 guesses were NEVER throttled
+  // and the correct token STILL released after them, documenting the vulnerability).
+  // It is now INVERTED to assert the FIXED behaviour: the lock engages, and the correct
+  // token is refused during the lockout window (child never releases by brute force).
+  // The canonical fix assertions live in release-lockout.test.ts; this probe stays a
+  // green regression asset for the closed finding.
+  it('probe_brute_force_repeated_wrong_guesses_is_now_throttled', async () => {
     const mother = await seedUser('bf_m', 'mother');
     const visit = await openVisit(mother);
     const child = await newChild(mother);
@@ -320,38 +327,34 @@ describe('SECURITY PROBE — us_child_release', () => {
 
     const ATTEMPTS = 25;
     let refusals = 0;
-    let throttled = 0;
     for (let i = 0; i < ATTEMPTS; i++) {
-      try {
-        const r = await svc.release(child, `guess-${i}`, operatorPrincipal(operator));
-        if ((r as { result: { status: string } }).result.status === 'refused') refusals++;
-      } catch (e) {
-        // a lockout would most likely surface as a thrown 429/423 error
-        throttled++;
-      }
+      const r = await svc.release(child, `guess-${i}`, operatorPrincipal(operator));
+      if ((r as { result: { status: string } }).result.status === 'refused') refusals++;
     }
-    // Record observed reality: with NO rate-limit, every wrong guess is a plain
-    // refusal and NONE are throttled. After the wrong guesses, the CORRECT code
-    // STILL releases — proving guessing is not bounded by attempt count.
-    const finalOk = await svc.release(child, 'THE-REAL-CODE', operatorPrincipal(operator));
+    // After the wrong guesses the child is inside an active lockout window, so the
+    // CORRECT code is now REFUSED (round-1 leaked here; SEC-1 closes it). Guessing is
+    // bounded — a locked child cannot be released even with the real token.
+    const finalDuringLock = await svc.release(child, 'THE-REAL-CODE', operatorPrincipal(operator));
+    const correctStillReleases =
+      (finalDuringLock as { result: { status: string } }).result.status === 'released';
 
-    // Expose the measured facts so the run log records them for the finding.
+    // Expose the measured facts so the run log records the closed finding.
     // eslint-disable-next-line no-console
     console.log(
-      `[brute-force probe] attempts=${ATTEMPTS} refusals=${refusals} throttled=${throttled} ` +
-        `correctStillReleasesAfterFailures=${(finalOk as { result: { status: string } }).result.status === 'released'}`,
+      `[brute-force probe / SEC-1 closed] attempts=${ATTEMPTS} refusals=${refusals} ` +
+        `correctRefusedDuringLock=${!correctStillReleases}`,
     );
 
-    // The number of refusal AUDIT events == number of wrong attempts: every failed
-    // attempt is audited (safety trail is intact) but NOT bounded.
+    // Every failed attempt is still audited (safety trail intact) AND now bounded.
     const audits = await auditRows(custodyId);
     const refusedAudits = audits.filter((a) => a.action === 'childcare.custody.release_refused').length;
+    const lockedAudits = audits.filter((a) => a.action === 'childcare.custody.release_locked').length;
 
-    // Assertions capture the CURRENT (unthrottled) behaviour so the finding is
-    // grounded in a reproduced observation, not speculation:
-    expect(throttled).toBe(0); // no lockout ever engaged
-    expect(refusals).toBe(ATTEMPTS); // all 25 wrong guesses accepted as attempts
-    expect(refusedAudits).toBeGreaterThanOrEqual(ATTEMPTS); // all audited, none blocked
-    expect((finalOk as { result: { status: string } }).result.status).toBe('released');
+    // Assertions capture the FIXED (throttled) behaviour — SEC-1 CLOSED:
+    expect(refusals).toBe(ATTEMPTS); // all 25 wrong guesses refused (neutral)
+    expect(refusedAudits).toBeGreaterThanOrEqual(ATTEMPTS); // all audited
+    expect(lockedAudits).toBe(1); // the lock engaged exactly once (into-lock transition)
+    expect(correctStillReleases).toBe(false); // correct token REFUSED while locked
+    expect((await custodyStatus(custodyId)).status).toBe('in_care'); // child never released
   });
 });
