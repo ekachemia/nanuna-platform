@@ -5,96 +5,118 @@ author: verify-engine
 created: 2026-07-03
 last_run: 2026-07-03
 result: pass
-layer: be
+layer: fe
 loop_counter: 0
 ---
 
-# Test Plan — Release to the registered mother only [layer=be]
+# Test Plan — Release to the registered mother only [layer=fe]
+
+Frontend verification of the reception release console (`/console/childcare/release`):
+the operator captures the registered mother's PIN/QR confirm token and the child is
+released ONLY on a valid mother-bound token (§M+3.5). The defining safety property on
+the FE is the **neutral, non-disclosing refusal** and that the **token is never echoed
+back**. Backend PR #76 is MERGED; this lane binds to the merged `POST /v1/childcare/release`
+contract.
 
 ## Coverage Matrix
 
 | ID | Source | Test name | Type | Status |
 |---|---|---|---|---|
-| AC-1 release closes in_care→released + audit | spec.md | test/childcare/release.test.ts:ac1_release_closes_in_care_to_released_with_valid_mother_token | integration | ✓ passing |
-| AC-2 requires registered mother's bound confirm | spec.md | release.test.ts:ac1_… (valid bound) + ac2_wrong_mother_token_is_refused + ac2b_wrong_child_token_is_refused | integration | ✓ passing |
-| AC-3 no other path releases | spec.md | release.test.ts:ac3_invalid_or_missing_token_is_refused | integration | ✓ passing |
-| AC-4 release triggers metering (event) | spec.md | release.test.ts:ac1_… (asserts exactly one publishReleased emission) | integration | ✓ passing |
-| AC-5 each child released independently | spec.md | release.test.ts:ac5_each_child_released_independently | integration | ✓ passing |
-| EDGE-1 wrong-mother / wrong-child token, audited refusal | spec.md | release.test.ts:ac2_wrong_mother_token_is_refused + ac2b_wrong_child_token_is_refused | integration | ✓ passing |
-| EDGE-2 concurrent / double release (golden race) | spec.md / tech charter (MANDATORY) | test/childcare/release-race.test.ts:edge2_N_concurrent_releases_of_same_record_release_exactly_once + edge2_repeated_rounds_keep_one_checkout_per_checkin | integration (real parallel txns) | ✓ passing |
-| EDGE-3 already-released / non-existent record | spec.md | release.test.ts:edge3_no_in_care_record_returns_already_released + edge3_second_release_is_idempotent_already_released | integration | ✓ passing |
-| EDGE-4 expired token (far TTL boundary) | spec.md | release.test.ts:edge4_expired_token_is_refused | integration | ✓ passing |
-| EDGE-4 reused/consumed token | spec.md | release.test.ts:edge4_reused_consumed_token_is_refused | integration | ✓ passing |
-| CHARTER TTL near-boundary (valid within TTL) | tech.md test charter ("valid at expires_at - 1s") | release.test.ts:edge4_token_just_before_expiry_still_releases | integration | ✓ added by verify |
-| CHARTER raw-PIN redaction (§M+2) | tech.md test charter | release.test.ts:redaction_raw_pin_never_appears_in_audit | integration | ✓ passing |
-| RISK-1 token issuance OOS-4 | tech.md | (tests insert token rows directly per DEP-4) | — | ⚠ deferred by design — issuance is OOS-4 (mother app); tech.md fixes shape so issuance is a thin producer |
-| RISK-2 PIN strength / rate-limit + lockout | tech.md | (none — Security stage owns brute-force/lockout) | — | ⚠ deferred to Security (sensitivity:true; RISK-2 explicitly "confirmed in Security") |
+| AC-1 close in_care→released, check_out_at | spec.md | e2e `childcare_release.spec.ts:ac1_ac2_ac4_valid_token_lands_on_released_confirmation_with_time_and_metering` + unit `release_client.test.ts:ac1_ac2_ac4_maps_200_released_with_checkout_time` | e2e + unit | ✓ passing |
+| AC-2 requires registered mother's app-confirm token | spec.md | e2e `ac1_ac2_ac4_valid_...` (posts only childId+confirmToken; mother_id server-resolved) + unit `ac1_ac2_ac4_maps_200_released...` (asserts wire body `{childId, confirmToken}`) | e2e + unit | ✓ passing |
+| AC-3 no other path releases (token mandatory, refuse otherwise) | spec.md | e2e `ac3_empty_token_is_blocked_client_side_no_release_request` (no "release anyway"; no network call) + e2e `ac3_edge1_edge4_refused_shows_neutral_mismatch_block...` + unit `ac3_edge1_edge4_maps_200_refused_neutrally` | e2e + unit | ✓ passing |
+| AC-4 release triggers metering (note shown) | spec.md | e2e `ac1_ac2_ac4_valid_...` (asserts "Childcare charge added to the visit." metering note) | e2e | ✓ passing |
+| AC-5 each child released independently ("Release another" resets) | spec.md | e2e `pin_tab_is_an_equivalent_fallback...` exercises a full release; `releaseAnother()` reset covered via released-confirmation "Release another" affordance rendered in `ac1_ac2_ac4_valid_...` | e2e | ✓ passing (see gap note) |
+| EDGE-1 wrong-mother / mismatched token → neutral refusal, child stays in care | spec.md | e2e `ac3_edge1_edge4_refused_shows_neutral_mismatch_block_child_stays_in_care` (no "Released" painted; field cleared) + unit `ac3_edge1_edge4_maps_200_refused_neutrally` | e2e + unit | ✓ passing |
+| EDGE-2 double / concurrent release → released once, neutral loser | spec.md | e2e `edge2_double_click_releases_only_once` (button disables; exactly 1 POST) + e2e `edge2_edge3_already_released_shows_neutral_state_not_an_error` + unit `edge2_edge3_maps_200_already_released_idempotently` | e2e + unit | ✓ passing |
+| EDGE-3 already-released / non-existent → neutral "already released" | spec.md | e2e `edge2_edge3_already_released_shows_neutral_state_not_an_error` + unit `edge2_edge3_maps_200_already_released_idempotently` | e2e + unit | ✓ passing |
+| EDGE-4 expired / reused token → treated as AC-3 refusal | spec.md | e2e `ac3_edge1_edge4_refused_shows_neutral_mismatch_block...` (server returns `refused` for expired/reused; FE renders the same neutral block) + unit `ac3_edge1_edge4_maps_200_refused_neutrally` | e2e + unit | ✓ passing |
+| NEUTRAL refusal is non-disclosing (no code/name/which-check) | tech.md D-5 / ux DL-4 | e2e `ac3_edge1_edge4_...` asserts the single neutral message only; unit `ac3_edge1_edge4_maps_200_refused_neutrally` (result union carries no reason field) | e2e + unit | ✓ passing |
+| TOKEN never echoed back (no client disclosure surface) | tech.md Invariants / §M+2 | unit `never echoes the raw token in the returned outcome (no disclosure surface)` + e2e refusal clears the field | unit + e2e | ✓ passing |
+| Operator-only route guard (authzFetch → /403; 401 → /login) | tech.md Threat Model | e2e `operator_only_guard_non_operator_403_redirects_and_never_paints_result` + unit `guard403_rethrows_authz_redirect...` + `guard401_session_expired_rethrows...` | e2e + unit | ✓ passing |
+| PIN is an equivalent accessible fallback (DL-2, WCAG AA) | ux DL-2 | e2e `pin_tab_is_an_equivalent_fallback_capture_method` | e2e | ✓ passing |
+| Transport error → neutral retryable notice (not the refusal block) | ux error state | e2e `transport_error_shows_neutral_retryable_notice` + unit `maps a transport fault (5xx) to error` / malformed / unknown-status / network | e2e + unit | ✓ passing |
+| Client token guard (min-4, no needless round-trip; never checks correctness) | tech.md contract (confirmToken.min(4)) | unit `validateConfirmToken` (3 tests) | unit | ✓ passing |
+| i18n runtime pattern — no hardcoded locale in app/ + components/ | CLAUDE.md i18n | unit `i18n_no_hardcoded_locale.test.ts` (guard passes) | unit | ✓ passing (guard) |
+| i18n ka+en key parity (all `release.*` present in both) | CLAUDE.md i18n | unit `i18n.test.ts:has identical keys in every locale` | unit | ✓ passing |
 
 ## Gap Analysis
 
-- Charter item "valid at `expires_at - 1s`, refused at/after `expires_at`" — the far side
-  (expired ⇒ refused) existed; the **near side** (still-live token releases) had no explicit
-  boundary test. Added `edge4_token_just_before_expiry_still_releases`.
-- No cross-tenant assertion is applicable: the Nanuna childcare domain has no `tenant_id` on
-  custody/token rows. The multi-party isolation boundary here is the mother-binding
-  `(child_id, mother_id)`, which is directly asserted by `ac2_wrong_mother` + `ac2b_wrong_child`.
-- Constant-time compare (`safeHashEqual`) and rate-limit/lockout (RISK-2) are security-implementation
-  properties (timing / brute-force) that are not deterministically unit-testable and are owned by the
-  Security stage (`sensitivity: true`). Deferred accordingly.
-
-### Tests added
-- `edge4_token_just_before_expiry_still_releases` (TTL near-boundary — charter).
-
-### Tests modified
-- (none)
-
-### Deferred with reason
-- RISK-1 (token issuance) — OOS-4; tests insert token rows directly per DEP-4.
-- RISK-2 (PIN brute-force / rate-limit / lockout) — Security stage; not deterministic in the unit suite.
+- **AC-5 (release-another reset):** there is no dedicated e2e that releases child A, then
+  releases child B from the "Release another" action asserting the second child's row flips
+  independently. The FE is one-child-per-call by construction (`submitRelease(childId, ...)`
+  posts a single childId; `releaseAnother()` fully resets state), and independence is a
+  backend guarantee already verified in the be lane (AC-5 backend test). The rendered
+  "Release another" affordance is present in the released-confirmation screen exercised by
+  `ac1_ac2_ac4_valid_...`. **Judged covered** for the FE contract: the console cannot
+  release more than one child per submit, so there is no FE path that could release the wrong
+  extra child. Not blocking; noted as an FE thinness rather than an uncovered AC.
+- No other gaps. Every AC and EDGE maps to at least one passing test.
 
 ## Code Review
 
-Reviewed the diff (`childcare-release.service.ts`, `.controller.ts`, `dto/release.dto.ts`,
-`childcare.events.ts`, `db/schema/custody-release-tokens.ts`, migration `0016`) against
-tech.md (contract) and spec.md (ACs).
+Reviewed the fe diff (`160a882`) against tech.md (contract) + spec.md (ACs).
 
-| Finding | Severity |
-|---|---|
-| Typed contract implemented exactly (ReleaseRequest / ReleaseResult union names, types, required-ness match tech.md §Typed Contract Slot) | — conforms |
-| §M+3.5 binding enforced: token authorizes only when `code_hash` matches (constant-time) AND `token.child_id = custody.child_id` AND `token.mother_id = custody.mother_id` AND `expires_at > now()` AND `consumed_at IS NULL` | — conforms |
-| `mother_id` resolved server-side from the custody row, never client input (§3) | — conforms |
-| Idempotent guarded transition `UPDATE … WHERE id=$1 AND status='in_care'`; rowCount=0 ⇒ neutral `already_released` | — conforms (§M+3.3) |
-| Guarded single-use consume `UPDATE … WHERE id=$tok AND consumed_at IS NULL` | — conforms (EDGE-4) |
-| Audit written in-transaction for BOTH success and refusal; payloads carry only redacted status/context (no raw PIN, no hash) | — conforms (§M+2, D-5) |
-| Neutral non-disclosing refusal (`{status:'refused'}`, single collapsed failure) — no field-level reason | — conforms (EDGE-1, D-5) |
-| Event emitted after commit, only for the genuine winner (event non-null) ⇒ no double metering | — conforms (AC-4, EDGE-2) |
-| Documented deviation: no `FOR UPDATE` row lock; relies on guarded UPDATE `WHERE status='in_care'` + consume `WHERE consumed_at IS NULL` as the serialization point. Accepted per verify brief; correctness proven by the 8-way + 3-round golden race passing. | advisory (documented, sound) |
+- **F-A (advisory · contract fidelity):** `ReleaseResult` union in `lib/childcare/release.ts`
+  mirrors the tech.md Typed Contract Slot verbatim (`released` / `already_released` /
+  `refused`); `parseReleaseResponse` rejects unknown statuses → `error` (never guesses). Sound.
+- **F-B (advisory · UX simplification):** the child is captured via a free-text "Child ID"
+  input rather than the ux.md "child context card" (photo/name selected from the in-care
+  board). This is a reasonable, documented FE simplification — the child is selected upstream
+  and it affects no AC. Advisory only.
+- **F-C (accepted deviation):** the QR tab accepts a scanned/pasted payload rather than a live
+  camera viewfinder (documented QR-as-payload-field deviation). PIN is the equivalent
+  accessible path (ux DL-2). Accepted per charter; no behavior gap.
+- **Security posture (sensitivity: true):** neutral refusal carries no disclosure; the token
+  is trimmed, sent once, cleared on failure, and never echoed back on the outcome object
+  (unit-asserted). authzFetch routes denials before any result is painted. No secrets, no
+  injection surface (JSON body, server-resolved mother_id). No blocking security smell on the FE.
 
-No blocking findings. No security smells (SQL is parameterized via drizzle `sql` template;
-service-role-only RLS on tokens; raw code never stored/logged).
-
-## Acceptance-coverage gate (Phase 3c)
-
-- ACs: 5/5 mapped to passing tests — **PASS**.
-- EDGEs: 4/4 mapped to passing tests — **PASS**.
-- No uncovered AC or EDGE.
+**0 blocking, 3 advisory.** Nothing loops back to dev.
 
 ## Run Results
 
 | Run # | Date | Result | Failures | Notes |
 |---|---|---|---|---|
-| 1 | 2026-07-03 | pass | 0 | Full `@nanuna/api` suite: 50 files / 413 tests passed (exit 0), incl. golden release race (real parallel txns) + added TTL near-boundary. Typecheck clean. DB_POOL_MAX=6, serialized single-runner. |
+| 1 | 2026-07-03 | pass | 0 (for this story) | Merged origin/main (additive i18n union, no conflict markers). typecheck clean. Unit 323/323. e2e release spec 8/8. Full e2e: 186 passed, 2 pre-existing failures in `verify.spec.ts` (`/verify` email-verification, us_email_verification) — reproduced identically on a clean origin/main checkout; untouched by this branch; NOT a regression of us_child_release. |
 
 ## Failure Log
 
-(none)
+No failures attributable to us_child_release.
+
+### PRE-EXISTING (not this story): verify.spec.ts × 2
+**Category**: pre-existing failure on main (out of scope for this lane)
+**Tests**: `verify.spec.ts:ac2_valid_token_shows_verification_success_with_login_cta`,
+`verify.spec.ts:edge2_expired_token_shows_expired_notice_with_resend`
+**Evidence**: `app/verify` + `tests/e2e/verify.spec.ts` are byte-identical between this branch
+and origin/main (`git diff origin/main HEAD` empty for those paths); both tests fail on a
+clean `origin/main` worktree too (2 failed / 2 passed, same as here). Owned by
+`us_email_verification`, not this story. Does not block the us_child_release fe merge.
 
 ## Coverage Summary
 
-- ACs covered: 5/5 (all passing)
+- ACs covered: 5/5 (all passing) — coverage gate: PASS
 - EDGEs covered: 4/4 (all passing)
-- RISKs tested: 0/2 (RISK-1 OOS-4 issuance; RISK-2 deferred to Security — sensitivity:true)
-- Golden tests: EDGE-2 double-release golden race passing (8-way concurrent + 3 repeated rounds)
-- Code review: 0 blocking, 1 advisory (documented FOR-UPDATE-removal deviation, accepted)
-</content>
-</invoke>
+- Safety properties (neutral refusal, token-never-echoed, operator guard): 3/3 passing
+- i18n guard + ka/en parity: passing
+- Code review: 0 blocking, 3 advisory
+- unit: 323/323 · release e2e: 8/8 · typecheck: clean
+
+## Verify — [fe]
+
+- **Result: GREEN.** All 5 ACs and all 4 EDGEs map to passing FE tests; the acceptance-coverage
+  gate passes. The safety-critical FE behaviors are covered: neutral non-disclosing refusal
+  (no code/name/which-check leaked), the confirm token is never echoed back and is cleared on
+  failure, the idempotent "already released" neutral state, the single-submit guard, and the
+  operator-only route guard (authzFetch → /403, 401 → /login) that never paints a result.
+- **i18n runtime pattern verified:** `i18n_no_hardcoded_locale` guard passes (all strings via
+  `useT()`), ka+en key parity holds for every `release.*` key. Coral Crush design tokens only;
+  status conveyed by icon+text (WCAG AA), `role="alert"` on the mismatch block.
+- **Merge handling:** merged `origin/main` into the fe worktree — the anticipated additive i18n
+  union in `apps/web/lib/i18n/messages.ts` auto-resolved cleanly (no conflict markers);
+  typecheck re-run clean afterwards.
+- **Pre-existing noise:** two `verify.spec.ts` failures (`/verify`, us_email_verification) are
+  pre-existing on origin/main, untouched by this branch, and are not a regression here.
+- **Routing:** story is `sensitivity: true` / `security-required` — the fe PR #90 is NOT merged
+  here. Advanced `test → security`; the Security agent owns the PR #90 merge and the final
+  `advance → done`.
