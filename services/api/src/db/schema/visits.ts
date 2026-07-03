@@ -1,4 +1,4 @@
-import { bigint, index, pgEnum, pgTable, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from './users.js';
 
@@ -20,8 +20,22 @@ import { users } from './users.js';
  * Money: total_gel is INTEGER MINOR UNITS (tetri), GEL, VAT-inclusive (§M+1) —
  * bigint, 0 at open, finalized at close (D-4). Matches services.price_gel /
  * (future) line_items.amount_gel across the money path.
+ *
+ * us_close_visit drives the spine through the §10 lifecycle open → closed →
+ * settled and adds the settlement columns (payment_method/settled_at/settled_by).
+ * MUST match supabase/migrations/0017_visit_close_settle.sql. 'payment_pending' is
+ * RESERVED for Wave 2 (auto-charge-failed) and unused in MVP.
  */
-export const visitStatus = pgEnum('visit_status', ['open', 'payment_pending', 'settled']);
+export const visitStatus = pgEnum('visit_status', [
+  'open',
+  'payment_pending',
+  'settled',
+  'closed',
+]);
+
+/** Desk payment (MVP) vs wallet auto-charge (Wave 2); null until settled. */
+export const paymentMethod = ['desk', 'wallet'] as const;
+export type PaymentMethod = (typeof paymentMethod)[number];
 
 export const visits = pgTable(
   'visits',
@@ -43,6 +57,12 @@ export const visits = pgTable(
     closedBy: uuid('closed_by').references(() => users.id),
     /** integer minor units (tetri), GEL, VAT-inclusive (§M+1); 0 at open (D-4). */
     totalGel: bigint('total_gel', { mode: 'number' }).notNull().default(0),
+    /** 'desk' (MVP mark-paid) | 'wallet' (Wave 2); null until settled (0017). */
+    paymentMethod: text('payment_method'),
+    /** set at the closed → settled transition (us_close_visit mark-paid, 0017). */
+    settledAt: timestamp('settled_at', { withTimezone: true }),
+    /** FK → public.users(id) — whoever marked it paid (mother or operator, 0017). */
+    settledBy: uuid('settled_by').references(() => users.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
