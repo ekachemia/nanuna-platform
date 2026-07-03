@@ -77,6 +77,42 @@ test.describe("/caregiver — caregiver dashboard", () => {
     await expect(page.getByText(/wallet|invoice|balance|payment|₾|GEL/i)).toHaveCount(0);
   });
 
+  test("safety_badges_are_scoped_to_set_flags_only (icon+text, none when all clear)", async ({ page }) => {
+    // Equivalence classes for the safety-flag partition: a child with only the
+    // allergy flag set shows exactly the Allergy badge (icon+TEXT, WCAG AA / ux DL-2);
+    // a child with all flags clear shows NO badge at all (the `shown.length === 0`
+    // branch) — a false flag must never surface a badge for a child who has none.
+    await page.route(DASHBOARD, (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          children: [
+            dashChild({
+              name: "Nino",
+              safetyFlags: { hasAllergies: true, hasMedical: false, hasSpecialNeeds: false },
+            }),
+            dashChild({
+              childId: CHILD_B,
+              custodyId: "cust-2",
+              name: "Ana",
+              safetyFlags: { hasAllergies: false, hasMedical: false, hasSpecialNeeds: false },
+            }),
+          ],
+        },
+      }),
+    );
+
+    await page.goto("/caregiver");
+    await expect(page.getByRole("link", { name: /Nino/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ana/ })).toBeVisible();
+    // Exactly one Allergy badge across the list (Nino's) — Ana (all-clear) shows none.
+    // Badge is icon + TEXT in one pill (⚠️ Allergy), so match the label substring.
+    await expect(page.getByText(/Allergy/)).toHaveCount(1);
+    // No medical / special-needs badges surfaced for either child (flags are false).
+    await expect(page.getByText(/Medical/)).toHaveCount(0);
+    await expect(page.getByText(/Special needs/)).toHaveCount(0);
+  });
+
   test("edge1_empty_state_when_no_children_in_care", async ({ page }) => {
     await page.route(DASHBOARD, (route) =>
       route.fulfill({ status: 200, json: { children: [] } }),
