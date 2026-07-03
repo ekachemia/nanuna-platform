@@ -268,6 +268,27 @@ describe('us_child_release [be] — mother-only release', () => {
     expect(await refusedAudits(custodyId)).toBe(1);
   });
 
+  // EDGE-4 TTL boundary (near-side): a token still WITHIN its TTL authorizes.
+  // Pairs with edge4_expired_token_is_refused (the far side) — tech.md Test Charter
+  // "valid at expires_at - 1s, refused at/after expires_at". Uses a small positive
+  // TTL so we assert the live boundary is honoured (not just the expired side).
+  it('edge4_token_just_before_expiry_still_releases', async () => {
+    const mother = await seedUser('m4c', 'mother');
+    const visit = await openVisit(mother);
+    const child = await newChild(mother);
+    const custodyId = await seedInCare(child, mother, visit);
+    // ~5s of life remaining — comfortably inside a single release round-trip, but
+    // proves the TTL check is a strict "> now()" (live), not a coincidental pass.
+    const nearExpiry = await seedToken(child, mother, '135791', { ttlSec: 5 });
+
+    const res = await svc.release(child, nearExpiry.raw, operatorPrincipal(operator));
+
+    expect(res.result.status).toBe('released');
+    expect((await custodyStatus(custodyId)).status).toBe('released');
+    expect(await releasedAudits(custodyId)).toBe(1);
+    expect(await tokenConsumed(nearExpiry.id)).toBe(true);
+  });
+
   // EDGE-4: an EXPIRED token does not authorize (TTL boundary).
   it('edge4_expired_token_is_refused', async () => {
     const mother = await seedUser('m4a', 'mother');
