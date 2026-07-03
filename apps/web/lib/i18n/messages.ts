@@ -921,6 +921,56 @@ export const messages = {
     'walkin.confirmed.provider': 'სპეციალისტი',
     'walkin.confirmed.room': 'ოთახი',
     'walkin.confirmed.another': 'კიდევ ერთი walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.subtitle': 'ამჟამად თქვენზე მიბმული ბავშვები.',
+    'caregiver.dashboard.region': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.loading': 'იტვირთება…',
+    'caregiver.dashboard.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.dashboard.retry': 'ხელახლა ცდა',
+    'caregiver.dashboard.inCareSince': 'მოვლაშია {time}-დან',
+    'caregiver.dashboard.age': '{n} წლის',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'ამჟამად ბავშვები არ გყავთ მოვლაში',
+    'caregiver.empty.body':
+      'როცა ბავშვს მიიღებენ და თქვენ მოგანდობენ, ის აქ გამოჩნდება.',
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'ალერგია',
+    'caregiver.badge.medical': 'სამედიცინო',
+    'caregiver.badge.specialNeeds': 'სპეციალური საჭიროება',
+    // Care card (AC-2)
+    'caregiver.card.region': 'ბავშვის მოვლის ბარათი',
+    'caregiver.card.loading': 'იტვირთება…',
+    'caregiver.card.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.card.retry': 'ხელახლა ცდა',
+    'caregiver.card.back': 'დაბრუნება',
+    'caregiver.card.allergies': 'ალერგია',
+    'caregiver.card.medicalNotes': 'სამედიცინო ჩანაწერები',
+    'caregiver.card.specialNeeds': 'სპეციალური საჭიროებები',
+    'caregiver.card.preferences': 'პრეფერენციები',
+    'caregiver.card.allergies.none': 'ალერგია არ არის მითითებული',
+    'caregiver.card.medicalNotes.none': 'სამედიცინო ჩანაწერი არ არის',
+    'caregiver.card.specialNeeds.none': 'სპეციალური საჭიროება არ არის მითითებული',
+    'caregiver.card.preferences.none': 'პრეფერენცია არ არის მითითებული',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'ეს ბავშვი აღარ არის თქვენს მოვლაში',
+    'caregiver.card.notYours.body':
+      'ამ ბავშვზე წვდომა თქვენ არ გაქვთ. დაბრუნდით თქვენს ბავშვების სიაზე.',
+    'caregiver.card.notYours.back': 'დაფაზე დაბრუნება',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'აქტივობის ჩაწერა',
+    'caregiver.activity.label': 'ჩანაწერი',
+    'caregiver.activity.placeholder': 'დაამატეთ ჩანაწერი (მაგ. ჭამა, ძილი, თამაში)',
+    'caregiver.activity.save': 'შენახვა',
+    'caregiver.activity.saving': 'ინახება…',
+    'caregiver.activity.saved': 'ჩანაწერი შენახულია',
+    'caregiver.activity.error.empty': 'შენახვამდე დაამატეთ ჩანაწერი',
+    'caregiver.activity.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'ბოლო ჩანაწერები',
+    'caregiver.activity.recent.empty': 'ჯერ არცერთი აქტივობა არ არის ჩაწერილი',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -1816,6 +1866,56 @@ export const messages = {
     'walkin.confirmed.provider': 'Provider',
     'walkin.confirmed.room': 'Room',
     'walkin.confirmed.another': 'Another walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'My children in care',
+    'caregiver.dashboard.subtitle': 'The children currently assigned to you.',
+    'caregiver.dashboard.region': 'My children in care',
+    'caregiver.dashboard.loading': 'Loading…',
+    'caregiver.dashboard.error': "Couldn't load your children.",
+    'caregiver.dashboard.retry': 'Try again',
+    'caregiver.dashboard.inCareSince': 'In care since {time}',
+    'caregiver.dashboard.age': '{n} yrs',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'No children in your care right now',
+    'caregiver.empty.body':
+      "When a child is checked in and assigned to you, they'll appear here.",
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'Allergy',
+    'caregiver.badge.medical': 'Medical',
+    'caregiver.badge.specialNeeds': 'Special needs',
+    // Care card (AC-2)
+    'caregiver.card.region': 'Child care card',
+    'caregiver.card.loading': 'Loading…',
+    'caregiver.card.error': "Couldn't load this child.",
+    'caregiver.card.retry': 'Try again',
+    'caregiver.card.back': 'Back',
+    'caregiver.card.allergies': 'Allergies',
+    'caregiver.card.medicalNotes': 'Medical notes',
+    'caregiver.card.specialNeeds': 'Special needs',
+    'caregiver.card.preferences': 'Preferences',
+    'caregiver.card.allergies.none': 'No allergies recorded',
+    'caregiver.card.medicalNotes.none': 'No medical notes',
+    'caregiver.card.specialNeeds.none': 'No special needs recorded',
+    'caregiver.card.preferences.none': 'No preferences recorded',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'This child is no longer in your care',
+    'caregiver.card.notYours.body':
+      "You don't have access to this child. Return to your dashboard.",
+    'caregiver.card.notYours.back': 'Back to dashboard',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'Log activity',
+    'caregiver.activity.label': 'Note',
+    'caregiver.activity.placeholder': 'Add a note (e.g. fed, napped, played)',
+    'caregiver.activity.save': 'Save',
+    'caregiver.activity.saving': 'Saving…',
+    'caregiver.activity.saved': 'Activity saved',
+    'caregiver.activity.error.empty': 'Add a note before saving',
+    'caregiver.activity.error.server': "Couldn't save. Please try again.",
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'Recent activity',
+    'caregiver.activity.recent.empty': 'No activity logged yet',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
