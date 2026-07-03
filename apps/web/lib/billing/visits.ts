@@ -36,8 +36,13 @@ export { apiBase, type IdentityClientDeps };
 
 // --- Contract types (mirror dto/visit.dto.ts verbatim) -----------------------
 
-/** Visit lifecycle status (enum `visit_status`). Only `open` is created by this story. */
-export type VisitStatus = "open" | "payment_pending" | "settled";
+/**
+ * Visit lifecycle status (enum `visit_status`). The §10 lifecycle is
+ * `open → closed → settled` (us_close_visit extends the merged VisitDto with
+ * `closed`); `payment_pending` is reserved for Wave 2 (wallet auto-charge failed)
+ * and is unused in MVP.
+ */
+export type VisitStatus = "open" | "closed" | "payment_pending" | "settled";
 
 /** Canonical read model for a visit. `totalGel` is tetri (integer minor units). */
 export interface VisitDto {
@@ -48,7 +53,11 @@ export interface VisitDto {
   openedBy: string; // uuid → operator USERS
   closedAt: string | null;
   closedBy: string | null;
-  totalGel: number; // integer minor units (tetri); 0 at open (D-4)
+  totalGel: number; // integer minor units (tetri); 0 at open (D-4), finalized at close
+  // Settlement fields (us_close_visit); null until the closed → settled mark-paid.
+  paymentMethod: "desk" | "wallet" | null;
+  settledAt: string | null;
+  settledBy: string | null;
 }
 
 /** POST /v1/billing/visits response — `created` distinguishes a genuine open (201) from reuse (200). */
