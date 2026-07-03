@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { CustodyCheckedInEvent } from './dto/checkin.dto.js';
+import type { CustodyReleasedEvent } from './dto/release.dto.js';
 
 /**
  * childcare event-bus seam. The `childcare.custody.checked_in` event is consumed
@@ -20,6 +21,21 @@ export class ChildcareEventPublisher {
     // failure must not roll back a committed custody record.
     this.logger.log(
       `event ${event.type} custody=${event.custodyId} child=${event.childId} nanuna=${event.nanunaId}`,
+    );
+  }
+
+  /**
+   * Emit the release signal (us_child_release, AC-4 / D-3) that triggers
+   * us_childcare_metering (computes minutes/line item exactly once, §M+3.4). This
+   * story does no money math (OOS-2). Emitted AFTER the release commits, exactly
+   * once per genuine release (the idempotent guarded UPDATE guarantees the loser of
+   * a concurrent release never reaches here — no double metering, EDGE-2). Never
+   * throws: a publish failure must not undo a committed release. The raw confirm
+   * token is NEVER part of the event payload (§M+2 redaction).
+   */
+  publishReleased(event: CustodyReleasedEvent): void {
+    this.logger.log(
+      `event ${event.type} custody=${event.custodyId} child=${event.childId} checkOut=${event.checkOutAt}`,
     );
   }
 }
