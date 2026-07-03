@@ -691,6 +691,45 @@ export const messages = {
     'checkin.confirm.heading': 'მიღებულია',
     'checkin.confirm.since': 'მოვლაშია',
 
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'ბავშვის გათავისუფლება',
+    'release.subtitle':
+      'შეიყვანეთ ბავშვის ID, შემდეგ დაადასტურეთ დედის კოდით მისაცემად.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'ბავშვი',
+    'release.child.label': 'ბავშვის ID',
+    'release.child.help': 'შეიყვანეთ იმ ბავშვის ID, რომელსაც იბარებენ.',
+    'release.error.childRequired': 'შეიყვანეთ ბავშვის ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'დაადასტურეთ დედასთან',
+    'release.confirm.help': 'სთხოვეთ დედას გახსნას აპლიკაცია და აჩვენოს კოდი.',
+    'release.tab.qr': 'QR სკანირება',
+    'release.tab.pin': 'PIN შეყვანა',
+    'release.qr.label': 'QR კოდი',
+    'release.qr.help': 'ასკანერეთ ან ჩასვით დედის აპლიკაციის კოდი.',
+    'release.pin.label': 'PIN კოდი',
+    'release.pin.help': 'შეიყვანეთ დედის აპლიკაციის PIN.',
+    'release.submit': 'გათავისუფლება',
+    'release.submitting': 'მიმდინარეობს...',
+    'release.reassurance':
+      'ბავშვი თავისუფლდება მხოლოდ რეგისტრირებული დედის დადასტურებით.',
+    'release.error.tokenRequired': 'შეიყვანეთ დედის კოდი.',
+    'release.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': 'ვერ ვათავისუფლებთ ამ ბავშვს',
+    'release.refused.body':
+      'ეს დადასტურება არ ვარგა ამ ბავშვისთვის. სთხოვეთ რეგისტრირებულ დედას აჩვენოს მიმდინარე კოდი.',
+    'release.refused.retry': 'თავიდან ცდა',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'გათავისუფლდა',
+    'release.done.at': 'გაცემის დრო',
+    'release.done.metering': 'მოვლის საფასური დაემატა ვიზიტს.',
+    'release.done.another': 'სხვა ბავშვის გათავისუფლება',
+    'release.done.back': 'დღეს / მისვლები',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'უკვე გათავისუფლებულია',
+    'release.already.body': 'ეს ბავშვი უკვე გათავისუფლდა. ხელახალი მოქმედება საჭირო არ არის.',
+
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'სერვისი',
     'visit.tab.type.childcare': 'ბავშვის მოვლა',
@@ -1532,6 +1571,43 @@ export const messages = {
     'checkin.capBlock.back': 'Back to visit tab',
     'checkin.confirm.heading': 'Checked in',
     'checkin.confirm.since': 'in care since',
+
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'Release child',
+    'release.subtitle': 'Enter the child, then confirm with the mother’s code to release.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'Child',
+    'release.child.label': 'Child ID',
+    'release.child.help': 'Enter the ID of the child being picked up.',
+    'release.error.childRequired': 'Enter a child ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'Confirm with mother',
+    'release.confirm.help': 'Ask the mother to open her app and show her pickup code.',
+    'release.tab.qr': 'Scan QR',
+    'release.tab.pin': 'Enter PIN',
+    'release.qr.label': 'QR code',
+    'release.qr.help': 'Scan or paste the code from the mother’s app.',
+    'release.pin.label': 'PIN',
+    'release.pin.help': 'Enter the PIN from the mother’s app.',
+    'release.submit': 'Release to mother',
+    'release.submitting': 'Releasing…',
+    'release.reassurance': 'A child is released only with the registered mother’s confirmation.',
+    'release.error.tokenRequired': 'Enter the mother’s code.',
+    'release.error.server': 'Something went wrong. Please try again.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': "Can't release this child",
+    'release.refused.body':
+      "This confirmation isn't valid for this child. Ask the registered mother to show her current pickup code.",
+    'release.refused.retry': 'Try again',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'Released',
+    'release.done.at': 'Released at',
+    'release.done.metering': 'Childcare charge added to the visit.',
+    'release.done.another': 'Release another',
+    'release.done.back': 'Today / Arrivals',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'Already released',
+    'release.already.body': 'This child has already been released. Nothing more to do.',
 
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'Service',
