@@ -5,6 +5,8 @@ import { ChildcareService } from './childcare.service.js';
 import { ChildcareEventPublisher } from './childcare.events.js';
 import { DashboardController } from './dashboard.controller.js';
 import { DashboardService } from './dashboard.service.js';
+import { ChildcareReleaseController } from './childcare-release.controller.js';
+import { ChildcareReleaseService } from './childcare-release.service.js';
 
 /**
  * childcare — custody records (check-in/out), Nanuna assignment + ratio cap,
@@ -24,7 +26,12 @@ import { DashboardService } from './dashboard.service.js';
  */
 @Module({
   imports: [IdentityModule],
-  controllers: [ChildcareController, DashboardController],
-  providers: [ChildcareService, ChildcareEventPublisher, DashboardService],
+  controllers: [ChildcareController, DashboardController, ChildcareReleaseController],
+  providers: [
+    ChildcareService,
+    ChildcareEventPublisher,
+    DashboardService,
+    ChildcareReleaseService,
+  ],
 })
 export class ChildcareModule {}

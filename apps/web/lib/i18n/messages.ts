@@ -728,7 +728,7 @@ export const messages = {
     'landing.nav.about': 'ჩვენ შესახებ',
     'landing.nav.contact': 'კონტაქტი',
     'landing.nav.login': 'შესვლა',
-    'landing.nav.join': 'შემოგვიერთდი!',
+    'landing.nav.join': 'დაწყება',
     'landing.nav.menu': 'მენიუ',
     // hero
     'landing.hero.badge': '✿ სალონი დედებისთვის',
@@ -737,7 +737,7 @@ export const messages = {
     'landing.hero.t2': 'ნანუნები ეფოფინებიან',
     'landing.hero.sub':
       'თმა, ფრჩხილები და სახის მოვლა თბილ, ლამაზ სივრცეში — სანამ ჩვენი მზრუნველი ძიძა შენს პატარებს გაართობს. ბარში კი გემრიელი სასმელით დაისვენე.',
-    'landing.hero.book': 'დაჯავშნე ვიზიტი',
+    'landing.hero.book': 'მალე',
     'landing.hero.rating': 'დედებს უყვართ',
     'landing.sticker.nanny': 'ძიძა ადგილზეა',
     'landing.sticker.slots': 'დღეს: 4 თავისუფალი დრო!',
@@ -1570,7 +1570,7 @@ export const messages = {
     'landing.nav.about': 'About',
     'landing.nav.contact': 'Contact',
     'landing.nav.login': 'Log in',
-    'landing.nav.join': 'Join us!',
+    'landing.nav.join': 'Get started',
     'landing.nav.menu': 'Menu',
     // hero
     'landing.hero.badge': '✿ a salon made for mamas',
@@ -1579,7 +1579,7 @@ export const messages = {
     'landing.hero.t2': 'for little ones.',
     'landing.hero.sub':
       'Hair, nails & facials in a warm, beautiful space — while our lovely on-site nanny keeps your little ones busy and giggling. Sip something nice from the bar, too.',
-    'landing.hero.book': 'Book my treat',
+    'landing.hero.book': 'Coming soon',
     'landing.hero.rating': 'moms love it',
     'landing.sticker.nanny': 'nanny on-site',
     'landing.sticker.slots': 'today: 4 slots!',
@@ -1627,7 +1627,7 @@ export const messages = {
     // footer
     'landing.foot.title': 'Come to Nanuna',
     'landing.foot.sub': 'Join Nanuna and book your first visit today.',
-    'landing.foot.cta': 'Create your account',
+    'landing.foot.cta': 'Create account',
     'landing.foot.copy': '© 2026 Nanuna · A salon made for mothers',
     // --- us_book_appointment: mother self-service booking (Journey J2) ---
     // Step 1 — Service browse / select

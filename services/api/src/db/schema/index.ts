@@ -13,6 +13,7 @@ export * from './rooms.js';
 export * from './visits.js';
 export * from './custody-records.js';
 export * from './custody-activity.js';
+export * from './custody-release-tokens.js';
 export * from './bookings.js';
 export * from './catalog-items.js';
 export * from './line-items.js';
