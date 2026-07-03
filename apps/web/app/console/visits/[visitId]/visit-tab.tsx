@@ -14,9 +14,20 @@ import {
   type LineItemType,
 } from "../../../../lib/billing/line-items";
 import { PostChargePanel } from "./post-charge-panel";
+import { CloseVisitPanel } from "./close-visit-panel";
+import { MarkPaidButton } from "./mark-paid-button";
 
 /**
- * Visit Tab (canonical) — POST-CHARGE delta (us_post_charges; ux UX-D1/UX-D2).
+ * Visit Tab (canonical) — CLOSE + SETTLEMENT delta (us_close_visit; ux UX-D1/UX-D2/UX-D3).
+ *
+ * This delta adds the TERMINAL close flow to the shared surface (ux UX-D1): the "Close visit"
+ * primary action on an open tab, the close confirmation restating the finalized VAT-inclusive total,
+ * the §10 children-still-in-care blocker (hard, no override — UX-D2), the desk mark-paid action on a
+ * closed visit, and the settlement outcome (Settled / to-settle). Status pill now covers `closed`.
+ * Close is operator-only; mark-paid may be run by an operator here (mother self-settle is on /app/tab).
+ * The outcome is surfaced as a returned state, not a close failure (UX-D3). See us_post_charges below.
+ *
+ * ── POST-CHARGE delta (us_post_charges; ux UX-D1/UX-D2) ──
  *
  * us_open_visit owns the freshly-opened (empty) tab and the landing transition; THIS story
  * owns the POPULATED line-items table + the "Post café/retail charge" action on the shared
@@ -51,8 +62,17 @@ export function handoffKey(visitId: string): string {
 
 const STATUS_LABEL: Record<VisitStatus, MessageKey> = {
   open: "visit.tab.status.open",
+  closed: "visit.tab.status.closed",
   payment_pending: "visit.tab.status.payment_pending",
   settled: "visit.tab.status.settled",
+};
+
+/** Status pill variant — text conveys state; colour reinforces it (WCAG AA). */
+const STATUS_PILL: Record<VisitStatus, string> = {
+  open: "pill--open",
+  closed: "pill--pending",
+  payment_pending: "pill--pending",
+  settled: "pill--settled",
 };
 
 const TYPE_LABEL: Record<LineItemType, MessageKey> = {
@@ -79,6 +99,10 @@ export function VisitTab({ visitId }: { visitId: string }) {
   const [lines, setLines] = useState<LineItemsState>({ phase: "loading" });
   const [totalGel, setTotalGel] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  // Live status override once close / mark-paid transitions the visit (the contract has no GET-by-id,
+  // so the tab reflects the transition returned by the close/mark-paid responses — AC-1/AC-2/UX-D3).
+  const [liveStatus, setLiveStatus] = useState<VisitStatus | null>(null);
   const [announce, setAnnounce] = useState("");
 
   const authz: AuthzFetchDeps = {
@@ -135,7 +159,11 @@ export function VisitTab({ visitId }: { visitId: string }) {
   }
 
   const { visit, reused } = state;
-  const isOpen = visit.status === "open";
+  const status: VisitStatus = liveStatus ?? visit.status;
+  const isOpen = status === "open";
+  const isClosed = status === "closed";
+  const isSettled = status === "settled";
+  const displayTotal = totalGel ?? visit.totalGel;
 
   /** AC-1: a posted charge appends its row, ticks the total, and is announced (aria-live). */
   function onPosted(lineItem: LineItemDto) {
@@ -144,6 +172,19 @@ export function VisitTab({ visitId }: { visitId: string }) {
     );
     setTotalGel((prev) => (prev ?? 0) + lineItem.amountGel);
     setAnnounce(`${t("postCharge.posted.announce")} ${lineItem.description} ${formatGel(lineItem.amountGel)}`);
+  }
+
+  /** AC-1: a real (or idempotent no-op) close finalizes the tab; reflect the closed status + total. */
+  function onClosed(closedVisit: VisitDto, _closed: boolean) {
+    setCloseOpen(false);
+    setLiveStatus(closedVisit.status);
+    setTotalGel(closedVisit.totalGel);
+  }
+
+  /** AC-2: a real (or idempotent no-op) mark-paid settles the visit; reflect the settled status. */
+  function onSettled(settledVisit: VisitDto, _settled: boolean) {
+    setLiveStatus(settledVisit.status);
+    setTotalGel(settledVisit.totalGel);
   }
 
   return (
@@ -176,13 +217,50 @@ export function VisitTab({ visitId }: { visitId: string }) {
         </div>
       )}
 
-      <VisitHeader visit={visit} totalGel={totalGel ?? visit.totalGel} />
+      <VisitHeader visit={visit} status={status} totalGel={displayTotal} />
+
+      {/* Settlement outcome banner — a returned state, not a close failure (UX-D3). aria-live so
+          screen-reader users hear the result reveal. */}
+      {(isClosed || isSettled) && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "var(--space-8)",
+            padding: "var(--space-12) var(--space-16)",
+            borderRadius: "var(--radius-md)",
+            backgroundColor: isSettled ? "var(--pill-settled-bg)" : "var(--pill-pending-bg)",
+            color: isSettled ? "var(--color-success)" : "var(--color-warning)",
+            margin: "var(--space-24) 0 0",
+          }}
+        >
+          <span aria-hidden="true">{isSettled ? "✓" : "•"}</span>
+          <span>
+            {isSettled
+              ? `${t("settlement.settled.banner")} ${formatGel(displayTotal)}`
+              : `${t("settlement.closed.banner")}: ${formatGel(displayTotal)}`}
+          </span>
+        </div>
+      )}
 
       {isOpen && (
-        <div style={{ margin: "var(--space-24) 0 0" }}>
+        <div style={{ display: "flex", gap: "var(--space-12)", margin: "var(--space-24) 0 0" }}>
           <button type="button" className="btn-primary" onClick={() => setPickerOpen(true)}>
             {t("postCharge.action")}
           </button>
+          {/* Close visit — the terminal action (operator-only, §10 gate enforced server-side). */}
+          <button type="button" className="btn-secondary" onClick={() => setCloseOpen(true)}>
+            {t("closeVisit.action")}
+          </button>
+        </div>
+      )}
+
+      {/* Desk mark-paid — only on a CLOSED visit (§10 lifecycle order; a settled visit is done). */}
+      {isClosed && (
+        <div style={{ margin: "var(--space-16) 0 0" }}>
+          <MarkPaidButton visitId={visitId} authz={authz} onSettled={onSettled} />
         </div>
       )}
 
@@ -246,11 +324,29 @@ export function VisitTab({ visitId }: { visitId: string }) {
           onClose={() => setPickerOpen(false)}
         />
       )}
+
+      {closeOpen && (
+        <CloseVisitPanel
+          visitId={visitId}
+          totalGel={displayTotal}
+          authz={authz}
+          onClosed={onClosed}
+          onCancel={() => setCloseOpen(false)}
+        />
+      )}
     </section>
   );
 }
 
-function VisitHeader({ visit, totalGel }: { visit: VisitDto; totalGel: number }) {
+function VisitHeader({
+  visit,
+  status,
+  totalGel,
+}: {
+  visit: VisitDto;
+  status: VisitStatus;
+  totalGel: number;
+}) {
   const t = useT();
   return (
     <header
@@ -269,7 +365,7 @@ function VisitHeader({ visit, totalGel }: { visit: VisitDto; totalGel: number })
       >
         <h1 style={{ fontSize: "var(--space-32)", margin: 0 }}>{t("visit.tab.title")}</h1>
         {/* Status conveyed by text (not colour alone) — WCAG AA. */}
-        <span className="pill pill--open">{t(STATUS_LABEL[visit.status])}</span>
+        <span className={`pill ${STATUS_PILL[status]}`}>{t(STATUS_LABEL[status])}</span>
       </div>
 
       <p style={{ margin: 0, color: "var(--color-body)" }}>

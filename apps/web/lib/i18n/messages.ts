@@ -719,6 +719,35 @@ export const messages = {
     'postCharge.error.server': 'დარიცხვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'postCharge.posted.announce': 'დარიცხვა დაემატა.',
 
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'დახურული',
+    // Close action + confirmation
+    'closeVisit.action': 'ვიზიტის დახურვა',
+    'closeVisit.inCare.chip': 'ბავშვები ჯერ მოვლაშია',
+    'closeVisit.confirm.title': 'დავხუროთ ვიზიტი და გადავიხადოთ?',
+    'closeVisit.confirm.total': 'გადასახდელი ჯამი (დღგ-ის ჩათვლით)',
+    'closeVisit.confirm.body':
+      'ეს საბოლოოდ დაასრულებს ანგარიშს და დედის საფულიდან თანხას ერთხელ ჩამოჭრის. ამის გაუქმება შეუძლებელია — დახურვის შემდგომი კორექცია არის დაბრუნება.',
+    'closeVisit.confirm.submit': 'დახურვა და გადახდა',
+    'closeVisit.confirm.submitting': 'მიმდინარეობს…',
+    'closeVisit.confirm.cancel': 'გაუქმება',
+    'closeVisit.error.server': 'ვიზიტის დახურვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': 'ვერ დაიხურება — ბავშვები ჯერ მოვლაშია',
+    'closeVisit.blocker.body': 'ვიზიტის დახურვამდე გაუშვით ყველა ბავშვი:',
+    'closeVisit.blocker.nanuna': 'ნანუნა',
+    'closeVisit.blocker.goToRelease': 'გასაშვებად გადასვლა',
+    'closeVisit.blocker.back': 'ანგარიშზე დაბრუნება',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'გადახდილად მონიშვნა',
+    'markPaid.submitting': 'მიმდინარეობს…',
+    'markPaid.error.visitNotClosed': 'ვიზიტი ჯერ არ არის დახურული — ჯერ დახურეთ.',
+    'markPaid.error.server': 'გადახდის მონიშვნა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settlement outcome
+    'settlement.finalizing': 'მიმდინარეობს დასრულება…',
+    'settlement.settled.banner': 'ვიზიტი გადახდილია.',
+    'settlement.closed.banner': 'ვიზიტი დახურულია — გადასახდელია',
+
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
     // nav
@@ -1616,6 +1645,35 @@ export const messages = {
     'postCharge.error.itemUnavailable': 'That item is no longer available.',
     'postCharge.error.server': "Couldn't post the charge. Please try again.",
     'postCharge.posted.announce': 'Charge added.',
+
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'Closed',
+    // Close action + confirmation
+    'closeVisit.action': 'Close visit',
+    'closeVisit.inCare.chip': 'Children still in care',
+    'closeVisit.confirm.title': 'Close visit and settle?',
+    'closeVisit.confirm.total': 'Total to settle (VAT incl.)',
+    'closeVisit.confirm.body':
+      "This finalizes the tab and charges the mother's wallet once. This can't be undone — post-settlement corrections are refunds.",
+    'closeVisit.confirm.submit': 'Close & settle',
+    'closeVisit.confirm.submitting': 'Closing…',
+    'closeVisit.confirm.cancel': 'Cancel',
+    'closeVisit.error.server': "Couldn't close the visit. Please try again.",
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': "Can't close — children still in care",
+    'closeVisit.blocker.body': 'Release all children before closing this visit:',
+    'closeVisit.blocker.nanuna': 'Nanuna',
+    'closeVisit.blocker.goToRelease': 'Go to release',
+    'closeVisit.blocker.back': 'Back to tab',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'Mark paid',
+    'markPaid.submitting': 'Marking…',
+    'markPaid.error.visitNotClosed': 'This visit is not closed yet — close it first.',
+    'markPaid.error.server': "Couldn't mark the visit paid. Please try again.",
+    // Settlement outcome
+    'settlement.finalizing': 'Finalizing…',
+    'settlement.settled.banner': 'Visit settled.',
+    'settlement.closed.banner': 'Visit closed — to settle',
 
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
