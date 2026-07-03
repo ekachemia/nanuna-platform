@@ -72,10 +72,16 @@ async function addLineItem(
   amountGel: number,
   opts: { voided?: boolean; type?: 'cafe' | 'retail' } = {},
 ): Promise<void> {
+  // A voided row must carry void_reason + voided_by (live DB check constraint
+  // line_items_void_reason_ck, added by the sibling us_void_line_item migration:
+  // CHECK (voided_at IS NULL OR void_reason IS NOT NULL)). Seed valid void data.
   await sql`
-    insert into public.line_items (visit_id, type, description, quantity, amount_gel, voided_at, created_by)
+    insert into public.line_items (visit_id, type, description, quantity, amount_gel, voided_at, void_reason, voided_by, created_by)
     values (${visitId}, ${opts.type ?? 'cafe'}, 'test item', 1, ${amountGel},
-            ${opts.voided ? sql`now()` : null}, ${operator})`;
+            ${opts.voided ? sql`now()` : null},
+            ${opts.voided ? 'test void' : null},
+            ${opts.voided ? operator : null},
+            ${operator})`;
 }
 
 async function seedInCareChild(visitId: string, motherId: string, name: string): Promise<string> {
