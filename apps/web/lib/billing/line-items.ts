@@ -58,7 +58,18 @@ export interface LineItemDto {
   amountGel: number; // tetri, VAT-inclusive — SNAPSHOTTED at post (D-3)
   voidedAt: string | null;
   voidedBy: string | null;
+  voidReason: string | null; // set on void (us_void_line_item, D-2); null while live
   createdAt: string; // ISO timestamp
+}
+
+/**
+ * POST /v1/billing/line-items/:id/void response (mirrors dto/line-item.dto.ts).
+ * `voided` is true on a real void, false on the idempotent no-op (already voided —
+ * original metadata preserved) (AC-5, EDGE-4). `lineItem` is the voided row either way.
+ */
+export interface VoidLineItemResponse {
+  lineItem: LineItemDto;
+  voided: boolean;
 }
 
 // --- List the line items on a visit (the tab) -------------------------------
@@ -135,6 +146,66 @@ export async function postCharge(
     const lineItem = (await res.json()) as Partial<LineItemDto>;
     if (lineItem && typeof lineItem.id === "string") {
       return { status: "posted", lineItem: lineItem as LineItemDto };
+    }
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+// --- Void a line item pre-settlement (us_void_line_item, AC-1/AC-3/AC-5, EDGE-1/3/4) ---
+
+/**
+ * FE binding to the MERGED backend void surface
+ * (services/api/.../billing/void-line-item.controller.ts):
+ *
+ *   POST /v1/billing/line-items/:id/void  { reason }
+ *        -> 200 { lineItem, voided }         (AC-1 real void; AC-5 no-op = voided:false)
+ *        -> 409 { status:'visit_settled' }   (AC-3/EDGE-1 post-settlement → refund, us_refund)
+ *        -> 404 { status:'line_item_not_found' | 'visit_not_found' }
+ *        -> 403 { status:'forbidden' }       (AC-5 non-operator — authzFetch → /403, never reaches here)
+ *
+ * The void is keyed on the LINE-ITEM id (not the visit id) — a different base path from the
+ * post/list surface. The body carries ONLY the required reason; the actor (voided_by) is the
+ * session operator, never client input (§3). The reason is trimmed here to mirror the backend
+ * Zod `.trim().min(1)`; the backend re-validates and is authoritative (AC-2/EDGE-3).
+ *
+ * Idempotency (AC-5, EDGE-4): re-voiding an already-voided item returns `voided:false` with the
+ * original voided row — a clean no-op, never an error. The FE surfaces the (already) voided state.
+ */
+export type VoidChargeOutcome =
+  | { status: "voided"; lineItem: LineItemDto; voided: boolean }
+  | { status: "visit_settled" }
+  | { status: "error" };
+
+export async function voidLineItem(
+  input: { lineItemId: string; reason: string },
+  deps: IdentityClientDeps & { authz: AuthzFetchDeps },
+): Promise<VoidChargeOutcome> {
+  const url = `${deps.apiBase}/v1/billing/line-items/${encodeURIComponent(input.lineItemId)}/void`;
+  const res = await authzFetch(
+    url,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      // Only the reason travels — the actor (voided_by) is server-derived (§3).
+      body: JSON.stringify({ reason: input.reason.trim() }),
+    },
+    deps.authz,
+  );
+
+  if (res.status === 409) {
+    // The only 409 the void surface returns is visit_settled (pre-settlement gate, AC-3/EDGE-1).
+    const status = await readStatus(res);
+    if (status === "visit_settled") return { status: "visit_settled" };
+    return { status: "error" };
+  }
+  if (!res.ok) return { status: "error" };
+
+  try {
+    const body = (await res.json()) as Partial<VoidLineItemResponse>;
+    if (body && body.lineItem && typeof body.lineItem.id === "string") {
+      return { status: "voided", lineItem: body.lineItem as LineItemDto, voided: Boolean(body.voided) };
     }
     return { status: "error" };
   } catch {

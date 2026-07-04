@@ -197,6 +197,32 @@ img {
   text-decoration: none;
 }
 
+/* Destructive action (e.g. void a charge). Error token; white text for AA contrast. */
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-error);
+  border: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-1);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+.btn-danger:active {
+  transform: translateY(1px);
+}
+.btn-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
