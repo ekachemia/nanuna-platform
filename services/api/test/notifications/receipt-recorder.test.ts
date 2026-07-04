@@ -291,6 +291,69 @@ describe('ac5_edge3_duplicate settled event de-dupes (AC-5, EDGE-3)', () => {
   });
 });
 
+describe('f2_recipient is owner-authoritative — event-supplied motherId cannot redirect it (F-2)', () => {
+  it('f2_a settled event whose motherId points at a DIFFERENT user still sends to the visit owner', async () => {
+    // The visit belongs to `owner`. Craft an event whose motherId is a DIFFERENT
+    // user (an attacker id). The recipient MUST be the visit owner's email — read
+    // from users by visit.mother_id — never the event-supplied motherId (F-2).
+    const { visitId, motherId: ownerId, motherEmail: ownerEmail } = await seedVisit('settled', 5000);
+    await addLineItem(visitId, 'cafe', 'Coffee', 5000);
+
+    const attackerId = await seedUser('attacker', 'mother');
+    const attackerRows = await sql`select email from public.users where id = ${attackerId}`;
+    const attackerEmail = attackerRows[0]!.email as string;
+    expect(attackerEmail).not.toBe(ownerEmail); // distinct addresses
+
+    const sender = new FakeEmailSender();
+    const svc = new ReceiptService(createDbClient(), sender);
+    // Event claims the attacker is the mother; the visit's true owner is `ownerId`.
+    const res = await svc.handleVisitSettled(settledEvent(visitId, attackerId, 5000));
+    expect(res.outcome).toBe('sent');
+    const notifId = await trackNotif(visitId);
+
+    // The send + persisted row go to the VISIT OWNER, never the event-supplied user.
+    expect(sender.calls.length).toBe(1);
+    expect(sender.calls[0]!.to).toBe(ownerEmail);
+    expect(sender.calls[0]!.to).not.toBe(attackerEmail);
+    const rows = await sql`select to_email from public.notifications where id = ${notifId}`;
+    expect(rows[0]!.to_email).toBe(ownerEmail);
+    expect(rows[0]!.to_email).not.toBe(attackerEmail);
+  });
+});
+
+describe('edge2_re-delivery of a previously-failed visit never inserts a duplicate row (EDGE-2)', () => {
+  it('edge2_a failed receipt row is not re-inserted on a redelivered event; status stays forward-only', async () => {
+    // First delivery fails at the provider ⇒ row status=failed (AC-4).
+    const { visitId, motherId } = await seedVisit('settled', 5000);
+    await addLineItem(visitId, 'cafe', 'Coffee', 5000);
+
+    const failing = new FakeEmailSender();
+    failing.rejectWith = 'provider timeout';
+    const svc1 = new ReceiptService(createDbClient(), failing);
+    const first = await svc1.handleVisitSettled(settledEvent(visitId, motherId, 5000));
+    expect(first.outcome).toBe('failed');
+    const notifId = await trackNotif(visitId);
+
+    // The at-least-once event is redelivered. The dedupe_key row already exists, so
+    // the redelivery is a no-op (ON CONFLICT DO NOTHING) — the invariant the charter
+    // requires: retry NEVER re-inserts a duplicate (EDGE-2). The existing row is left
+    // for operator-visible retry; no second row and no second send are created.
+    const secondSender = new FakeEmailSender();
+    const svc2 = new ReceiptService(createDbClient(), secondSender);
+    const second = await svc2.handleVisitSettled(settledEvent(visitId, motherId, 5000));
+    expect(second.outcome).toBe('duplicate');
+    expect(second.notificationId).toBe(notifId);
+
+    // Exactly one row for this visit; no duplicate send on redelivery.
+    const rows = await sql`select id, status from public.notifications where dedupe_key = ${receiptDedupeKeyFor(visitId)}`;
+    expect(rows.length).toBe(1);
+    expect(secondSender.calls.length).toBe(0);
+    // Visit remains settled throughout (delivery failure never reverses settlement).
+    const visit = await sql`select status from public.visits where id = ${visitId}`;
+    expect(visit[0]!.status).toBe('settled');
+  });
+});
+
 describe('edge1_a non-settled visit sends no receipt (EDGE-1)', () => {
   it('edge1_a closed-but-unpaid visit ⇒ no send; row swept to failed, visit unchanged', async () => {
     const { visitId, motherId } = await seedVisit('closed', 5000);
