@@ -462,6 +462,7 @@ export const messages = {
     'visit.tab.col.item': 'ერთეული',
     'visit.tab.col.type': 'ტიპი',
     'visit.tab.col.amount': 'თანხა',
+    'visit.tab.col.actions': 'მოქმედებები',
     'visit.tab.empty': 'ჯერ არცერთი დარიცხვა. სერვისები, ბავშვის მოვლა, კაფე და მაღაზია აქ გამოჩნდება.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -786,6 +787,31 @@ export const messages = {
     'settlement.finalizing': 'მიმდინარეობს დასრულება…',
     'settlement.settled.banner': 'ვიზიტი გადახდილია.',
     'settlement.closed.banner': 'ვიზიტი დახურულია — გადასახდელია',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'გაუქმება',
+    'void.row.action.aria': 'გააუქმე დარიცხვა: {item}',
+    'void.badge': 'გაუქმებული',
+    'void.reason.prefix': 'მიზეზი:',
+    // Void confirmation dialog
+    'void.dialog.title': 'გავაუქმოთ ეს დარიცხვა?',
+    'void.dialog.item.label': 'დარიცხვა',
+    'void.dialog.reason.label': 'მიზეზი (სავალდებულო)',
+    'void.dialog.reason.hint': 'შეიყვანეთ მიზეზი დარიცხვის გასაუქმებლად',
+    'void.dialog.helper':
+      'დარიცხვა რჩება ანგარიშზე „გაუქმებულის“ ნიშნით და გამოაკლდება ჯამს.',
+    'void.dialog.reason.required': 'დარიცხვის გასაუქმებლად საჭიროა მიზეზი.',
+    'void.dialog.confirm': 'დარიცხვის გაუქმება',
+    'void.dialog.submitting': 'მიმდინარეობს…',
+    'void.dialog.cancel': 'გაუქმება',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    'void.error.server': 'გაუქმება ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    // aria-live announcement on a successful void
+    'void.announce': 'დარიცხვა გაუქმდა — ჯამი ახლა',
 
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
@@ -1484,6 +1510,7 @@ export const messages = {
     'visit.tab.col.item': 'Item',
     'visit.tab.col.type': 'Type',
     'visit.tab.col.amount': 'Amount',
+    'visit.tab.col.actions': 'Actions',
     'visit.tab.empty': 'No charges yet. Services, childcare, café and retail will appear here as they accrue.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -1800,6 +1827,31 @@ export const messages = {
     'settlement.finalizing': 'Finalizing…',
     'settlement.settled.banner': 'Visit settled.',
     'settlement.closed.banner': 'Visit closed — to settle',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'Void',
+    'void.row.action.aria': 'Void charge: {item}',
+    'void.badge': 'Voided',
+    'void.reason.prefix': 'Reason:',
+    // Void confirmation dialog
+    'void.dialog.title': 'Void this charge?',
+    'void.dialog.item.label': 'Charge',
+    'void.dialog.reason.label': 'Reason (required)',
+    'void.dialog.reason.hint': 'Enter a reason to void this charge',
+    'void.dialog.helper':
+      'The charge stays on the tab marked voided and is excluded from the total.',
+    'void.dialog.reason.required': 'A reason is required to void a charge.',
+    'void.dialog.confirm': 'Void charge',
+    'void.dialog.submitting': 'Voiding…',
+    'void.dialog.cancel': 'Cancel',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'This visit is settled — corrections are now refunds.',
+    'void.error.server': "Couldn't void the charge. Please try again.",
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'This visit is settled — corrections are now refunds.',
+    // aria-live announcement on a successful void
+    'void.announce': 'Charge voided — total now',
 
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──

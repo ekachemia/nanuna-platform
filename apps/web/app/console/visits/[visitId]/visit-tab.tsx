@@ -16,6 +16,7 @@ import {
 import { PostChargePanel } from "./post-charge-panel";
 import { CloseVisitPanel } from "./close-visit-panel";
 import { MarkPaidButton } from "./mark-paid-button";
+import { VoidLineItemPanel } from "./void-line-item-panel";
 
 /**
  * Visit Tab (canonical) — CLOSE + SETTLEMENT delta (us_close_visit; ux UX-D1/UX-D2/UX-D3).
@@ -100,6 +101,8 @@ export function VisitTab({ visitId }: { visitId: string }) {
   const [totalGel, setTotalGel] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
+  // The live line item the operator is voiding (opens the reason dialog) — us_void_line_item.
+  const [voidTarget, setVoidTarget] = useState<LineItemDto | null>(null);
   // Live status override once close / mark-paid transitions the visit (the contract has no GET-by-id,
   // so the tab reflects the transition returned by the close/mark-paid responses — AC-1/AC-2/UX-D3).
   const [liveStatus, setLiveStatus] = useState<VisitStatus | null>(null);
@@ -174,6 +177,25 @@ export function VisitTab({ visitId }: { visitId: string }) {
     setAnnounce(`${t("postCharge.posted.announce")} ${lineItem.description} ${formatGel(lineItem.amountGel)}`);
   }
 
+  /**
+   * us_void_line_item AC-1: a voided row is replaced in place with its voided form (struck,
+   * badge, reason — kept, not deleted, D-2); the running total drops by the voided amount and the
+   * change is announced (aria-live). An idempotent no-op (voided:false) still lands here with the
+   * already-voided row; the row was live in our list so we still swap + decrement once (the amount
+   * matches the original charge).
+   */
+  function onVoided(voidedItem: LineItemDto) {
+    setLines((prev) =>
+      prev.phase === "ready"
+        ? { phase: "ready", items: prev.items.map((li) => (li.id === voidedItem.id ? voidedItem : li)) }
+        : prev,
+    );
+    setTotalGel((prev) => (prev ?? 0) - voidedItem.amountGel);
+    setAnnounce(
+      `${t("void.announce")} ${formatGel(Math.max(0, (totalGel ?? 0) - voidedItem.amountGel))}`,
+    );
+  }
+
   /** AC-1: a real (or idempotent no-op) close finalizes the tab; reflect the closed status + total. */
   function onClosed(closedVisit: VisitDto, _closed: boolean) {
     setCloseOpen(false);
@@ -245,6 +267,17 @@ export function VisitTab({ visitId }: { visitId: string }) {
         </div>
       )}
 
+      {/* Post-settlement: no void is offered on any row; a refund hint links to the refund path
+          (us_void_line_item AC-3 / ux UX-D3). */}
+      {isSettled && (
+        <p
+          role="note"
+          style={{ margin: "var(--space-16) 0 0", color: "var(--color-muted)" }}
+        >
+          {t("void.settled.hint")}
+        </p>
+      )}
+
       {isOpen && (
         <div style={{ display: "flex", gap: "var(--space-12)", margin: "var(--space-24) 0 0" }}>
           <button type="button" className="btn-primary" onClick={() => setPickerOpen(true)}>
@@ -297,20 +330,29 @@ export function VisitTab({ visitId }: { visitId: string }) {
               <Th k="visit.tab.col.item" />
               <Th k="visit.tab.col.type" />
               <Th k="visit.tab.col.amount" />
+              {/* Actions column — the per-row Void action (open visits only). */}
+              {isOpen && <Th k="visit.tab.col.actions" />}
             </tr>
           </thead>
           <tbody>
             {lines.items.length === 0 ? (
               <tr>
                 <td
-                  colSpan={3}
+                  colSpan={isOpen ? 4 : 3}
                   style={{ padding: "var(--space-24) var(--space-12)", color: "var(--color-muted)" }}
                 >
                   {t("visit.tab.empty")}
                 </td>
               </tr>
             ) : (
-              lines.items.map((li) => <LineItemRow key={li.id} item={li} />)
+              lines.items.map((li) => (
+                <LineItemRow
+                  key={li.id}
+                  item={li}
+                  showActions={isOpen}
+                  onVoid={() => setVoidTarget(li)}
+                />
+              ))
             )}
           </tbody>
         </table>
@@ -332,6 +374,15 @@ export function VisitTab({ visitId }: { visitId: string }) {
           authz={authz}
           onClosed={onClosed}
           onCancel={() => setCloseOpen(false)}
+        />
+      )}
+
+      {voidTarget && (
+        <VoidLineItemPanel
+          item={voidTarget}
+          authz={authz}
+          onVoided={onVoided}
+          onClose={() => setVoidTarget(null)}
         />
       )}
     </section>
@@ -387,16 +438,66 @@ function VisitHeader({
   );
 }
 
-/** One line-item row — item/description, type badge (text, not colour alone), amount (₾). */
-function LineItemRow({ item }: { item: LineItemDto }) {
+/**
+ * One line-item row — item/description, type badge (text, not colour alone), amount (₾).
+ *
+ * us_void_line_item: a voided row (voidedAt set) renders struck-through + dimmed with a Voided
+ * badge and its reason (kept, not deleted — D-2), and carries NO Void action (idempotent — AC-5).
+ * A live row on an OPEN visit carries the per-row Void action (AC-1). Voided state is conveyed by
+ * the badge TEXT + strike + reason, never colour alone (WCAG AA).
+ */
+function LineItemRow({
+  item,
+  showActions,
+  onVoid,
+}: {
+  item: LineItemDto;
+  showActions: boolean;
+  onVoid: () => void;
+}) {
   const t = useT();
+  const isVoided = item.voidedAt !== null;
+  const label = item.quantity > 1 ? `${item.description} ×${item.quantity}` : item.description;
+  const struck: React.CSSProperties = isVoided
+    ? { textDecoration: "line-through", color: "var(--color-muted)" }
+    : {};
   return (
-    <tr>
-      <Td>{item.quantity > 1 ? `${item.description} ×${item.quantity}` : item.description}</Td>
+    <tr style={isVoided ? { opacity: 0.7 } : undefined}>
+      <Td>
+        <span style={struck}>{label}</span>
+        {isVoided && (
+          <>
+            {" "}
+            <span className="pill pill--error">{t("void.badge")}</span>
+            {item.voidReason && (
+              <div style={{ marginTop: "var(--space-4)", color: "var(--color-muted)", fontSize: "13px" }}>
+                {t("void.reason.prefix")} {item.voidReason}
+              </div>
+            )}
+          </>
+        )}
+      </Td>
       <Td>
         <span className="pill">{t(TYPE_LABEL[item.type])}</span>
       </Td>
-      <Td>{formatGel(item.amountGel)}</Td>
+      <Td>
+        <span style={struck}>{formatGel(item.amountGel)}</span>
+      </Td>
+      {showActions && (
+        <Td>
+          {!isVoided && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onVoid}
+              // Accessible name names the charge being voided (aria-live not needed on a button).
+              aria-label={`${t("void.row.action")}: ${item.description}`}
+            >
+              {t("void.row.action")}
+            </button>
+          )}
+        </Td>
+      )}
     </tr>
   );
 }
