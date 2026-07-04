@@ -238,4 +238,119 @@ test.describe("/console/visits/:id — void line item", () => {
     await expect(page).toHaveURL(/\/403$/);
     await expect(page.getByRole("cell", { name: "Latte" })).toHaveCount(0);
   });
+
+  // --- verify[fe] gap fills -------------------------------------------------
+
+  test("edge2_void_a_service_type_line_item_works_the_same_from_the_tab", async ({ page }) => {
+    // EDGE-2: a void may target ANY line-item type — service (booking.done) / childcare
+    // (custody.released), not just café/retail. The FE treats every type uniformly: the void
+    // action + reason dialog + voided display work regardless of type. (The FE never un-renders
+    // the booking / reopens custody — it only marks the billing charge voided; no cross-service
+    // write is even reachable from this surface.)
+    const svcVisit = (u: URL) => u.pathname === `/v1/billing/visits/${VISIT_ID}/line-items`;
+    const svcVoid = (u: URL) => u.pathname === "/v1/billing/line-items/li-svc/void";
+    const svc = (over: Record<string, unknown> = {}) =>
+      line({ id: "li-svc", type: "service", sourceRef: "booking-9", description: "Haircut", amountGel: 2000, ...over });
+
+    let voided = false;
+    await stubOpen(page, openVisit({ totalGel: 2000 }));
+    await page.route(svcVisit, async (route: Route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({
+          json: [voided ? svc({ voidedAt: "2026-07-02T11:00:00Z", voidedBy: "op1", voidReason: "no-show" }) : svc()],
+        });
+      return route.fallback();
+    });
+    await page.route(svcVoid, async (route: Route) => {
+      if (route.request().method() === "POST") {
+        voided = true;
+        return route.fulfill({
+          status: 200,
+          json: { lineItem: svc({ voidedAt: "2026-07-02T11:00:00Z", voidedBy: "op1", voidReason: "no-show" }), voided: true },
+        });
+      }
+      return route.fallback();
+    });
+
+    await landOnTab(page);
+    // The service row carries the service type badge AND the per-row Void action (any type voidable).
+    const svcRow = page.getByRole("row", { name: /Haircut/ });
+    await expect(svcRow.getByRole("button", { name: "Void" })).toBeVisible();
+    await svcRow.getByRole("button", { name: "Void" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Reason (required)").fill("no-show");
+    await dialog.getByRole("button", { name: "Void charge" }).click();
+
+    // The service charge is now voided on the tab and excluded from the total.
+    const voidedRow = page.getByRole("row", { name: /Haircut/ });
+    await expect(voidedRow.getByText("Voided", { exact: true })).toBeVisible();
+    await expect(voidedRow.getByText(/no-show/)).toBeVisible();
+    await expect(page.getByText("Total (VAT incl.): ₾0.00")).toBeVisible();
+  });
+
+  test("ac1_a11y_announces_the_void_and_recomputed_total_via_aria_live", async ({ page }) => {
+    // a11y: a successful void updates a polite aria-live region announcing the recomputed total,
+    // so a screen-reader operator hears the money change (WCAG AA). Latte ₾8.50 + Muffin ₾5.00 =
+    // ₾13.50 → void the Latte → announced total ₾5.00.
+    let voided = false;
+    await stubOpen(page);
+    await page.route(isLineItems, async (route: Route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({
+          json: [voided ? line({ voidedAt: "2026-07-02T11:00:00Z", voidedBy: "op1", voidReason: "Wrong item" }) : line(), muffin()],
+        });
+      return route.fallback();
+    });
+    await page.route(isVoid, async (route: Route) => {
+      if (route.request().method() === "POST") {
+        voided = true;
+        return route.fulfill({
+          status: 200,
+          json: { lineItem: line({ voidedAt: "2026-07-02T11:00:00Z", voidedBy: "op1", voidReason: "Wrong item" }), voided: true },
+        });
+      }
+      return route.fallback();
+    });
+
+    await landOnTab(page);
+    await page.getByRole("row", { name: /Latte/ }).getByRole("button", { name: "Void" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Reason (required)").fill("Wrong item");
+    await dialog.getByRole("button", { name: "Void charge" }).click();
+
+    // The polite live region carries the recomputed total (the operator hears the money change).
+    const live = page.locator('[aria-live="polite"][role="status"]');
+    await expect(live).toContainText("₾5.00");
+  });
+
+  test("a11y_dialog_opens_focused_on_reason_and_disabled_confirm_is_described", async ({ page }) => {
+    // a11y spot-check on the interactive void confirm: role=dialog + aria-modal, focus opens on the
+    // reason field (focus-trap entry), and while the confirm is disabled it is associated with the
+    // required-reason hint via aria-describedby so its accessible name explains why (WCAG AA).
+    await stubOpen(page, openVisit({ totalGel: 850 }));
+    await page.route(isLineItems, async (route: Route) => {
+      if (route.request().method() === "GET") return route.fulfill({ json: [line()] });
+      return route.fallback();
+    });
+
+    await landOnTab(page);
+    await page.getByRole("row", { name: /Latte/ }).getByRole("button", { name: "Void" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toHaveAttribute("aria-modal", "true");
+    // Focus lands on the reason field on open (focus-trap entry).
+    await expect(dialog.getByLabel("Reason (required)")).toBeFocused();
+    // The disabled confirm is described by the required-reason hint (accessible name explains why).
+    const confirm = dialog.getByRole("button", { name: "Void charge" });
+    await expect(confirm).toBeDisabled();
+    const describedBy = await confirm.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    // useId() ids (e.g. ":r2:") aren't valid raw CSS id selectors — match by the id attribute.
+    await expect(dialog.locator(`[id="${describedBy}"]`)).toHaveText("A reason is required to void a charge.");
+    // Esc cancels the dialog (keyboard-operable).
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
 });

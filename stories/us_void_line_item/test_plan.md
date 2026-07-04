@@ -69,3 +69,83 @@ No blocking findings.
 - RISKs tested: 1/1 (RISK-1 via AC-4; RISK-2 is a design note, not testable)
 - Golden tests: concurrent double-void race passing
 - Code review: 0 blocking, 6 advisory (all pass)
+
+---
+
+## Verify — [fe]
+
+**Layer:** fe · **PR:** #97 (`feat/fe_us_void_line_item_v2`) · **Date:** 2026-07-04 ·
+**Result:** GREEN · **Loop counter:** 0
+
+Verified in a fresh detached worktree off `origin/feat/fe_us_void_line_item_v2`. The branch already
+contained `origin/main`, so `git merge origin/main` was a clean no-op — **no additive conflict** in
+`messages.ts` / `visit-tab.tsx` / `line-items.ts` / `globals.css` this round. Typecheck re-run clean.
+
+### FE Coverage Matrix (every AC + EDGE → a passing test — hard gate PASS)
+
+| ID | Test name | Type | Status |
+|---|---|---|---|
+| AC-1 void → voided row, total recomputed, stays visible | e2e:ac1_void_row_marks_voided_with_reason_and_decrements_total · unit:voidLineItem/ac1_void_maps_200_voided_true · panel:ac1_submitting_a_real_void_calls_onVoided_and_closes | e2e+unit | ✓ |
+| AC-2 reason required | e2e:ac2_confirm_disabled_until_reason_and_whitespace_only_rejected · unit:ac1_trims_the_reason · panel:ac2_edge3_confirm_disabled | e2e+unit | ✓ |
+| AC-3 settled → no void / refund path | e2e:ac3_settled_visit_offers_no_void_and_links_to_refund · unit:ac3_void_on_settled_visit_maps_to_visit_settled | e2e+unit | ✓ |
+| AC-4 audit before/after | backend-only (not FE-observable) — covered in be lane (PR #82, AC-4 above) | — | ⚠ deferred to be |
+| AC-5 operator-only; re-void no-op | e2e:ac5_already_voided_row_has_no_void_action · e2e:ac5_non_operator_403_redirects_never_paints · unit:ac5_revoid_maps_200_voided_false | e2e+unit | ✓ |
+| EDGE-1 void races visit close | e2e:edge1_void_race_settled_shows_use_refund_notice_row_unchanged · panel:edge1_visit_settled_409_surfaces_refund_notice | e2e+unit | ✓ |
+| EDGE-2 void a service/childcare-typed item | e2e:edge2_void_a_service_type_line_item_works_the_same_from_the_tab | e2e | ✓ (added) |
+| EDGE-3 empty/whitespace reason rejected | e2e:ac2_...whitespace_only_rejected · panel:ac2_edge3_confirm_disabled | e2e+unit | ✓ |
+| EDGE-4 double-void idempotent | unit:ac5_revoid_maps_200_voided_false · e2e:ac5_already_voided_row_has_no_void_action | unit+e2e | ✓ |
+| i18n runtime (useT, ka+en parity) | unit:i18n.test (key parity + no-empty) · unit:i18n_no_hardcoded_locale · panel:i18n_renders_georgian_copy / i18n_renders_english_copy | unit | ✓ |
+| a11y (role, focus, accessible name, aria-live) | e2e:a11y_dialog_opens_focused_on_reason_and_disabled_confirm_is_described · e2e:ac1_a11y_announces_the_void_and_recomputed_total_via_aria_live · panel:a11y_dialog_is_modal_reason_is_required | e2e+unit | ✓ (added) |
+
+### Gaps filled (tests only — no product code touched)
+
+- **EDGE-2** — added `edge2_void_a_service_type_line_item_works_the_same_from_the_tab`: proves the
+  Void action + reason dialog + voided display + total exclusion work identically for a `service`-typed
+  row (FE treats every type uniformly; no cross-service write reachable here).
+- **a11y** — added `a11y_dialog_opens_focused_on_reason_and_disabled_confirm_is_described` +
+  `ac1_a11y_announces_the_void_and_recomputed_total_via_aria_live` +
+  `void_line_item_panel.test.tsx:a11y_dialog_is_modal_reason_is_required`.
+- **i18n runtime render** — added `apps/web/tests/unit/void_line_item_panel.test.tsx` rendering the
+  panel under `LocaleProvider` for both `ka` and `en` (deterministic jsdom component test instead of a
+  fragile e2e locale-switch, since the e2e suite is single-locale seeded).
+
+### Test-bug fix during the run (no product change)
+
+- An `#:r2:` CSS selector for a `useId()`-generated id was invalid CSS → switched to an
+  `[id="..."]` attribute selector.
+
+### Code Review (FE diff)
+
+- **advisory** — `visit-tab.tsx onVoided`: `setAnnounce` reads `totalGel` from the render closure
+  while `setTotalGel` uses the functional updater; two voids in the same tick could announce a stale
+  total. Benign (dialog closes between voids → sequential); e2e confirms the correct recomputed total.
+- **conformance (pass)** — `voidLineItem` mirrors the typed contract exactly (POST
+  `/v1/billing/line-items/:id/void`, body `{reason}` only, actor server-derived §3, reason trimmed to
+  mirror backend Zod, 200→`voided` bool preserves idempotent no-op, 409 visit_settled typed, 403 via
+  authzFetch redirect).
+- **security (pass)** — no secrets, no client-supplied actor; authzFetch→/403 gate; reason renders as
+  auto-escaped React children (no XSS). **0 blocking findings.**
+
+### Run Results (fe)
+
+| Suite | Result | Notes |
+|---|---|---|
+| unit (`pnpm --filter @nanuna/web test`) | 366/366 pass | incl. 7 void client + 6 new panel component tests + i18n guards |
+| e2e void (`playwright test void_line_item`) | 9/9 pass | incl. added EDGE-2 + a11y + aria-live |
+| full e2e (`playwright test`) | 216 pass | 2 pre-existing `verify.spec.ts` Supabase-env failures ignored per charter |
+| typecheck (`pnpm --filter @nanuna/web run typecheck`) | clean | i18n runtime-pattern guard passes |
+
+### Coverage Summary (fe)
+
+- ACs covered: 5/5 (AC-4 audit is backend-only, verified in be lane) — coverage gate PASS
+- EDGEs covered: 4/4
+- i18n: parity + runtime-pattern + component render — pass
+- a11y: role/focus/accessible-name/aria-live — pass
+- Code review: 0 blocking, 1 advisory
+
+### Routing
+
+Story is `sensitivity: true` (security-required). On GREEN the FE PR #97 merge is **DEFERRED to the
+Security agent**: PR #97 marked ready, gate_merge confirmed green, `advance(test→security)` emitted.
+The Security agent owns the PR #97 merge + final `advance(security→done)`. Run `/sdlc-security
+us_void_line_item` next.
