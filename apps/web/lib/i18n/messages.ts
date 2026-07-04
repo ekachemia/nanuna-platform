@@ -959,6 +959,91 @@ export const messages = {
     'bookings.status.done': 'დასრულებული',
     'bookings.status.cancelled': 'გაუქმებული',
     'bookings.status.no_show': 'არ გამოცხადდა',
+    // us_cancel_reschedule: link into booking detail (J4)
+    'bookings.open': 'ჯავშნის ნახვა',
+
+    // --- us_cancel_reschedule: Booking detail + cancel/reschedule/no-show (J4) ---
+    // Booking detail
+    'cr.detail.title': 'ჯავშანი',
+    'cr.detail.loading': 'ჯავშანი იტვირთება…',
+    'cr.detail.error': 'ჯავშნის ჩატვირთვა ვერ მოხერხდა.',
+    'cr.detail.retry': 'სცადეთ ხელახლა',
+    'cr.detail.notFound': 'ჯავშანი ვერ მოიძებნა.',
+    'cr.detail.back': 'ჩემს ჯავშნებში დაბრუნება',
+    'cr.detail.field.service': 'სერვისი',
+    'cr.detail.field.provider': 'სპეციალისტი',
+    'cr.detail.field.room': 'ოთახი',
+    'cr.detail.field.window': 'დრო',
+    'cr.detail.field.status': 'სტატუსი',
+    'cr.detail.field.fee': 'გაუქმების საფასური',
+    // Actions
+    'cr.action.cancel': 'გაუქმება',
+    'cr.action.reschedule': 'გადანაცვლება',
+    'cr.action.noShow': 'მონიშვნა: არ მოვიდა',
+    'cr.action.reverseNoShow': 'არ-მოსვლის გაუქმება',
+    // 24h hint on detail
+    'cr.hint.free': 'გაუქმება უფასოა (ვიზიტამდე 24 საათზე მეტია).',
+    'cr.hint.fee': 'ახლა გაუქმებაზე ფიქსირებული საფასური დაგერიცხებათ (ვიზიტამდე 24 საათზე ნაკლებია).',
+    // EDGE-4 — started/done booking
+    'cr.locked.note': 'ეს ჯავშანი დაიწყო ან დასრულდა და იმართება ვიზიტიდან.',
+    // Cancel confirmation dialog
+    'cr.cancel.title': 'გავაუქმოთ ეს ჯავშანი?',
+    'cr.cancel.body.free': 'გააუქმებთ 24 საათზე ადრე — საფასური არ დაგერიცხებათ.',
+    'cr.cancel.body.fee':
+      'ეს ხდება ვიზიტამდე 24 საათში, ამიტომ გაუქმების ფიქსირებული საფასური დაგერიცხებათ ანგარიშსწორებისას.',
+    'cr.cancel.keep': 'ჯავშნის შენარჩუნება',
+    'cr.cancel.confirm': 'გაუქმების დადასტურება',
+    'cr.cancel.confirming': 'მიმდინარეობს…',
+    'cr.cancel.error': 'გაუქმება ვერ მოხერხდა.',
+    'cr.cancel.done': 'ჯავშანი გაუქმდა.',
+    'cr.cancel.alreadyCancelled': 'ეს ჯავშანი უკვე გაუქმებულია.',
+    'cr.cancel.invalidState': 'ეს ჯავშანი დაიწყო ან დასრულდა და ვერ გაუქმდება აქედან.',
+    // Reschedule slot picker
+    'cr.res.title': 'აირჩიე ახალი დრო',
+    'cr.res.horizonHelper': '1 საათიდან 30 დღემდე.',
+    'cr.res.start.label': 'დაწყების დრო',
+    'cr.res.provider.label': 'სპეციალისტი',
+    'cr.res.provider.keep': 'იგივე სპეციალისტი',
+    'cr.res.room.label': 'ოთახი',
+    'cr.res.room.keep': 'იგივე ოთახი',
+    'cr.res.duration.label': 'ხანგრძლივობა (წუთი)',
+    'cr.res.loading': 'ხელმისაწვდომობა იტვირთება…',
+    'cr.res.error': 'ჩატვირთვა ვერ მოხერხდა.',
+    'cr.res.back': 'უკან',
+    'cr.res.confirm': 'გადანაცვლების დადასტურება',
+    'cr.res.confirming': 'მიმდინარეობს…',
+    'cr.res.done': 'ჯავშანი გადანაცვლდა.',
+    'cr.res.unavailable':
+      'ეს დრო აღარ არის ხელმისაწვდომი. თქვენი ჯავშანი უცვლელი დარჩა — აირჩიეთ სხვა დრო.',
+    'cr.res.horizon': 'არჩეული დრო აღემატება დასაშვებ ფანჯარას (1 საათი – 30 დღე). აირჩიეთ სხვა დრო.',
+    'cr.res.invalidWindow': 'დასრულების დრო უნდა იყოს დაწყების დროზე გვიან.',
+    'cr.res.invalidState': 'ეს ჯავშანი ვეღარ გადანაცვლდება.',
+    'cr.res.serverError': 'გადანაცვლება ვერ მოხერხდა.',
+    // No-show confirmation (operator)
+    'cr.noShow.title': 'მოვნიშნოთ როგორც „არ მოვიდა“?',
+    'cr.noShow.body':
+      'ვიზიტის დრო გავიდა მისვლის გარეშე. ფიქსირებული საფასური ჩაიწერება და დაერიცხება ანგარიშსწორებისას.',
+    'cr.noShow.keep': 'გაუქმება',
+    'cr.noShow.confirm': 'დადასტურება',
+    'cr.noShow.confirming': 'მიმდინარეობს…',
+    'cr.noShow.done': 'მონიშნულია როგორც „არ მოვიდა“.',
+    'cr.noShow.error': 'ვერ მოხერხდა.',
+    'cr.noShow.notPassed': 'ვიზიტის დრო ჯერ არ გასულა.',
+    'cr.noShow.invalidState': 'ეს ჯავშანი ვერ მოინიშნება როგორც „არ მოვიდა“.',
+    // Reverse no-show (operator)
+    'cr.reverse.title': 'გავაუქმოთ „არ მოვიდა“?',
+    'cr.reverse.body': 'ჯავშანი დაუბრუნდება „დაჯავშნილს“ და საფასური მოიხსნება.',
+    'cr.reverse.keep': 'გაუქმება',
+    'cr.reverse.confirm': 'დადასტურება',
+    'cr.reverse.confirming': 'მიმდინარეობს…',
+    'cr.reverse.done': '„არ მოვიდა“ გაუქმდა; საფასური მოიხსნა.',
+    'cr.reverse.error': 'ვერ მოხერხდა.',
+    'cr.reverse.invalidState': 'მხოლოდ „არ მოვიდა“ ჯავშანი შეიძლება გაუქმდეს.',
+    // Fee-applied notice
+    'cr.fee.title': 'დაფიქსირდა საფასური',
+    'cr.fee.body': 'ფიქსირებული {fee} საფასური დაგერიცხებათ შემდეგი ანგარიშსწორებისას.',
+    'cr.fee.bodyGeneric': 'ფიქსირებული საფასური დაგერიცხებათ შემდეგი ანგარიშსწორებისას.',
+    'cr.fee.dismiss': 'გასაგებია',
 
     // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
     'walkin.title': 'ახალი ვიზიტი (walk-in)',
@@ -1998,6 +2083,92 @@ export const messages = {
     'bookings.status.done': 'Done',
     'bookings.status.cancelled': 'Cancelled',
     'bookings.status.no_show': 'No show',
+    // us_cancel_reschedule: link into booking detail (J4)
+    'bookings.open': 'View booking',
+
+    // --- us_cancel_reschedule: Booking detail + cancel/reschedule/no-show (J4) ---
+    // Booking detail
+    'cr.detail.title': 'Booking',
+    'cr.detail.loading': 'Loading booking…',
+    'cr.detail.error': "Couldn't load booking.",
+    'cr.detail.retry': 'Try again',
+    'cr.detail.notFound': 'Booking not found.',
+    'cr.detail.back': 'Back to My Bookings',
+    'cr.detail.field.service': 'Service',
+    'cr.detail.field.provider': 'Provider',
+    'cr.detail.field.room': 'Room',
+    'cr.detail.field.window': 'When',
+    'cr.detail.field.status': 'Status',
+    'cr.detail.field.fee': 'Cancellation fee',
+    // Actions
+    'cr.action.cancel': 'Cancel',
+    'cr.action.reschedule': 'Reschedule',
+    'cr.action.noShow': 'Mark no-show',
+    'cr.action.reverseNoShow': 'Reverse no-show',
+    // 24h hint on detail
+    'cr.hint.free': 'Free to cancel — more than 24 hours before the appointment.',
+    'cr.hint.fee': 'A flat fee applies if you cancel now — within 24 hours of the appointment.',
+    // EDGE-4 — started/done booking
+    'cr.locked.note': 'This booking has started or finished and is managed at the visit.',
+    // Cancel confirmation dialog
+    'cr.cancel.title': 'Cancel this booking?',
+    'cr.cancel.body.free': "You're cancelling more than 24 hours ahead — no fee.",
+    'cr.cancel.body.fee':
+      'This is within 24 hours of the appointment, so a flat cancellation fee will be charged at your next settlement.',
+    'cr.cancel.keep': 'Keep booking',
+    'cr.cancel.confirm': 'Confirm cancellation',
+    'cr.cancel.confirming': 'Cancelling…',
+    'cr.cancel.error': "Couldn't cancel.",
+    'cr.cancel.done': 'Booking cancelled.',
+    'cr.cancel.alreadyCancelled': 'This booking is already cancelled.',
+    'cr.cancel.invalidState': 'This booking has started or finished and cannot be cancelled here.',
+    // Reschedule slot picker
+    'cr.res.title': 'Pick a new time',
+    'cr.res.horizonHelper': 'Between 1 hour from now and 30 days ahead.',
+    'cr.res.start.label': 'Start time',
+    'cr.res.provider.label': 'Provider',
+    'cr.res.provider.keep': 'Keep the same provider',
+    'cr.res.room.label': 'Room',
+    'cr.res.room.keep': 'Keep the same room',
+    'cr.res.duration.label': 'Duration (minutes)',
+    'cr.res.loading': 'Loading availability…',
+    'cr.res.error': "Couldn't load availability.",
+    'cr.res.back': 'Back',
+    'cr.res.confirm': 'Confirm reschedule',
+    'cr.res.confirming': 'Rescheduling…',
+    'cr.res.done': 'Booking rescheduled.',
+    'cr.res.unavailable':
+      'That slot is no longer available. Your booking is unchanged — pick another time.',
+    'cr.res.horizon':
+      'The chosen time is outside the allowed window (1 hour to 30 days). Pick another time.',
+    'cr.res.invalidWindow': 'The end time must be after the start time.',
+    'cr.res.invalidState': 'This booking can no longer be rescheduled.',
+    'cr.res.serverError': "Couldn't reschedule.",
+    // No-show confirmation (operator)
+    'cr.noShow.title': 'Mark as no-show?',
+    'cr.noShow.body':
+      'The appointment time has passed without arrival. A flat fee will be recorded and charged at settlement.',
+    'cr.noShow.keep': 'Cancel',
+    'cr.noShow.confirm': 'Confirm no-show',
+    'cr.noShow.confirming': 'Marking…',
+    'cr.noShow.done': 'Marked as no-show.',
+    'cr.noShow.error': "Couldn't mark no-show.",
+    'cr.noShow.notPassed': 'The appointment time has not passed yet.',
+    'cr.noShow.invalidState': 'This booking cannot be marked no-show.',
+    // Reverse no-show (operator)
+    'cr.reverse.title': 'Reverse the no-show?',
+    'cr.reverse.body': 'The booking returns to Booked and the fee is cleared.',
+    'cr.reverse.keep': 'Cancel',
+    'cr.reverse.confirm': 'Confirm',
+    'cr.reverse.confirming': 'Reversing…',
+    'cr.reverse.done': 'No-show reversed; fee cleared.',
+    'cr.reverse.error': "Couldn't reverse the no-show.",
+    'cr.reverse.invalidState': 'Only a no-show booking can be reversed.',
+    // Fee-applied notice
+    'cr.fee.title': 'A fee was recorded',
+    'cr.fee.body': 'A flat {fee} fee will be charged at your next settlement.',
+    'cr.fee.bodyGeneric': 'A flat fee will be charged at your next settlement.',
+    'cr.fee.dismiss': 'Got it',
 
     // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
     'walkin.title': 'New walk-in',
