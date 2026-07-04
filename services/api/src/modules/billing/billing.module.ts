@@ -36,5 +36,8 @@ import { CloseVisitService } from './close-visit.service.js';
     LineItemsService,
     CloseVisitService,
   ],
+  // us_childcare_metering: childcare consumes LineItemsService to post the
+  // childcare LINE_ITEM (billing owns LINE_ITEMS; childcare is the producer, D-3).
+  exports: [LineItemsService],
 })
 export class BillingModule {}
