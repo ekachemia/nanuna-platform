@@ -43,6 +43,9 @@ const OPEN_VISIT: VisitDto = {
   closedAt: null,
   closedBy: null,
   totalGel: 0, // ₾0.00 at open (EDGE-4)
+  paymentMethod: null,
+  settledAt: null,
+  settledBy: null,
 };
 
 // --- Money seam: tetri -> GEL display ---------------------------------------

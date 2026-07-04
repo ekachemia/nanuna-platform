@@ -7,6 +7,9 @@ import { CatalogController } from './catalog.controller.js';
 import { CatalogService } from './catalog.service.js';
 import { LineItemsController } from './line-items.controller.js';
 import { LineItemsService } from './line-items.service.js';
+import { VoidLineItemController } from './void-line-item.controller.js';
+import { CloseVisitController } from './close-visit.controller.js';
+import { CloseVisitService } from './close-visit.service.js';
 
 /**
  * billing — the VISIT spine: visits, line items, café/retail catalog, VAT, voids.
@@ -19,8 +22,20 @@ import { LineItemsService } from './line-items.service.js';
  */
 @Module({
   imports: [IdentityModule],
-  controllers: [BillingController, CatalogController, LineItemsController],
-  providers: [BillingService, BillingEventPublisher, CatalogService, LineItemsService],
+  controllers: [
+    BillingController,
+    CatalogController,
+    LineItemsController,
+    VoidLineItemController,
+    CloseVisitController,
+  ],
+  providers: [
+    BillingService,
+    BillingEventPublisher,
+    CatalogService,
+    LineItemsService,
+    CloseVisitService,
+  ],
   // us_childcare_metering: childcare consumes LineItemsService to post the
   // childcare LINE_ITEM (billing owns LINE_ITEMS; childcare is the producer, D-3).
   exports: [LineItemsService],
