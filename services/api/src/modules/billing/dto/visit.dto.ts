@@ -23,12 +23,16 @@ export type OpenVisitRequest = z.infer<typeof OpenVisitRequest>;
 export interface VisitDto {
   id: string; // uuid
   motherId: string; // uuid → USERS(role=mother)
-  status: 'open' | 'payment_pending' | 'settled';
+  status: 'open' | 'payment_pending' | 'settled' | 'closed';
   openedAt: string; // ISO timestamp
   openedBy: string; // uuid → operator USERS
   closedAt: string | null;
   closedBy: string | null;
   totalGel: number; // integer minor units (tetri); 0 at open (D-4)
+  // Settlement fields (us_close_visit); null until the closed → settled mark-paid.
+  paymentMethod: 'desk' | 'wallet' | null;
+  settledAt: string | null;
+  settledBy: string | null;
 }
 
 /**

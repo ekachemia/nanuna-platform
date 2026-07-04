@@ -8,6 +8,10 @@ import { RoomsController } from './rooms.controller.js';
 import { RoomsService } from './rooms.service.js';
 import { BookingsController } from './bookings.controller.js';
 import { BookingsService } from './bookings.service.js';
+import { WalkInController } from './walk-in.controller.js';
+import { WalkInService } from './walk-in.service.js';
+import { BookingLifecycleController } from './booking-lifecycle.controller.js';
+import { BookingLifecycleService } from './booking-lifecycle.service.js';
 import { SchedulingEventPublisher } from './scheduling.events.js';
 
 /**
@@ -29,12 +33,16 @@ import { SchedulingEventPublisher } from './scheduling.events.js';
     ProvidersController,
     RoomsController,
     BookingsController,
+    WalkInController,
+    BookingLifecycleController,
   ],
   providers: [
     SchedulingService,
     ProvidersService,
     RoomsService,
     BookingsService,
+    WalkInService,
+    BookingLifecycleService,
     SchedulingEventPublisher,
   ],
 })

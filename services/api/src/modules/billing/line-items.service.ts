@@ -6,11 +6,13 @@ import { catalogItems } from '../../db/schema/catalog-items.js';
 import { lineItems, type LineItemRow } from '../../db/schema/line-items.js';
 import { visits } from '../../db/schema/visits.js';
 import type { Principal } from '../identity/auth/index.js';
+import { BillingEventPublisher } from './billing.events.js';
 import type {
   ChildcareCustodyReleasedEvent,
   ConsumeChargeResult,
   LineItemDto,
   SchedulingBookingDoneEvent,
+  VoidLineItemResponse,
 } from './dto/line-item.dto.js';
 
 /**
@@ -49,7 +51,16 @@ type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
  */
 @Injectable()
 export class LineItemsService {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  private readonly events: BillingEventPublisher;
+
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    // Optional so existing us_post_charges tests that construct
+    // `new LineItemsService(db)` keep compiling; Nest DI always supplies it.
+    events?: BillingEventPublisher,
+  ) {
+    this.events = events ?? new BillingEventPublisher();
+  }
 
   /**
    * AC-1, EDGE-3/EDGE-4. Reception posts a cafe/retail charge to the open visit.
@@ -249,6 +260,101 @@ export class LineItemsService {
   }
 
   /**
+   * us_void_line_item — reception voids a mistaken/cancelled charge on an OPEN
+   * visit (pre-settlement correction, D-1). A SOFT MARK (voided_at/voided_by/
+   * void_reason), never a delete (D-2); the row stays on the tab as voided.
+   *
+   * In ONE transaction:
+   *  1. load the line item; 404 line_item_not_found if absent.
+   *  2. lock the parent visit FOR UPDATE + assert status='open' (pre-settlement
+   *     gate). If settled/payment_pending ⇒ 409 visit_settled (corrections are
+   *     refunds — us_refund). The in-txn re-check closes the race with
+   *     us_close_visit (AC-3, EDGE-1). This gate runs BEFORE the already-voided
+   *     short-circuit so a void attempt on a settled visit is always rejected.
+   *  3. idempotent conditional UPDATE ... WHERE voided_at IS NULL RETURNING *:
+   *     - a row returned ⇒ FIRST void ⇒ AUDIT_LOG line_item.voided (before=live
+   *       charge, after=voided+reason+actor, §M+2, AC-4), recompute the visit
+   *       total (voided item now excluded, AC-1), emit billing.line_item.voided.
+   *     - 0 rows ⇒ ALREADY VOIDED ⇒ idempotent no-op: original metadata kept, no
+   *       second audit, no second event; respond with the existing voided row
+   *       (voided:false) (AC-5, EDGE-4).
+   * The actor (voided_by) is the session operator (§3), never client input.
+   * Voiding a service/childcare item removes only the billing charge — no
+   * cross-service write (EDGE-2).
+   */
+  async voidLineItem(
+    lineItemId: string,
+    reason: string,
+    operator: Principal,
+  ): Promise<VoidLineItemResponse> {
+    const result = await this.db.transaction(async (tx) => {
+      // Step 1 — load the target line item.
+      const [existing] = await tx
+        .select()
+        .from(lineItems)
+        .where(eq(lineItems.id, lineItemId));
+      if (!existing) throw new NotFoundException({ status: 'line_item_not_found' });
+
+      // Step 2 — pre-settlement gate (AC-3, EDGE-1). Lock the parent visit and
+      // assert it is still open; a settled/payment_pending visit's item cannot be
+      // voided (that is a refund). Runs before the already-voided check so the
+      // boundary is enforced regardless of the item's current void state.
+      const [visit] = await tx
+        .select()
+        .from(visits)
+        .where(eq(visits.id, existing.visitId))
+        .for('update');
+      if (!visit) throw new NotFoundException({ status: 'visit_not_found' });
+      if (visit.status !== 'open') throw new ConflictException({ status: 'visit_settled' });
+
+      // Step 3 — idempotent conditional void. WHERE voided_at IS NULL means a
+      // re-void / concurrent double-void updates 0 rows (AC-5, EDGE-4).
+      const [voided] = await tx
+        .update(lineItems)
+        .set({
+          voidedAt: new Date(),
+          voidedBy: operator.userId,
+          voidReason: reason,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(lineItems.id, lineItemId), isNull(lineItems.voidedAt)))
+        .returning();
+
+      // Step 3b — already voided ⇒ clean no-op. Preserve original metadata; no
+      // audit, no recompute, no event. Return the existing voided row.
+      if (!voided) return { row: existing, voided: false as const };
+
+      // Step 3a — first void ⇒ §M+2 audit (before=live charge, after=voided).
+      await tx.insert(auditLog).values({
+        actorUserId: operator.userId,
+        action: 'line_item.voided',
+        entity: 'line_items',
+        entityId: voided.id,
+        before: this.auditSnapshot(existing),
+        after: { ...this.auditSnapshot(voided), voidReason: voided.voidReason },
+      });
+
+      // Recompute the visit total — the voided item is now excluded (AC-1).
+      await this.recomputeTotal(tx, existing.visitId);
+
+      return { row: voided, voided: true as const };
+    });
+
+    // Emit AFTER commit, only on a real void (never on the no-op) (AC-5, EDGE-4).
+    if (result.voided) {
+      this.events.publishLineItemVoided({
+        type: 'billing.line_item.voided',
+        visitId: result.row.visitId,
+        lineItemId: result.row.id,
+        voidedBy: operator.userId,
+        reason,
+      });
+    }
+
+    return { lineItem: this.toResponse(result.row), voided: result.voided };
+  }
+
+  /**
    * Recompute visits.total_gel as the SUM of amount_gel over the visit's
    * NON-VOIDED line items (voided_at IS NULL). The single source of the tab total
    * — driven off the snapshotted per-row amounts, so a later catalog edit never
@@ -291,6 +397,7 @@ export class LineItemsService {
       amountGel: row.amountGel,
       voidedAt: row.voidedAt ? row.voidedAt.toISOString() : null,
       voidedBy: row.voidedBy ?? null,
+      voidReason: row.voidReason ?? null,
       createdAt: row.createdAt.toISOString(),
     };
   }

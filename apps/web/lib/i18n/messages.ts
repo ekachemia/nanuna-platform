@@ -462,6 +462,7 @@ export const messages = {
     'visit.tab.col.item': 'ერთეული',
     'visit.tab.col.type': 'ტიპი',
     'visit.tab.col.amount': 'თანხა',
+    'visit.tab.col.actions': 'მოქმედებები',
     'visit.tab.empty': 'ჯერ არცერთი დარიცხვა. სერვისები, ბავშვის მოვლა, კაფე და მაღაზია აქ გამოჩნდება.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -691,6 +692,45 @@ export const messages = {
     'checkin.confirm.heading': 'მიღებულია',
     'checkin.confirm.since': 'მოვლაშია',
 
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'ბავშვის გათავისუფლება',
+    'release.subtitle':
+      'შეიყვანეთ ბავშვის ID, შემდეგ დაადასტურეთ დედის კოდით მისაცემად.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'ბავშვი',
+    'release.child.label': 'ბავშვის ID',
+    'release.child.help': 'შეიყვანეთ იმ ბავშვის ID, რომელსაც იბარებენ.',
+    'release.error.childRequired': 'შეიყვანეთ ბავშვის ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'დაადასტურეთ დედასთან',
+    'release.confirm.help': 'სთხოვეთ დედას გახსნას აპლიკაცია და აჩვენოს კოდი.',
+    'release.tab.qr': 'QR სკანირება',
+    'release.tab.pin': 'PIN შეყვანა',
+    'release.qr.label': 'QR კოდი',
+    'release.qr.help': 'ასკანერეთ ან ჩასვით დედის აპლიკაციის კოდი.',
+    'release.pin.label': 'PIN კოდი',
+    'release.pin.help': 'შეიყვანეთ დედის აპლიკაციის PIN.',
+    'release.submit': 'გათავისუფლება',
+    'release.submitting': 'მიმდინარეობს...',
+    'release.reassurance':
+      'ბავშვი თავისუფლდება მხოლოდ რეგისტრირებული დედის დადასტურებით.',
+    'release.error.tokenRequired': 'შეიყვანეთ დედის კოდი.',
+    'release.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': 'ვერ ვათავისუფლებთ ამ ბავშვს',
+    'release.refused.body':
+      'ეს დადასტურება არ ვარგა ამ ბავშვისთვის. სთხოვეთ რეგისტრირებულ დედას აჩვენოს მიმდინარე კოდი.',
+    'release.refused.retry': 'თავიდან ცდა',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'გათავისუფლდა',
+    'release.done.at': 'გაცემის დრო',
+    'release.done.metering': 'მოვლის საფასური დაემატა ვიზიტს.',
+    'release.done.another': 'სხვა ბავშვის გათავისუფლება',
+    'release.done.back': 'დღეს / მისვლები',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'უკვე გათავისუფლებულია',
+    'release.already.body': 'ეს ბავშვი უკვე გათავისუფლდა. ხელახალი მოქმედება საჭირო არ არის.',
+
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'სერვისი',
     'visit.tab.type.childcare': 'ბავშვის მოვლა',
@@ -718,6 +758,313 @@ export const messages = {
     'postCharge.error.itemUnavailable': 'ეს ნივთი აღარ არის ხელმისაწვდომი.',
     'postCharge.error.server': 'დარიცხვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'postCharge.posted.announce': 'დარიცხვა დაემატა.',
+
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'დახურული',
+    // Close action + confirmation
+    'closeVisit.action': 'ვიზიტის დახურვა',
+    'closeVisit.inCare.chip': 'ბავშვები ჯერ მოვლაშია',
+    'closeVisit.confirm.title': 'დავხუროთ ვიზიტი და გადავიხადოთ?',
+    'closeVisit.confirm.total': 'გადასახდელი ჯამი (დღგ-ის ჩათვლით)',
+    'closeVisit.confirm.body':
+      'ეს საბოლოოდ დაასრულებს ანგარიშს და დედის საფულიდან თანხას ერთხელ ჩამოჭრის. ამის გაუქმება შეუძლებელია — დახურვის შემდგომი კორექცია არის დაბრუნება.',
+    'closeVisit.confirm.submit': 'დახურვა და გადახდა',
+    'closeVisit.confirm.submitting': 'მიმდინარეობს…',
+    'closeVisit.confirm.cancel': 'გაუქმება',
+    'closeVisit.error.server': 'ვიზიტის დახურვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': 'ვერ დაიხურება — ბავშვები ჯერ მოვლაშია',
+    'closeVisit.blocker.body': 'ვიზიტის დახურვამდე გაუშვით ყველა ბავშვი:',
+    'closeVisit.blocker.nanuna': 'ნანუნა',
+    'closeVisit.blocker.goToRelease': 'გასაშვებად გადასვლა',
+    'closeVisit.blocker.back': 'ანგარიშზე დაბრუნება',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'გადახდილად მონიშვნა',
+    'markPaid.submitting': 'მიმდინარეობს…',
+    'markPaid.error.visitNotClosed': 'ვიზიტი ჯერ არ არის დახურული — ჯერ დახურეთ.',
+    'markPaid.error.server': 'გადახდის მონიშვნა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settlement outcome
+    'settlement.finalizing': 'მიმდინარეობს დასრულება…',
+    'settlement.settled.banner': 'ვიზიტი გადახდილია.',
+    'settlement.closed.banner': 'ვიზიტი დახურულია — გადასახდელია',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'გაუქმება',
+    'void.row.action.aria': 'გააუქმე დარიცხვა: {item}',
+    'void.badge': 'გაუქმებული',
+    'void.reason.prefix': 'მიზეზი:',
+    // Void confirmation dialog
+    'void.dialog.title': 'გავაუქმოთ ეს დარიცხვა?',
+    'void.dialog.item.label': 'დარიცხვა',
+    'void.dialog.reason.label': 'მიზეზი (სავალდებულო)',
+    'void.dialog.reason.hint': 'შეიყვანეთ მიზეზი დარიცხვის გასაუქმებლად',
+    'void.dialog.helper':
+      'დარიცხვა რჩება ანგარიშზე „გაუქმებულის“ ნიშნით და გამოაკლდება ჯამს.',
+    'void.dialog.reason.required': 'დარიცხვის გასაუქმებლად საჭიროა მიზეზი.',
+    'void.dialog.confirm': 'დარიცხვის გაუქმება',
+    'void.dialog.submitting': 'მიმდინარეობს…',
+    'void.dialog.cancel': 'გაუქმება',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    'void.error.server': 'გაუქმება ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    // aria-live announcement on a successful void
+    'void.announce': 'დარიცხვა გაუქმდა — ჯამი ახლა',
+
+    // ── Landing / home page (design port). Copy verbatim from the claude.ai
+    //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
+    // nav
+    'landing.nav.home': 'მთავარი',
+    'landing.nav.services': 'სერვისები',
+    'landing.nav.care': 'ბავშვზე ზრუნვა',
+    'landing.nav.about': 'ჩვენ შესახებ',
+    'landing.nav.contact': 'კონტაქტი',
+    'landing.nav.login': 'შესვლა',
+    'landing.nav.join': 'დაწყება',
+    'landing.nav.menu': 'მენიუ',
+    // hero
+    'landing.hero.badge': '✿ სალონი დედებისთვის',
+    'landing.hero.t1': 'სილამაზის სალონი დედებისთვის,',
+    'landing.hero.mark': 'სადაც პატარებს',
+    'landing.hero.t2': 'ნანუნები ეფოფინებიან',
+    'landing.hero.sub':
+      'თმა, ფრჩხილები და სახის მოვლა თბილ, ლამაზ სივრცეში — სანამ ჩვენი მზრუნველი ძიძა შენს პატარებს გაართობს. ბარში კი გემრიელი სასმელით დაისვენე.',
+    'landing.hero.book': 'მალე',
+    'landing.hero.rating': 'დედებს უყვართ',
+    'landing.sticker.nanny': 'ძიძა ადგილზეა',
+    'landing.sticker.slots': 'დღეს: 4 თავისუფალი დრო!',
+    'landing.sticker.safe': 'უსაფრთხო და სახალისო!',
+    'landing.hero.imgAlt': 'დედა ისვენებს სახის მოვლის პროცედურაზე',
+    // services
+    'landing.services.eyebrow': 'რას გთავაზობთ',
+    'landing.services.title': 'ცოტ-ცოტა ყველაფერი საამო',
+    'landing.svc.hair': 'თმა',
+    'landing.svc.nails': 'ფრჩხილები',
+    'landing.svc.facials': 'სახის მოვლა',
+    'landing.svc.bar': 'სახურავის კაფე',
+    'landing.svc.hair.b': 'შეჭრა, შეღებვა და დახუხვა',
+    'landing.svc.nails.b': 'მანიკური, პედიკური, გელი',
+    'landing.svc.facials.b': 'ბზინვარება და დატენიანება',
+    'landing.svc.bar.b': 'ყავა, ჩაი და ჯანსაღი კერძები',
+    // childcare
+    'landing.care.eyebrow': 'ზრუნვა ადგილზე',
+    'landing.care.title': 'შენი პატარები საიმედო ხელშია',
+    'landing.care.body':
+      'დაამატე თითოეული ბავშვის პროფილი — სახელი, ასაკი, ალერგიები და ის პატარა დეტალები, რაც მათ ამშვიდებს — და ჩვენი კვალიფიციური ძიძა ყველაფერს გაითვალისწინებს, სანამ შენ ისვენებ.',
+    'landing.care.cta': 'დაწყება',
+    'landing.care.imgAlt': 'ბედნიერი ბავშვები სათამაშო კუთხეში',
+    // about
+    'landing.about.eyebrow': 'რა არის ნანუნა',
+    'landing.about.title': 'ახალი სივრცე, შექმნილი დედებისთვის',
+    'landing.about.body':
+      'NANUNA არის სივრცე, სადაც საკუთარ თავზე ზრუნვისთვის აღარ გჭირდებათ ბავშვის დამტოვებლის ძებნა. სანამ თმას ან ფრჩხილს იწესრიგებთ, პროცედურას იტარებთ და ყავას მიირთმევთ, თქვენი პატარა ჩვენი „ნანუნების“ მზრუნველ ხელებშია. აპლიკაციაში რამდენიმე წამში დაჯავშნით მომსახურებას, შექმნით ბავშვის პროფილს, მიუთითებთ ალერგიებსა და საჭიროებებს, ხოლო ვიდეოკამერებით ნებისმიერ დროს თვალს ადევნებთ თქვენს პატარას.',
+    'landing.about.f1': 'თავდადებული ნანუნები უვლიან თქვენს პატარას',
+    'landing.about.f2': 'სახურავის კაფე თბილისის ხედებით',
+    'landing.about.f3': 'დაჯავშნა, მართვა და გადახდა — აპში',
+    'landing.about.imgAlt': 'ნანუნას სალონის ინტერიერი',
+    'landing.about.badge': '✿ nanuna',
+    // contact
+    'landing.contact.eyebrow': 'გვესტუმრეთ',
+    'landing.contact.title': 'მოგვწერეთ ან მოგვაკითხეთ',
+    'landing.contact.sub':
+      'სიამოვნებით მიგიღებთ თქვენ და თქვენს პატარებს. მოგვაკითხეთ, დაგვირეკეთ ან მოგვწერეთ.',
+    'landing.c.addr.l': 'მისამართი',
+    'landing.c.addr': 'იაკობ გოგებაშვილის 14, თბილისი',
+    'landing.c.phone.l': 'ტელეფონი',
+    'landing.c.phone': '+995 595 05 56 56',
+    'landing.c.ig.l': 'ინსტაგრამი',
+    'landing.c.ig': '@nanuna.tbilisi',
+    // footer
+    'landing.foot.title': 'მოდი ნანუნაში',
+    'landing.foot.sub':
+      'შემოუერთდი Nanuna-ს და დღესვე დაჯავშნე პირველი ვიზიტი.',
+    'landing.foot.cta': 'შექმენი ანგარიში',
+    'landing.foot.copy': '© 2026 Nanuna · სალონი დედებისთვის',
+    // --- us_book_appointment: mother self-service booking (Journey J2) ---
+    // Step 1 — Service browse / select
+    'book.browse.title': 'დაჯავშნე სერვისი',
+    'book.browse.subtitle': 'აირჩიე მკურნალობა და დაჯავშნე თავისუფალი დრო.',
+    'book.browse.loading': 'სერვისები იტვირთება…',
+    'book.browse.error': 'სერვისების ჩატვირთვა ვერ მოხერხდა.',
+    'book.browse.retry': 'სცადეთ ხელახლა',
+    'book.browse.empty': 'ამჟამად სერვისები მიუწვდომელია.',
+    'book.browse.durationHint': 'ჩვეულებრივ {n} წთ — ხანგრძლივობას ჯავშნისას აირჩევთ',
+    'book.browse.vatIncl': 'დღგ-ის ჩათვლით',
+    'book.browse.select': 'არჩევა',
+    // Step 2 — Slot picker
+    'book.slot.title': 'აირჩიე დრო',
+    'book.slot.horizonHelper': 'დაჯავშნა შესაძლებელია 1 საათიდან 30 დღემდე',
+    'book.slot.start.label': 'დაწყების დრო',
+    'book.slot.provider.label': 'სპეციალისტი',
+    'book.slot.room.label': 'ოთახი',
+    'book.slot.provider.placeholder': 'აირჩიე სპეციალისტი',
+    'book.slot.room.placeholder': 'აირჩიე ოთახი',
+    'book.slot.loading': 'ხელმისაწვდომობა იტვირთება…',
+    'book.slot.error': 'ხელმისაწვდომობის შემოწმება ვერ მოხერხდა.',
+    'book.slot.retry': 'სცადეთ ხელახლა',
+    'book.slot.noResources': 'ამ სერვისისთვის თავისუფალი რესურსი არ არის.',
+    'book.slot.continue': 'გაგრძელება',
+    'book.slot.back': 'უკან',
+    // Step 3 — Duration adjust
+    'book.duration.title': 'რამდენ ხანს?',
+    'book.duration.hint': 'შემოთავაზებული {n} წთ — საჭიროებისამებრ შეცვალეთ',
+    'book.duration.label': 'ხანგრძლივობა (წუთი)',
+    'book.duration.window': 'დრო: {window}',
+    'book.duration.review': 'გადახედე ჯავშანს',
+    'book.duration.back': 'უკან',
+    // Step 4 — Booking review & confirm
+    'book.review.title': 'გადახედე და დაადასტურე',
+    'book.review.service': 'სერვისი',
+    'book.review.provider': 'სპეციალისტი',
+    'book.review.room': 'ოთახი',
+    'book.review.window': 'დრო',
+    'book.review.price': 'ფასი',
+    'book.review.vatIncl': 'დღგ-ის ჩათვლით',
+    'book.review.confirm': 'დაადასტურე ჯავშანი',
+    'book.review.confirming': 'მიმდინარეობს…',
+    'book.review.edit': 'შეცვლა',
+    'book.review.error.server': 'ჯავშნის დადასტურება ვერ მოხერხდა.',
+    'book.review.retry': 'სცადეთ ხელახლა',
+    // Window validation (client-side, EDGE-3 / AC-4)
+    'book.window.error.durationInvalid': 'ხანგრძლივობა უნდა იყოს 0-ზე მეტი.',
+    'book.window.error.leadTooSoon': 'დაწყება უნდა იყოს მინიმუმ 1 საათის შემდეგ.',
+    'book.window.error.horizonTooFar': 'დაჯავშნა შესაძლებელია მაქსიმუმ 30 დღით ადრე.',
+    // Step 5 — Booking confirmed
+    'book.confirmed.title': 'ჯავშანი დადასტურდა!',
+    'book.confirmed.announce': 'ჯავშანი დადასტურდა.',
+    'book.confirmed.emailNote': 'დადასტურებას ელფოსტით მიიღებთ.',
+    'book.confirmed.viewBookings': 'ჩემი ჯავშნები',
+    'book.confirmed.another': 'სხვა ჯავშანი',
+    // Slot-unavailable notice (AC-2 / EDGE-1 — recoverable)
+    'book.unavailable.title': 'ეს დრო ახლახან დაიკავა',
+    'book.unavailable.body':
+      'ამ სპეციალისტს ან ოთახს უკვე დაიკავეს გადაფარულ დროზე. აირჩიეთ სხვა დრო — არც დაჯავშნა და არც გადახდა მომხდარა.',
+    'book.unavailable.retry': 'აირჩიე სხვა დრო',
+    'book.unavailable.inactive':
+      'ეს რესურსი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა დრო ან რესურსი.',
+    'book.unavailable.horizon':
+      'არჩეული დრო აღარ ჯდება დასაშვებ ფანჯარაში. აირჩიეთ სხვა დრო.',
+    // My Bookings list (AC-6)
+    'bookings.title': 'ჩემი ჯავშნები',
+    'bookings.subtitle': 'შენი ჯავშნები.',
+    'bookings.loading': 'ჯავშნები იტვირთება…',
+    'bookings.error': 'ჯავშნების ჩატვირთვა ვერ მოხერხდა.',
+    'bookings.retry': 'სცადეთ ხელახლა',
+    'bookings.empty': 'ჯერ ჯავშანი არ გაქვთ.',
+    'bookings.book': 'დაჯავშნე სერვისი',
+    'bookings.status.booked': 'დაჯავშნილი',
+    'bookings.status.in_progress': 'მიმდინარე',
+    'bookings.status.done': 'დასრულებული',
+    'bookings.status.cancelled': 'გაუქმებული',
+    'bookings.status.no_show': 'არ გამოცხადდა',
+
+    // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
+    'walkin.title': 'ახალი ვიზიტი (walk-in)',
+    'walkin.subtitle': 'შექმენით მისვლისთანავე ვიზიტი მოსულ დედას.',
+    'walkin.loading': 'იტვირთება…',
+    'walkin.error': 'ჩატვირთვა ვერ მოხერხდა.',
+    'walkin.retry': 'სცადეთ ხელახლა',
+    // Mother (server-validated as role=mother; no search in contract — id confirmed)
+    'walkin.mother.heading': 'დედა',
+    'walkin.mother.label': 'დედის იდენტიფიკატორი',
+    'walkin.mother.help': 'დაადასტურეთ მოსული დედის იდენტიფიკატორი.',
+    'walkin.mother.error.required': 'აირჩიეთ დედა.',
+    'walkin.mother.error.invalid': 'შეიყვანეთ სწორი იდენტიფიკატორი.',
+    // Service (active only)
+    'walkin.service.label': 'სერვისი',
+    'walkin.service.placeholder': 'აირჩიეთ სერვისი',
+    'walkin.service.empty': 'აქტიური სერვისი არ არის.',
+    // Window (start = now, D-2/AC-4; no lead/horizon)
+    'walkin.window.starts': 'დაწყება (ახლა)',
+    'walkin.duration.label': 'ხანგრძლივობა (წუთი)',
+    'walkin.duration.hint': 'შემოთავაზებული {n} წთ — საჭიროებისამებრ შეცვალეთ',
+    'walkin.window.error.durationInvalid': 'ხანგრძლივობა უნდა იყოს დადებითი.',
+    // Provider / Room pickers (active only; Free/Busy visibility EDGE-2)
+    'walkin.provider.label': 'სპეციალისტი',
+    'walkin.provider.placeholder': 'აირჩიეთ სპეციალისტი',
+    'walkin.room.label': 'ოთახი',
+    'walkin.room.placeholder': 'აირჩიეთ ოთახი',
+    'walkin.availability.title': 'ახლა თავისუფალი',
+    'walkin.availability.free': 'თავისუფალი',
+    'walkin.availability.busy': 'დაკავებული',
+    'walkin.availability.noProviders':
+      'ამ მომენტში თავისუფალი სპეციალისტი არ არის — აირჩიეთ სხვა დრო ან დაელოდეთ.',
+    'walkin.availability.noRooms':
+      'ამ მომენტში თავისუფალი ოთახი არ არის — აირჩიეთ სხვა დრო ან დაელოდეთ.',
+    // Footer actions
+    'walkin.cancel': 'გაუქმება',
+    'walkin.submit': 'შექმნა',
+    'walkin.submitting': 'მიმდინარეობს…',
+    'walkin.submit.error': 'შექმნა ვერ მოხერხდა.',
+    // Resource-busy notice (§M+3.1 / AC-2 / EDGE-1 — recoverable)
+    'walkin.busy.title': 'ეს რესურსი დაკავებულია',
+    'walkin.busy.body':
+      'ეს სპეციალისტი ან ოთახი ახლახან დაიკავეს გადაფარულ დროზე. აირჩიეთ სხვა — ჩანაწერი არ შექმნილა.',
+    'walkin.busy.retry': 'აირჩიე სხვა',
+    // Inactive resource (EDGE-3) reached via a stale form
+    'walkin.inactive':
+      'ეს რესურსი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა.',
+    // Confirmed (D-1 — status in_progress)
+    'walkin.confirmed.title': 'Walk-in შეიქმნა',
+    'walkin.confirmed.announce': 'Walk-in შეიქმნა.',
+    'walkin.confirmed.status': 'სტატუსი',
+    'walkin.confirmed.statusInProgress': 'მიმდინარე',
+    'walkin.confirmed.service': 'სერვისი',
+    'walkin.confirmed.provider': 'სპეციალისტი',
+    'walkin.confirmed.room': 'ოთახი',
+    'walkin.confirmed.another': 'კიდევ ერთი walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.subtitle': 'ამჟამად თქვენზე მიბმული ბავშვები.',
+    'caregiver.dashboard.region': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.loading': 'იტვირთება…',
+    'caregiver.dashboard.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.dashboard.retry': 'ხელახლა ცდა',
+    'caregiver.dashboard.inCareSince': 'მოვლაშია {time}-დან',
+    'caregiver.dashboard.age': '{n} წლის',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'ამჟამად ბავშვები არ გყავთ მოვლაში',
+    'caregiver.empty.body':
+      'როცა ბავშვს მიიღებენ და თქვენ მოგანდობენ, ის აქ გამოჩნდება.',
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'ალერგია',
+    'caregiver.badge.medical': 'სამედიცინო',
+    'caregiver.badge.specialNeeds': 'სპეციალური საჭიროება',
+    // Care card (AC-2)
+    'caregiver.card.region': 'ბავშვის მოვლის ბარათი',
+    'caregiver.card.loading': 'იტვირთება…',
+    'caregiver.card.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.card.retry': 'ხელახლა ცდა',
+    'caregiver.card.back': 'დაბრუნება',
+    'caregiver.card.allergies': 'ალერგია',
+    'caregiver.card.medicalNotes': 'სამედიცინო ჩანაწერები',
+    'caregiver.card.specialNeeds': 'სპეციალური საჭიროებები',
+    'caregiver.card.preferences': 'პრეფერენციები',
+    'caregiver.card.allergies.none': 'ალერგია არ არის მითითებული',
+    'caregiver.card.medicalNotes.none': 'სამედიცინო ჩანაწერი არ არის',
+    'caregiver.card.specialNeeds.none': 'სპეციალური საჭიროება არ არის მითითებული',
+    'caregiver.card.preferences.none': 'პრეფერენცია არ არის მითითებული',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'ეს ბავშვი აღარ არის თქვენს მოვლაში',
+    'caregiver.card.notYours.body':
+      'ამ ბავშვზე წვდომა თქვენ არ გაქვთ. დაბრუნდით თქვენს ბავშვების სიაზე.',
+    'caregiver.card.notYours.back': 'დაფაზე დაბრუნება',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'აქტივობის ჩაწერა',
+    'caregiver.activity.label': 'ჩანაწერი',
+    'caregiver.activity.placeholder': 'დაამატეთ ჩანაწერი (მაგ. ჭამა, ძილი, თამაში)',
+    'caregiver.activity.save': 'შენახვა',
+    'caregiver.activity.saving': 'ინახება…',
+    'caregiver.activity.saved': 'ჩანაწერი შენახულია',
+    'caregiver.activity.error.empty': 'შენახვამდე დაამატეთ ჩანაწერი',
+    'caregiver.activity.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'ბოლო ჩანაწერები',
+    'caregiver.activity.recent.empty': 'ჯერ არცერთი აქტივობა არ არის ჩაწერილი',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -1163,6 +1510,7 @@ export const messages = {
     'visit.tab.col.item': 'Item',
     'visit.tab.col.type': 'Type',
     'visit.tab.col.amount': 'Amount',
+    'visit.tab.col.actions': 'Actions',
     'visit.tab.empty': 'No charges yet. Services, childcare, café and retail will appear here as they accrue.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -1386,6 +1734,43 @@ export const messages = {
     'checkin.confirm.heading': 'Checked in',
     'checkin.confirm.since': 'in care since',
 
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'Release child',
+    'release.subtitle': 'Enter the child, then confirm with the mother’s code to release.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'Child',
+    'release.child.label': 'Child ID',
+    'release.child.help': 'Enter the ID of the child being picked up.',
+    'release.error.childRequired': 'Enter a child ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'Confirm with mother',
+    'release.confirm.help': 'Ask the mother to open her app and show her pickup code.',
+    'release.tab.qr': 'Scan QR',
+    'release.tab.pin': 'Enter PIN',
+    'release.qr.label': 'QR code',
+    'release.qr.help': 'Scan or paste the code from the mother’s app.',
+    'release.pin.label': 'PIN',
+    'release.pin.help': 'Enter the PIN from the mother’s app.',
+    'release.submit': 'Release to mother',
+    'release.submitting': 'Releasing…',
+    'release.reassurance': 'A child is released only with the registered mother’s confirmation.',
+    'release.error.tokenRequired': 'Enter the mother’s code.',
+    'release.error.server': 'Something went wrong. Please try again.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': "Can't release this child",
+    'release.refused.body':
+      "This confirmation isn't valid for this child. Ask the registered mother to show her current pickup code.",
+    'release.refused.retry': 'Try again',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'Released',
+    'release.done.at': 'Released at',
+    'release.done.metering': 'Childcare charge added to the visit.',
+    'release.done.another': 'Release another',
+    'release.done.back': 'Today / Arrivals',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'Already released',
+    'release.already.body': 'This child has already been released. Nothing more to do.',
+
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'Service',
     'visit.tab.type.childcare': 'Childcare',
@@ -1413,6 +1798,310 @@ export const messages = {
     'postCharge.error.itemUnavailable': 'That item is no longer available.',
     'postCharge.error.server': "Couldn't post the charge. Please try again.",
     'postCharge.posted.announce': 'Charge added.',
+
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'Closed',
+    // Close action + confirmation
+    'closeVisit.action': 'Close visit',
+    'closeVisit.inCare.chip': 'Children still in care',
+    'closeVisit.confirm.title': 'Close visit and settle?',
+    'closeVisit.confirm.total': 'Total to settle (VAT incl.)',
+    'closeVisit.confirm.body':
+      "This finalizes the tab and charges the mother's wallet once. This can't be undone — post-settlement corrections are refunds.",
+    'closeVisit.confirm.submit': 'Close & settle',
+    'closeVisit.confirm.submitting': 'Closing…',
+    'closeVisit.confirm.cancel': 'Cancel',
+    'closeVisit.error.server': "Couldn't close the visit. Please try again.",
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': "Can't close — children still in care",
+    'closeVisit.blocker.body': 'Release all children before closing this visit:',
+    'closeVisit.blocker.nanuna': 'Nanuna',
+    'closeVisit.blocker.goToRelease': 'Go to release',
+    'closeVisit.blocker.back': 'Back to tab',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'Mark paid',
+    'markPaid.submitting': 'Marking…',
+    'markPaid.error.visitNotClosed': 'This visit is not closed yet — close it first.',
+    'markPaid.error.server': "Couldn't mark the visit paid. Please try again.",
+    // Settlement outcome
+    'settlement.finalizing': 'Finalizing…',
+    'settlement.settled.banner': 'Visit settled.',
+    'settlement.closed.banner': 'Visit closed — to settle',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'Void',
+    'void.row.action.aria': 'Void charge: {item}',
+    'void.badge': 'Voided',
+    'void.reason.prefix': 'Reason:',
+    // Void confirmation dialog
+    'void.dialog.title': 'Void this charge?',
+    'void.dialog.item.label': 'Charge',
+    'void.dialog.reason.label': 'Reason (required)',
+    'void.dialog.reason.hint': 'Enter a reason to void this charge',
+    'void.dialog.helper':
+      'The charge stays on the tab marked voided and is excluded from the total.',
+    'void.dialog.reason.required': 'A reason is required to void a charge.',
+    'void.dialog.confirm': 'Void charge',
+    'void.dialog.submitting': 'Voiding…',
+    'void.dialog.cancel': 'Cancel',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'This visit is settled — corrections are now refunds.',
+    'void.error.server': "Couldn't void the charge. Please try again.",
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'This visit is settled — corrections are now refunds.',
+    // aria-live announcement on a successful void
+    'void.announce': 'Charge voided — total now',
+
+    // ── Landing / home page (design port). Copy verbatim from the claude.ai
+    //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
+    // nav
+    'landing.nav.home': 'Home',
+    'landing.nav.services': 'Services',
+    'landing.nav.care': 'Childcare',
+    'landing.nav.about': 'About',
+    'landing.nav.contact': 'Contact',
+    'landing.nav.login': 'Log in',
+    'landing.nav.join': 'Get started',
+    'landing.nav.menu': 'Menu',
+    // hero
+    'landing.hero.badge': '✿ a salon made for mamas',
+    'landing.hero.t1': 'Self-care for moms.',
+    'landing.hero.mark': 'Fun',
+    'landing.hero.t2': 'for little ones.',
+    'landing.hero.sub':
+      'Hair, nails & facials in a warm, beautiful space — while our lovely on-site nanny keeps your little ones busy and giggling. Sip something nice from the bar, too.',
+    'landing.hero.book': 'Coming soon',
+    'landing.hero.rating': 'moms love it',
+    'landing.sticker.nanny': 'nanny on-site',
+    'landing.sticker.slots': 'today: 4 slots!',
+    'landing.sticker.safe': 'safe & fun!',
+    'landing.hero.imgAlt': 'A mother relaxing during a facial',
+    // services
+    'landing.services.eyebrow': 'What we offer',
+    'landing.services.title': 'A little of everything lovely',
+    'landing.svc.hair': 'Hair',
+    'landing.svc.nails': 'Nails',
+    'landing.svc.facials': 'Facials',
+    'landing.svc.bar': 'Rooftop Café',
+    'landing.svc.hair.b': 'Cuts, colour & blissful blowouts',
+    'landing.svc.nails.b': 'Manicures, pedicures & gel',
+    'landing.svc.facials.b': 'Glow, hydrate & refresh',
+    'landing.svc.bar.b': 'Coffee, tea & healthy bites',
+    // childcare
+    'landing.care.eyebrow': 'On-site childcare',
+    'landing.care.title': 'Your kiddos are in great hands',
+    'landing.care.body':
+      "Add each child's profile — name, age, allergies & the little things that comfort them — and our qualified nanny will have everything she needs to keep them happy while you unwind.",
+    'landing.care.cta': 'Get started',
+    'landing.care.imgAlt': 'Happy children in the play corner',
+    // about
+    'landing.about.eyebrow': 'What is Nanuna',
+    'landing.about.title': 'A new kind of space, made for mothers',
+    'landing.about.body':
+      "NANUNA is a new kind of beauty and wellness space designed especially for mothers. Enjoy hair, nail, facial and wellness treatments while your little one is cared for by our dedicated Nanunas — trained caregivers who give each child their full attention in a safe, engaging and loving environment. Everything is connected through the Nanuna app: create your child's profile, book in seconds, watch over them via live video, and manage every payment in one place.",
+    'landing.about.f1': 'Dedicated Nanunas care for your child',
+    'landing.about.f2': 'Rooftop café with views over Tbilisi',
+    'landing.about.f3': 'Book, track & pay — all in the app',
+    'landing.about.imgAlt': 'Inside the Nanuna salon',
+    'landing.about.badge': '✿ nanuna',
+    // contact
+    'landing.contact.eyebrow': 'Visit us',
+    'landing.contact.title': 'Come say hello',
+    'landing.contact.sub':
+      "We'd love to welcome you and your little ones. Drop by, call, or message us.",
+    'landing.c.addr.l': 'Address',
+    'landing.c.addr': '14 Iakob Gogebashvili St, Tbilisi',
+    'landing.c.phone.l': 'Phone',
+    'landing.c.phone': '+995 595 05 56 56',
+    'landing.c.ig.l': 'Instagram',
+    'landing.c.ig': '@nanuna.tbilisi',
+    // footer
+    'landing.foot.title': 'Come to Nanuna',
+    'landing.foot.sub': 'Join Nanuna and book your first visit today.',
+    'landing.foot.cta': 'Create account',
+    'landing.foot.copy': '© 2026 Nanuna · A salon made for mothers',
+    // --- us_book_appointment: mother self-service booking (Journey J2) ---
+    // Step 1 — Service browse / select
+    'book.browse.title': 'Book a service',
+    'book.browse.subtitle': 'Pick a treatment and book an available time.',
+    'book.browse.loading': 'Loading services…',
+    'book.browse.error': "Couldn't load services.",
+    'book.browse.retry': 'Try again',
+    'book.browse.empty': 'No services available right now.',
+    'book.browse.durationHint': 'Typically {n} min — duration set when you book',
+    'book.browse.vatIncl': 'VAT incl.',
+    'book.browse.select': 'Select',
+    // Step 2 — Slot picker
+    'book.slot.title': 'Pick a time',
+    'book.slot.horizonHelper': 'Book between 1 hour from now and 30 days ahead',
+    'book.slot.start.label': 'Start time',
+    'book.slot.provider.label': 'Provider',
+    'book.slot.room.label': 'Room',
+    'book.slot.provider.placeholder': 'Choose a provider',
+    'book.slot.room.placeholder': 'Choose a room',
+    'book.slot.loading': 'Checking availability…',
+    'book.slot.error': "Couldn't check availability.",
+    'book.slot.retry': 'Try again',
+    'book.slot.noResources': 'No available resources for this service.',
+    'book.slot.continue': 'Continue',
+    'book.slot.back': 'Back',
+    // Step 3 — Duration adjust
+    'book.duration.title': 'How long?',
+    'book.duration.hint': 'Suggested {n} min — adjust as needed',
+    'book.duration.label': 'Duration (minutes)',
+    'book.duration.window': 'Time: {window}',
+    'book.duration.review': 'Review booking',
+    'book.duration.back': 'Back',
+    // Step 4 — Booking review & confirm
+    'book.review.title': 'Review & confirm',
+    'book.review.service': 'Service',
+    'book.review.provider': 'Provider',
+    'book.review.room': 'Room',
+    'book.review.window': 'Time',
+    'book.review.price': 'Price',
+    'book.review.vatIncl': 'VAT incl.',
+    'book.review.confirm': 'Confirm booking',
+    'book.review.confirming': 'Confirming…',
+    'book.review.edit': 'Edit',
+    'book.review.error.server': "Couldn't confirm booking.",
+    'book.review.retry': 'Try again',
+    // Window validation (client-side, EDGE-3 / AC-4)
+    'book.window.error.durationInvalid': 'Duration must be more than 0.',
+    'book.window.error.leadTooSoon': 'Start must be at least 1 hour from now.',
+    'book.window.error.horizonTooFar': 'You can book at most 30 days ahead.',
+    // Step 5 — Booking confirmed
+    'book.confirmed.title': "You're booked!",
+    'book.confirmed.announce': 'Your booking is confirmed.',
+    'book.confirmed.emailNote': "We'll email your confirmation.",
+    'book.confirmed.viewBookings': 'View in My Bookings',
+    'book.confirmed.another': 'Book another',
+    // Slot-unavailable notice (AC-2 / EDGE-1 — recoverable)
+    'book.unavailable.title': 'That slot was just taken',
+    'book.unavailable.body':
+      'Someone booked this provider or room for an overlapping time. Pick another slot — nothing was charged or booked.',
+    'book.unavailable.retry': 'Pick another slot',
+    'book.unavailable.inactive':
+      'That resource is no longer available. Pick another slot or resource.',
+    'book.unavailable.horizon':
+      'The chosen time is no longer within the allowed window. Pick another slot.',
+    // My Bookings list (AC-6)
+    'bookings.title': 'My bookings',
+    'bookings.subtitle': 'Your appointments.',
+    'bookings.loading': 'Loading bookings…',
+    'bookings.error': "Couldn't load your bookings.",
+    'bookings.retry': 'Try again',
+    'bookings.empty': "You don't have any bookings yet.",
+    'bookings.book': 'Book a service',
+    'bookings.status.booked': 'Booked',
+    'bookings.status.in_progress': 'In progress',
+    'bookings.status.done': 'Done',
+    'bookings.status.cancelled': 'Cancelled',
+    'bookings.status.no_show': 'No show',
+
+    // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
+    'walkin.title': 'New walk-in',
+    'walkin.subtitle': 'Create an on-arrival visit for a mother at the desk.',
+    'walkin.loading': 'Loading…',
+    'walkin.error': "Couldn't load.",
+    'walkin.retry': 'Try again',
+    // Mother
+    'walkin.mother.heading': 'Mother',
+    'walkin.mother.label': 'Mother ID',
+    'walkin.mother.help': 'Confirm the arriving mother’s ID.',
+    'walkin.mother.error.required': 'Select the mother.',
+    'walkin.mother.error.invalid': 'Enter a valid ID.',
+    // Service
+    'walkin.service.label': 'Service',
+    'walkin.service.placeholder': 'Select a service',
+    'walkin.service.empty': 'No active services to book.',
+    // Window
+    'walkin.window.starts': 'Starts (now)',
+    'walkin.duration.label': 'Duration (minutes)',
+    'walkin.duration.hint': 'Suggested {n} min — adjust as needed',
+    'walkin.window.error.durationInvalid': 'Duration must be positive.',
+    // Provider / Room
+    'walkin.provider.label': 'Provider',
+    'walkin.provider.placeholder': 'Select a provider',
+    'walkin.room.label': 'Room',
+    'walkin.room.placeholder': 'Select a room',
+    'walkin.availability.title': 'Free right now',
+    'walkin.availability.free': 'Free',
+    'walkin.availability.busy': 'Busy',
+    'walkin.availability.noProviders':
+      'No free providers right now — pick another window or wait.',
+    'walkin.availability.noRooms': 'No free rooms right now — pick another window or wait.',
+    // Footer actions
+    'walkin.cancel': 'Cancel',
+    'walkin.submit': 'Create walk-in',
+    'walkin.submitting': 'Creating…',
+    'walkin.submit.error': "Couldn't create walk-in.",
+    // Resource-busy notice (§M+3.1 / AC-2 / EDGE-1 — recoverable)
+    'walkin.busy.title': 'That resource is busy',
+    'walkin.busy.body':
+      'This provider or room was just booked for an overlapping time. Pick another — nothing was created.',
+    'walkin.busy.retry': 'Pick another',
+    // Inactive resource (EDGE-3)
+    'walkin.inactive': 'That resource is no longer available. Pick another.',
+    // Confirmed (D-1 — status in_progress)
+    'walkin.confirmed.title': 'Walk-in created',
+    'walkin.confirmed.announce': 'Walk-in created.',
+    'walkin.confirmed.status': 'Status',
+    'walkin.confirmed.statusInProgress': 'In progress',
+    'walkin.confirmed.service': 'Service',
+    'walkin.confirmed.provider': 'Provider',
+    'walkin.confirmed.room': 'Room',
+    'walkin.confirmed.another': 'Another walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'My children in care',
+    'caregiver.dashboard.subtitle': 'The children currently assigned to you.',
+    'caregiver.dashboard.region': 'My children in care',
+    'caregiver.dashboard.loading': 'Loading…',
+    'caregiver.dashboard.error': "Couldn't load your children.",
+    'caregiver.dashboard.retry': 'Try again',
+    'caregiver.dashboard.inCareSince': 'In care since {time}',
+    'caregiver.dashboard.age': '{n} yrs',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'No children in your care right now',
+    'caregiver.empty.body':
+      "When a child is checked in and assigned to you, they'll appear here.",
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'Allergy',
+    'caregiver.badge.medical': 'Medical',
+    'caregiver.badge.specialNeeds': 'Special needs',
+    // Care card (AC-2)
+    'caregiver.card.region': 'Child care card',
+    'caregiver.card.loading': 'Loading…',
+    'caregiver.card.error': "Couldn't load this child.",
+    'caregiver.card.retry': 'Try again',
+    'caregiver.card.back': 'Back',
+    'caregiver.card.allergies': 'Allergies',
+    'caregiver.card.medicalNotes': 'Medical notes',
+    'caregiver.card.specialNeeds': 'Special needs',
+    'caregiver.card.preferences': 'Preferences',
+    'caregiver.card.allergies.none': 'No allergies recorded',
+    'caregiver.card.medicalNotes.none': 'No medical notes',
+    'caregiver.card.specialNeeds.none': 'No special needs recorded',
+    'caregiver.card.preferences.none': 'No preferences recorded',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'This child is no longer in your care',
+    'caregiver.card.notYours.body':
+      "You don't have access to this child. Return to your dashboard.",
+    'caregiver.card.notYours.back': 'Back to dashboard',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'Log activity',
+    'caregiver.activity.label': 'Note',
+    'caregiver.activity.placeholder': 'Add a note (e.g. fed, napped, played)',
+    'caregiver.activity.save': 'Save',
+    'caregiver.activity.saving': 'Saving…',
+    'caregiver.activity.saved': 'Activity saved',
+    'caregiver.activity.error.empty': 'Add a note before saving',
+    'caregiver.activity.error.server': "Couldn't save. Please try again.",
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'Recent activity',
+    'caregiver.activity.recent.empty': 'No activity logged yet',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

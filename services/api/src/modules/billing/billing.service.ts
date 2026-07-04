@@ -161,6 +161,9 @@ export class BillingService {
       closedAt: row.closedAt ? row.closedAt.toISOString() : null,
       closedBy: row.closedBy ?? null,
       totalGel: row.totalGel,
+      paymentMethod: (row.paymentMethod as 'desk' | 'wallet' | null) ?? null,
+      settledAt: row.settledAt ? row.settledAt.toISOString() : null,
+      settledBy: row.settledBy ?? null,
     };
   }
 }
