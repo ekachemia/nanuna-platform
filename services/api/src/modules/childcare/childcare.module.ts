@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module.js';
+import { BillingModule } from '../billing/billing.module.js';
 import { ChildcareController } from './childcare.controller.js';
 import { ChildcareService } from './childcare.service.js';
 import { ChildcareEventPublisher } from './childcare.events.js';
@@ -7,6 +8,7 @@ import { DashboardController } from './dashboard.controller.js';
 import { DashboardService } from './dashboard.service.js';
 import { ChildcareReleaseController } from './childcare-release.controller.js';
 import { ChildcareReleaseService } from './childcare-release.service.js';
+import { ChildcareMeteringService } from './childcare-metering.service.js';
 
 /**
  * childcare — custody records (check-in/out), Nanuna assignment + ratio cap,
@@ -25,13 +27,17 @@ import { ChildcareReleaseService } from './childcare-release.service.js';
  * billing access (AC-5).
  */
 @Module({
-  imports: [IdentityModule],
+  // BillingModule (us_childcare_metering): exposes LineItemsService so metering
+  // can post the childcare LINE_ITEM (billing owns LINE_ITEMS; childcare produces
+  // it via the released event, D-3 / Flow 2).
+  imports: [IdentityModule, BillingModule],
   controllers: [ChildcareController, DashboardController, ChildcareReleaseController],
   providers: [
     ChildcareService,
     ChildcareEventPublisher,
     DashboardService,
     ChildcareReleaseService,
+    ChildcareMeteringService,
   ],
 })
 export class ChildcareModule {}

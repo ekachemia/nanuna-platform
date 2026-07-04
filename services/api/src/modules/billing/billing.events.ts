@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { BillingVisitOpenedEvent } from './dto/visit.dto.js';
+import type { BillingLineItemVoidedEvent } from './dto/line-item.dto.js';
 import type {
   BillingVisitClosedEvent,
   BillingVisitSettledEvent,
@@ -27,5 +28,16 @@ export class BillingEventPublisher {
     // No-op transport for MVP: record intent only. Never throws — an event-publish
     // failure must not roll back a committed visit.
     this.logger.log(`event ${event.type} visit=${event.visitId} mother=${event.motherId}`);
+  }
+
+  /**
+   * us_void_line_item — emitted on a REAL void only (never on the idempotent
+   * no-op), after the void transaction commits (AC-5, EDGE-4). Never throws — an
+   * event-publish failure must not roll back a committed void.
+   */
+  publishLineItemVoided(event: BillingLineItemVoidedEvent): void {
+    this.logger.log(
+      `event ${event.type} visit=${event.visitId} lineItem=${event.lineItemId} by=${event.voidedBy}`,
+    );
   }
 }

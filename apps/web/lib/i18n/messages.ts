@@ -462,6 +462,7 @@ export const messages = {
     'visit.tab.col.item': 'ერთეული',
     'visit.tab.col.type': 'ტიპი',
     'visit.tab.col.amount': 'თანხა',
+    'visit.tab.col.actions': 'მოქმედებები',
     'visit.tab.empty': 'ჯერ არცერთი დარიცხვა. სერვისები, ბავშვის მოვლა, კაფე და მაღაზია აქ გამოჩნდება.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -691,6 +692,45 @@ export const messages = {
     'checkin.confirm.heading': 'მიღებულია',
     'checkin.confirm.since': 'მოვლაშია',
 
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'ბავშვის გათავისუფლება',
+    'release.subtitle':
+      'შეიყვანეთ ბავშვის ID, შემდეგ დაადასტურეთ დედის კოდით მისაცემად.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'ბავშვი',
+    'release.child.label': 'ბავშვის ID',
+    'release.child.help': 'შეიყვანეთ იმ ბავშვის ID, რომელსაც იბარებენ.',
+    'release.error.childRequired': 'შეიყვანეთ ბავშვის ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'დაადასტურეთ დედასთან',
+    'release.confirm.help': 'სთხოვეთ დედას გახსნას აპლიკაცია და აჩვენოს კოდი.',
+    'release.tab.qr': 'QR სკანირება',
+    'release.tab.pin': 'PIN შეყვანა',
+    'release.qr.label': 'QR კოდი',
+    'release.qr.help': 'ასკანერეთ ან ჩასვით დედის აპლიკაციის კოდი.',
+    'release.pin.label': 'PIN კოდი',
+    'release.pin.help': 'შეიყვანეთ დედის აპლიკაციის PIN.',
+    'release.submit': 'გათავისუფლება',
+    'release.submitting': 'მიმდინარეობს...',
+    'release.reassurance':
+      'ბავშვი თავისუფლდება მხოლოდ რეგისტრირებული დედის დადასტურებით.',
+    'release.error.tokenRequired': 'შეიყვანეთ დედის კოდი.',
+    'release.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': 'ვერ ვათავისუფლებთ ამ ბავშვს',
+    'release.refused.body':
+      'ეს დადასტურება არ ვარგა ამ ბავშვისთვის. სთხოვეთ რეგისტრირებულ დედას აჩვენოს მიმდინარე კოდი.',
+    'release.refused.retry': 'თავიდან ცდა',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'გათავისუფლდა',
+    'release.done.at': 'გაცემის დრო',
+    'release.done.metering': 'მოვლის საფასური დაემატა ვიზიტს.',
+    'release.done.another': 'სხვა ბავშვის გათავისუფლება',
+    'release.done.back': 'დღეს / მისვლები',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'უკვე გათავისუფლებულია',
+    'release.already.body': 'ეს ბავშვი უკვე გათავისუფლდა. ხელახალი მოქმედება საჭირო არ არის.',
+
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'სერვისი',
     'visit.tab.type.childcare': 'ბავშვის მოვლა',
@@ -718,6 +758,60 @@ export const messages = {
     'postCharge.error.itemUnavailable': 'ეს ნივთი აღარ არის ხელმისაწვდომი.',
     'postCharge.error.server': 'დარიცხვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     'postCharge.posted.announce': 'დარიცხვა დაემატა.',
+
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'დახურული',
+    // Close action + confirmation
+    'closeVisit.action': 'ვიზიტის დახურვა',
+    'closeVisit.inCare.chip': 'ბავშვები ჯერ მოვლაშია',
+    'closeVisit.confirm.title': 'დავხუროთ ვიზიტი და გადავიხადოთ?',
+    'closeVisit.confirm.total': 'გადასახდელი ჯამი (დღგ-ის ჩათვლით)',
+    'closeVisit.confirm.body':
+      'ეს საბოლოოდ დაასრულებს ანგარიშს და დედის საფულიდან თანხას ერთხელ ჩამოჭრის. ამის გაუქმება შეუძლებელია — დახურვის შემდგომი კორექცია არის დაბრუნება.',
+    'closeVisit.confirm.submit': 'დახურვა და გადახდა',
+    'closeVisit.confirm.submitting': 'მიმდინარეობს…',
+    'closeVisit.confirm.cancel': 'გაუქმება',
+    'closeVisit.error.server': 'ვიზიტის დახურვა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': 'ვერ დაიხურება — ბავშვები ჯერ მოვლაშია',
+    'closeVisit.blocker.body': 'ვიზიტის დახურვამდე გაუშვით ყველა ბავშვი:',
+    'closeVisit.blocker.nanuna': 'ნანუნა',
+    'closeVisit.blocker.goToRelease': 'გასაშვებად გადასვლა',
+    'closeVisit.blocker.back': 'ანგარიშზე დაბრუნება',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'გადახდილად მონიშვნა',
+    'markPaid.submitting': 'მიმდინარეობს…',
+    'markPaid.error.visitNotClosed': 'ვიზიტი ჯერ არ არის დახურული — ჯერ დახურეთ.',
+    'markPaid.error.server': 'გადახდის მონიშვნა ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settlement outcome
+    'settlement.finalizing': 'მიმდინარეობს დასრულება…',
+    'settlement.settled.banner': 'ვიზიტი გადახდილია.',
+    'settlement.closed.banner': 'ვიზიტი დახურულია — გადასახდელია',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'გაუქმება',
+    'void.row.action.aria': 'გააუქმე დარიცხვა: {item}',
+    'void.badge': 'გაუქმებული',
+    'void.reason.prefix': 'მიზეზი:',
+    // Void confirmation dialog
+    'void.dialog.title': 'გავაუქმოთ ეს დარიცხვა?',
+    'void.dialog.item.label': 'დარიცხვა',
+    'void.dialog.reason.label': 'მიზეზი (სავალდებულო)',
+    'void.dialog.reason.hint': 'შეიყვანეთ მიზეზი დარიცხვის გასაუქმებლად',
+    'void.dialog.helper':
+      'დარიცხვა რჩება ანგარიშზე „გაუქმებულის“ ნიშნით და გამოაკლდება ჯამს.',
+    'void.dialog.reason.required': 'დარიცხვის გასაუქმებლად საჭიროა მიზეზი.',
+    'void.dialog.confirm': 'დარიცხვის გაუქმება',
+    'void.dialog.submitting': 'მიმდინარეობს…',
+    'void.dialog.cancel': 'გაუქმება',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    'void.error.server': 'გაუქმება ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'ვიზიტი დახურულია — კორექცია ახლა დაბრუნებაა.',
+    // aria-live announcement on a successful void
+    'void.announce': 'დარიცხვა გაუქმდა — ჯამი ახლა',
 
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
@@ -865,6 +959,91 @@ export const messages = {
     'bookings.status.done': 'დასრულებული',
     'bookings.status.cancelled': 'გაუქმებული',
     'bookings.status.no_show': 'არ გამოცხადდა',
+    // us_cancel_reschedule: link into booking detail (J4)
+    'bookings.open': 'ჯავშნის ნახვა',
+
+    // --- us_cancel_reschedule: Booking detail + cancel/reschedule/no-show (J4) ---
+    // Booking detail
+    'cr.detail.title': 'ჯავშანი',
+    'cr.detail.loading': 'ჯავშანი იტვირთება…',
+    'cr.detail.error': 'ჯავშნის ჩატვირთვა ვერ მოხერხდა.',
+    'cr.detail.retry': 'სცადეთ ხელახლა',
+    'cr.detail.notFound': 'ჯავშანი ვერ მოიძებნა.',
+    'cr.detail.back': 'ჩემს ჯავშნებში დაბრუნება',
+    'cr.detail.field.service': 'სერვისი',
+    'cr.detail.field.provider': 'სპეციალისტი',
+    'cr.detail.field.room': 'ოთახი',
+    'cr.detail.field.window': 'დრო',
+    'cr.detail.field.status': 'სტატუსი',
+    'cr.detail.field.fee': 'გაუქმების საფასური',
+    // Actions
+    'cr.action.cancel': 'გაუქმება',
+    'cr.action.reschedule': 'გადანაცვლება',
+    'cr.action.noShow': 'მონიშვნა: არ მოვიდა',
+    'cr.action.reverseNoShow': 'არ-მოსვლის გაუქმება',
+    // 24h hint on detail
+    'cr.hint.free': 'გაუქმება უფასოა (ვიზიტამდე 24 საათზე მეტია).',
+    'cr.hint.fee': 'ახლა გაუქმებაზე ფიქსირებული საფასური დაგერიცხებათ (ვიზიტამდე 24 საათზე ნაკლებია).',
+    // EDGE-4 — started/done booking
+    'cr.locked.note': 'ეს ჯავშანი დაიწყო ან დასრულდა და იმართება ვიზიტიდან.',
+    // Cancel confirmation dialog
+    'cr.cancel.title': 'გავაუქმოთ ეს ჯავშანი?',
+    'cr.cancel.body.free': 'გააუქმებთ 24 საათზე ადრე — საფასური არ დაგერიცხებათ.',
+    'cr.cancel.body.fee':
+      'ეს ხდება ვიზიტამდე 24 საათში, ამიტომ გაუქმების ფიქსირებული საფასური დაგერიცხებათ ანგარიშსწორებისას.',
+    'cr.cancel.keep': 'ჯავშნის შენარჩუნება',
+    'cr.cancel.confirm': 'გაუქმების დადასტურება',
+    'cr.cancel.confirming': 'მიმდინარეობს…',
+    'cr.cancel.error': 'გაუქმება ვერ მოხერხდა.',
+    'cr.cancel.done': 'ჯავშანი გაუქმდა.',
+    'cr.cancel.alreadyCancelled': 'ეს ჯავშანი უკვე გაუქმებულია.',
+    'cr.cancel.invalidState': 'ეს ჯავშანი დაიწყო ან დასრულდა და ვერ გაუქმდება აქედან.',
+    // Reschedule slot picker
+    'cr.res.title': 'აირჩიე ახალი დრო',
+    'cr.res.horizonHelper': '1 საათიდან 30 დღემდე.',
+    'cr.res.start.label': 'დაწყების დრო',
+    'cr.res.provider.label': 'სპეციალისტი',
+    'cr.res.provider.keep': 'იგივე სპეციალისტი',
+    'cr.res.room.label': 'ოთახი',
+    'cr.res.room.keep': 'იგივე ოთახი',
+    'cr.res.duration.label': 'ხანგრძლივობა (წუთი)',
+    'cr.res.loading': 'ხელმისაწვდომობა იტვირთება…',
+    'cr.res.error': 'ჩატვირთვა ვერ მოხერხდა.',
+    'cr.res.back': 'უკან',
+    'cr.res.confirm': 'გადანაცვლების დადასტურება',
+    'cr.res.confirming': 'მიმდინარეობს…',
+    'cr.res.done': 'ჯავშანი გადანაცვლდა.',
+    'cr.res.unavailable':
+      'ეს დრო აღარ არის ხელმისაწვდომი. თქვენი ჯავშანი უცვლელი დარჩა — აირჩიეთ სხვა დრო.',
+    'cr.res.horizon': 'არჩეული დრო აღემატება დასაშვებ ფანჯარას (1 საათი – 30 დღე). აირჩიეთ სხვა დრო.',
+    'cr.res.invalidWindow': 'დასრულების დრო უნდა იყოს დაწყების დროზე გვიან.',
+    'cr.res.invalidState': 'ეს ჯავშანი ვეღარ გადანაცვლდება.',
+    'cr.res.serverError': 'გადანაცვლება ვერ მოხერხდა.',
+    // No-show confirmation (operator)
+    'cr.noShow.title': 'მოვნიშნოთ როგორც „არ მოვიდა“?',
+    'cr.noShow.body':
+      'ვიზიტის დრო გავიდა მისვლის გარეშე. ფიქსირებული საფასური ჩაიწერება და დაერიცხება ანგარიშსწორებისას.',
+    'cr.noShow.keep': 'გაუქმება',
+    'cr.noShow.confirm': 'დადასტურება',
+    'cr.noShow.confirming': 'მიმდინარეობს…',
+    'cr.noShow.done': 'მონიშნულია როგორც „არ მოვიდა“.',
+    'cr.noShow.error': 'ვერ მოხერხდა.',
+    'cr.noShow.notPassed': 'ვიზიტის დრო ჯერ არ გასულა.',
+    'cr.noShow.invalidState': 'ეს ჯავშანი ვერ მოინიშნება როგორც „არ მოვიდა“.',
+    // Reverse no-show (operator)
+    'cr.reverse.title': 'გავაუქმოთ „არ მოვიდა“?',
+    'cr.reverse.body': 'ჯავშანი დაუბრუნდება „დაჯავშნილს“ და საფასური მოიხსნება.',
+    'cr.reverse.keep': 'გაუქმება',
+    'cr.reverse.confirm': 'დადასტურება',
+    'cr.reverse.confirming': 'მიმდინარეობს…',
+    'cr.reverse.done': '„არ მოვიდა“ გაუქმდა; საფასური მოიხსნა.',
+    'cr.reverse.error': 'ვერ მოხერხდა.',
+    'cr.reverse.invalidState': 'მხოლოდ „არ მოვიდა“ ჯავშანი შეიძლება გაუქმდეს.',
+    // Fee-applied notice
+    'cr.fee.title': 'დაფიქსირდა საფასური',
+    'cr.fee.body': 'ფიქსირებული {fee} საფასური დაგერიცხებათ შემდეგი ანგარიშსწორებისას.',
+    'cr.fee.bodyGeneric': 'ფიქსირებული საფასური დაგერიცხებათ შემდეგი ანგარიშსწორებისას.',
+    'cr.fee.dismiss': 'გასაგებია',
 
     // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
     'walkin.title': 'ახალი ვიზიტი (walk-in)',
@@ -921,6 +1100,56 @@ export const messages = {
     'walkin.confirmed.provider': 'სპეციალისტი',
     'walkin.confirmed.room': 'ოთახი',
     'walkin.confirmed.another': 'კიდევ ერთი walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.subtitle': 'ამჟამად თქვენზე მიბმული ბავშვები.',
+    'caregiver.dashboard.region': 'ჩემი მოვლაში მყოფი ბავშვები',
+    'caregiver.dashboard.loading': 'იტვირთება…',
+    'caregiver.dashboard.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.dashboard.retry': 'ხელახლა ცდა',
+    'caregiver.dashboard.inCareSince': 'მოვლაშია {time}-დან',
+    'caregiver.dashboard.age': '{n} წლის',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'ამჟამად ბავშვები არ გყავთ მოვლაში',
+    'caregiver.empty.body':
+      'როცა ბავშვს მიიღებენ და თქვენ მოგანდობენ, ის აქ გამოჩნდება.',
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'ალერგია',
+    'caregiver.badge.medical': 'სამედიცინო',
+    'caregiver.badge.specialNeeds': 'სპეციალური საჭიროება',
+    // Care card (AC-2)
+    'caregiver.card.region': 'ბავშვის მოვლის ბარათი',
+    'caregiver.card.loading': 'იტვირთება…',
+    'caregiver.card.error': 'ვერ მოხერხდა ჩატვირთვა.',
+    'caregiver.card.retry': 'ხელახლა ცდა',
+    'caregiver.card.back': 'დაბრუნება',
+    'caregiver.card.allergies': 'ალერგია',
+    'caregiver.card.medicalNotes': 'სამედიცინო ჩანაწერები',
+    'caregiver.card.specialNeeds': 'სპეციალური საჭიროებები',
+    'caregiver.card.preferences': 'პრეფერენციები',
+    'caregiver.card.allergies.none': 'ალერგია არ არის მითითებული',
+    'caregiver.card.medicalNotes.none': 'სამედიცინო ჩანაწერი არ არის',
+    'caregiver.card.specialNeeds.none': 'სპეციალური საჭიროება არ არის მითითებული',
+    'caregiver.card.preferences.none': 'პრეფერენცია არ არის მითითებული',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'ეს ბავშვი აღარ არის თქვენს მოვლაში',
+    'caregiver.card.notYours.body':
+      'ამ ბავშვზე წვდომა თქვენ არ გაქვთ. დაბრუნდით თქვენს ბავშვების სიაზე.',
+    'caregiver.card.notYours.back': 'დაფაზე დაბრუნება',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'აქტივობის ჩაწერა',
+    'caregiver.activity.label': 'ჩანაწერი',
+    'caregiver.activity.placeholder': 'დაამატეთ ჩანაწერი (მაგ. ჭამა, ძილი, თამაში)',
+    'caregiver.activity.save': 'შენახვა',
+    'caregiver.activity.saving': 'ინახება…',
+    'caregiver.activity.saved': 'ჩანაწერი შენახულია',
+    'caregiver.activity.error.empty': 'შენახვამდე დაამატეთ ჩანაწერი',
+    'caregiver.activity.error.server': 'ვერ მოხერხდა. სცადეთ ხელახლა.',
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'ბოლო ჩანაწერები',
+    'caregiver.activity.recent.empty': 'ჯერ არცერთი აქტივობა არ არის ჩაწერილი',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -1366,6 +1595,7 @@ export const messages = {
     'visit.tab.col.item': 'Item',
     'visit.tab.col.type': 'Type',
     'visit.tab.col.amount': 'Amount',
+    'visit.tab.col.actions': 'Actions',
     'visit.tab.empty': 'No charges yet. Services, childcare, café and retail will appear here as they accrue.',
 
     // --- us_open_visit: mother's own tab (/app/tab) ---
@@ -1589,6 +1819,43 @@ export const messages = {
     'checkin.confirm.heading': 'Checked in',
     'checkin.confirm.since': 'in care since',
 
+    // --- us_child_release: release to the registered mother (mother PIN/QR confirm) ---
+    'release.title': 'Release child',
+    'release.subtitle': 'Enter the child, then confirm with the mother’s code to release.',
+    // Child context (read-only — confirm the right child before any token)
+    'release.child.heading': 'Child',
+    'release.child.label': 'Child ID',
+    'release.child.help': 'Enter the ID of the child being picked up.',
+    'release.error.childRequired': 'Enter a child ID.',
+    // Mother-confirmation capture (the heart of the screen; D-1, DL-2)
+    'release.confirm.heading': 'Confirm with mother',
+    'release.confirm.help': 'Ask the mother to open her app and show her pickup code.',
+    'release.tab.qr': 'Scan QR',
+    'release.tab.pin': 'Enter PIN',
+    'release.qr.label': 'QR code',
+    'release.qr.help': 'Scan or paste the code from the mother’s app.',
+    'release.pin.label': 'PIN',
+    'release.pin.help': 'Enter the PIN from the mother’s app.',
+    'release.submit': 'Release to mother',
+    'release.submitting': 'Releasing…',
+    'release.reassurance': 'A child is released only with the registered mother’s confirmation.',
+    'release.error.tokenRequired': 'Enter the mother’s code.',
+    'release.error.server': 'Something went wrong. Please try again.',
+    // Confirmation-mismatch block (AC-3 / EDGE-1 / EDGE-4 — NEUTRAL, non-disclosing)
+    'release.refused.heading': "Can't release this child",
+    'release.refused.body':
+      "This confirmation isn't valid for this child. Ask the registered mother to show her current pickup code.",
+    'release.refused.retry': 'Try again',
+    // Release confirmation (AC-1/AC-4 terminal success)
+    'release.done.heading': 'Released',
+    'release.done.at': 'Released at',
+    'release.done.metering': 'Childcare charge added to the visit.',
+    'release.done.another': 'Release another',
+    'release.done.back': 'Today / Arrivals',
+    // Already-released / concurrent-loser (EDGE-2 / EDGE-3 — neutral, not an error)
+    'release.already.heading': 'Already released',
+    'release.already.body': 'This child has already been released. Nothing more to do.',
+
     // --- us_post_charges: line-items table types + post café/retail picker ---
     'visit.tab.type.service': 'Service',
     'visit.tab.type.childcare': 'Childcare',
@@ -1616,6 +1883,60 @@ export const messages = {
     'postCharge.error.itemUnavailable': 'That item is no longer available.',
     'postCharge.error.server': "Couldn't post the charge. Please try again.",
     'postCharge.posted.announce': 'Charge added.',
+
+    // --- us_close_visit: close & finalize the tab, desk mark-paid, settlement outcome ---
+    'visit.tab.status.closed': 'Closed',
+    // Close action + confirmation
+    'closeVisit.action': 'Close visit',
+    'closeVisit.inCare.chip': 'Children still in care',
+    'closeVisit.confirm.title': 'Close visit and settle?',
+    'closeVisit.confirm.total': 'Total to settle (VAT incl.)',
+    'closeVisit.confirm.body':
+      "This finalizes the tab and charges the mother's wallet once. This can't be undone — post-settlement corrections are refunds.",
+    'closeVisit.confirm.submit': 'Close & settle',
+    'closeVisit.confirm.submitting': 'Closing…',
+    'closeVisit.confirm.cancel': 'Cancel',
+    'closeVisit.error.server': "Couldn't close the visit. Please try again.",
+    // Children-still-in-care blocker (§10 safety gate)
+    'closeVisit.blocker.title': "Can't close — children still in care",
+    'closeVisit.blocker.body': 'Release all children before closing this visit:',
+    'closeVisit.blocker.nanuna': 'Nanuna',
+    'closeVisit.blocker.goToRelease': 'Go to release',
+    'closeVisit.blocker.back': 'Back to tab',
+    // Mark-paid (desk settlement)
+    'markPaid.action': 'Mark paid',
+    'markPaid.submitting': 'Marking…',
+    'markPaid.error.visitNotClosed': 'This visit is not closed yet — close it first.',
+    'markPaid.error.server': "Couldn't mark the visit paid. Please try again.",
+    // Settlement outcome
+    'settlement.finalizing': 'Finalizing…',
+    'settlement.settled.banner': 'Visit settled.',
+    'settlement.closed.banner': 'Visit closed — to settle',
+
+    // --- us_void_line_item: void a line item pre-settlement (reason dialog, voided row) ---
+    // Per-row action + voided-row display on the canonical Visit Tab
+    'void.row.action': 'Void',
+    'void.row.action.aria': 'Void charge: {item}',
+    'void.badge': 'Voided',
+    'void.reason.prefix': 'Reason:',
+    // Void confirmation dialog
+    'void.dialog.title': 'Void this charge?',
+    'void.dialog.item.label': 'Charge',
+    'void.dialog.reason.label': 'Reason (required)',
+    'void.dialog.reason.hint': 'Enter a reason to void this charge',
+    'void.dialog.helper':
+      'The charge stays on the tab marked voided and is excluded from the total.',
+    'void.dialog.reason.required': 'A reason is required to void a charge.',
+    'void.dialog.confirm': 'Void charge',
+    'void.dialog.submitting': 'Voiding…',
+    'void.dialog.cancel': 'Cancel',
+    // Errors surfaced in the dialog
+    'void.error.visitSettled': 'This visit is settled — corrections are now refunds.',
+    'void.error.server': "Couldn't void the charge. Please try again.",
+    // Settled-tab hint (no void offered; refund path instead)
+    'void.settled.hint': 'This visit is settled — corrections are now refunds.',
+    // aria-live announcement on a successful void
+    'void.announce': 'Charge voided — total now',
 
     // ── Landing / home page (design port). Copy verbatim from the claude.ai
     //    design (app-i18n.jsx). Buttons are visual-only pending auth/booking. ──
@@ -1762,6 +2083,92 @@ export const messages = {
     'bookings.status.done': 'Done',
     'bookings.status.cancelled': 'Cancelled',
     'bookings.status.no_show': 'No show',
+    // us_cancel_reschedule: link into booking detail (J4)
+    'bookings.open': 'View booking',
+
+    // --- us_cancel_reschedule: Booking detail + cancel/reschedule/no-show (J4) ---
+    // Booking detail
+    'cr.detail.title': 'Booking',
+    'cr.detail.loading': 'Loading booking…',
+    'cr.detail.error': "Couldn't load booking.",
+    'cr.detail.retry': 'Try again',
+    'cr.detail.notFound': 'Booking not found.',
+    'cr.detail.back': 'Back to My Bookings',
+    'cr.detail.field.service': 'Service',
+    'cr.detail.field.provider': 'Provider',
+    'cr.detail.field.room': 'Room',
+    'cr.detail.field.window': 'When',
+    'cr.detail.field.status': 'Status',
+    'cr.detail.field.fee': 'Cancellation fee',
+    // Actions
+    'cr.action.cancel': 'Cancel',
+    'cr.action.reschedule': 'Reschedule',
+    'cr.action.noShow': 'Mark no-show',
+    'cr.action.reverseNoShow': 'Reverse no-show',
+    // 24h hint on detail
+    'cr.hint.free': 'Free to cancel — more than 24 hours before the appointment.',
+    'cr.hint.fee': 'A flat fee applies if you cancel now — within 24 hours of the appointment.',
+    // EDGE-4 — started/done booking
+    'cr.locked.note': 'This booking has started or finished and is managed at the visit.',
+    // Cancel confirmation dialog
+    'cr.cancel.title': 'Cancel this booking?',
+    'cr.cancel.body.free': "You're cancelling more than 24 hours ahead — no fee.",
+    'cr.cancel.body.fee':
+      'This is within 24 hours of the appointment, so a flat cancellation fee will be charged at your next settlement.',
+    'cr.cancel.keep': 'Keep booking',
+    'cr.cancel.confirm': 'Confirm cancellation',
+    'cr.cancel.confirming': 'Cancelling…',
+    'cr.cancel.error': "Couldn't cancel.",
+    'cr.cancel.done': 'Booking cancelled.',
+    'cr.cancel.alreadyCancelled': 'This booking is already cancelled.',
+    'cr.cancel.invalidState': 'This booking has started or finished and cannot be cancelled here.',
+    // Reschedule slot picker
+    'cr.res.title': 'Pick a new time',
+    'cr.res.horizonHelper': 'Between 1 hour from now and 30 days ahead.',
+    'cr.res.start.label': 'Start time',
+    'cr.res.provider.label': 'Provider',
+    'cr.res.provider.keep': 'Keep the same provider',
+    'cr.res.room.label': 'Room',
+    'cr.res.room.keep': 'Keep the same room',
+    'cr.res.duration.label': 'Duration (minutes)',
+    'cr.res.loading': 'Loading availability…',
+    'cr.res.error': "Couldn't load availability.",
+    'cr.res.back': 'Back',
+    'cr.res.confirm': 'Confirm reschedule',
+    'cr.res.confirming': 'Rescheduling…',
+    'cr.res.done': 'Booking rescheduled.',
+    'cr.res.unavailable':
+      'That slot is no longer available. Your booking is unchanged — pick another time.',
+    'cr.res.horizon':
+      'The chosen time is outside the allowed window (1 hour to 30 days). Pick another time.',
+    'cr.res.invalidWindow': 'The end time must be after the start time.',
+    'cr.res.invalidState': 'This booking can no longer be rescheduled.',
+    'cr.res.serverError': "Couldn't reschedule.",
+    // No-show confirmation (operator)
+    'cr.noShow.title': 'Mark as no-show?',
+    'cr.noShow.body':
+      'The appointment time has passed without arrival. A flat fee will be recorded and charged at settlement.',
+    'cr.noShow.keep': 'Cancel',
+    'cr.noShow.confirm': 'Confirm no-show',
+    'cr.noShow.confirming': 'Marking…',
+    'cr.noShow.done': 'Marked as no-show.',
+    'cr.noShow.error': "Couldn't mark no-show.",
+    'cr.noShow.notPassed': 'The appointment time has not passed yet.',
+    'cr.noShow.invalidState': 'This booking cannot be marked no-show.',
+    // Reverse no-show (operator)
+    'cr.reverse.title': 'Reverse the no-show?',
+    'cr.reverse.body': 'The booking returns to Booked and the fee is cleared.',
+    'cr.reverse.keep': 'Cancel',
+    'cr.reverse.confirm': 'Confirm',
+    'cr.reverse.confirming': 'Reversing…',
+    'cr.reverse.done': 'No-show reversed; fee cleared.',
+    'cr.reverse.error': "Couldn't reverse the no-show.",
+    'cr.reverse.invalidState': 'Only a no-show booking can be reversed.',
+    // Fee-applied notice
+    'cr.fee.title': 'A fee was recorded',
+    'cr.fee.body': 'A flat {fee} fee will be charged at your next settlement.',
+    'cr.fee.bodyGeneric': 'A flat fee will be charged at your next settlement.',
+    'cr.fee.dismiss': 'Got it',
 
     // --- us_walk_in_booking: reception creates an on-arrival walk-in (J3) ---
     'walkin.title': 'New walk-in',
@@ -1816,6 +2223,56 @@ export const messages = {
     'walkin.confirmed.provider': 'Provider',
     'walkin.confirmed.room': 'Room',
     'walkin.confirmed.another': 'Another walk-in',
+
+    // --- us_nanuna_dashboard: caregiver (nanuna) app (J5) ---
+    // Dashboard (AC-1 / EDGE-1)
+    'caregiver.dashboard.title': 'My children in care',
+    'caregiver.dashboard.subtitle': 'The children currently assigned to you.',
+    'caregiver.dashboard.region': 'My children in care',
+    'caregiver.dashboard.loading': 'Loading…',
+    'caregiver.dashboard.error': "Couldn't load your children.",
+    'caregiver.dashboard.retry': 'Try again',
+    'caregiver.dashboard.inCareSince': 'In care since {time}',
+    'caregiver.dashboard.age': '{n} yrs',
+    // Empty state (EDGE-1)
+    'caregiver.empty.heading': 'No children in your care right now',
+    'caregiver.empty.body':
+      "When a child is checked in and assigned to you, they'll appear here.",
+    // Safety badges (§4 — icon + text, never colour alone)
+    'caregiver.badge.allergy': 'Allergy',
+    'caregiver.badge.medical': 'Medical',
+    'caregiver.badge.specialNeeds': 'Special needs',
+    // Care card (AC-2)
+    'caregiver.card.region': 'Child care card',
+    'caregiver.card.loading': 'Loading…',
+    'caregiver.card.error': "Couldn't load this child.",
+    'caregiver.card.retry': 'Try again',
+    'caregiver.card.back': 'Back',
+    'caregiver.card.allergies': 'Allergies',
+    'caregiver.card.medicalNotes': 'Medical notes',
+    'caregiver.card.specialNeeds': 'Special needs',
+    'caregiver.card.preferences': 'Preferences',
+    'caregiver.card.allergies.none': 'No allergies recorded',
+    'caregiver.card.medicalNotes.none': 'No medical notes',
+    'caregiver.card.specialNeeds.none': 'No special needs recorded',
+    'caregiver.card.preferences.none': 'No preferences recorded',
+    // Not (or no longer) her child — EDGE-2 / EDGE-3 (calm, no data)
+    'caregiver.card.notYours.heading': 'This child is no longer in your care',
+    'caregiver.card.notYours.body':
+      "You don't have access to this child. Return to your dashboard.",
+    'caregiver.card.notYours.back': 'Back to dashboard',
+    // Log activity (AC-4)
+    'caregiver.activity.title': 'Log activity',
+    'caregiver.activity.label': 'Note',
+    'caregiver.activity.placeholder': 'Add a note (e.g. fed, napped, played)',
+    'caregiver.activity.save': 'Save',
+    'caregiver.activity.saving': 'Saving…',
+    'caregiver.activity.saved': 'Activity saved',
+    'caregiver.activity.error.empty': 'Add a note before saving',
+    'caregiver.activity.error.server': "Couldn't save. Please try again.",
+    // Recent entries feed
+    'caregiver.activity.recent.heading': 'Recent activity',
+    'caregiver.activity.recent.empty': 'No activity logged yet',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

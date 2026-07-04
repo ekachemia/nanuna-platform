@@ -46,6 +46,7 @@ const CAFE_LINE: LineItemDto = {
   amountGel: 850, // ₾8.50, snapshotted at post (D-3)
   voidedAt: null,
   voidedBy: null,
+  voidReason: null,
   createdAt: "2026-07-02T10:05:00Z",
 };
 
@@ -59,6 +60,7 @@ const SERVICE_LINE: LineItemDto = {
   amountGel: 5000,
   voidedAt: null,
   voidedBy: null,
+  voidReason: null,
   createdAt: "2026-07-02T10:06:00Z",
 };
 

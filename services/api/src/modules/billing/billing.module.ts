@@ -7,6 +7,7 @@ import { CatalogController } from './catalog.controller.js';
 import { CatalogService } from './catalog.service.js';
 import { LineItemsController } from './line-items.controller.js';
 import { LineItemsService } from './line-items.service.js';
+import { VoidLineItemController } from './void-line-item.controller.js';
 import { CloseVisitController } from './close-visit.controller.js';
 import { CloseVisitService } from './close-visit.service.js';
 
@@ -25,6 +26,7 @@ import { CloseVisitService } from './close-visit.service.js';
     BillingController,
     CatalogController,
     LineItemsController,
+    VoidLineItemController,
     CloseVisitController,
   ],
   providers: [
@@ -34,5 +36,8 @@ import { CloseVisitService } from './close-visit.service.js';
     LineItemsService,
     CloseVisitService,
   ],
+  // us_childcare_metering: childcare consumes LineItemsService to post the
+  // childcare LINE_ITEM (billing owns LINE_ITEMS; childcare is the producer, D-3).
+  exports: [LineItemsService],
 })
 export class BillingModule {}
