@@ -48,6 +48,9 @@ export const MAX_HORIZON_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 export type BookingType = "appointment" | "walk_in";
 export type BookingStatus = "booked" | "in_progress" | "done" | "cancelled" | "no_show";
 
+/** §M+3.1 conflict attribution on a 409 slot_unavailable (best-effort; recovery is identical). */
+export type BookingConflictOn = "provider" | "room" | "unknown";
+
 /** Canonical booking read model (201 on create; each item in the own-list read). */
 export interface Booking {
   id: string;
@@ -164,7 +167,7 @@ export function buildEndAt(startAt: string, durationMin: number): string {
  */
 export type CreateBookingOutcome =
   | { status: "booked"; booking: Booking }
-  | { status: "slot_unavailable"; conflictOn: "provider" | "room" | "unknown" }
+  | { status: "slot_unavailable"; conflictOn: BookingConflictOn }
   | { status: "out_of_horizon" }
   | { status: "inactive_resource" }
   | { status: "invalid_window" }
@@ -211,7 +214,7 @@ export async function submitCreateBooking(
 }
 
 /** Best-effort read of the 409 conflictOn attribution (RISK-2). Defaults to unknown. */
-async function readConflictOn(res: Response): Promise<"provider" | "room" | "unknown"> {
+async function readConflictOn(res: Response): Promise<BookingConflictOn> {
   try {
     const body = (await res.json()) as { conflictOn?: unknown };
     if (body.conflictOn === "provider" || body.conflictOn === "room") return body.conflictOn;

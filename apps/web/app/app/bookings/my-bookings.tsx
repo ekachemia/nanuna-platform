@@ -121,12 +121,17 @@ export function MyBookings() {
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--space-12)" }}>
           {state.bookings.map((b) => (
             <li key={b.id} className="card">
-              <div
+              {/* Row links into the J4 Booking detail hub (us_cancel_reschedule). */}
+              <Link
+                href={`/app/bookings/${b.id}`}
+                aria-label={`${t("bookings.open")} — ${b.startAt}`}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "var(--space-16)",
+                  textDecoration: "none",
+                  color: "inherit",
                 }}
               >
                 <span style={{ color: "var(--color-ink)" }}>
@@ -135,7 +140,7 @@ export function MyBookings() {
                   <time dateTime={b.endAt}>{b.endAt}</time>
                 </span>
                 <span className="pill">{t(STATUS_LABEL[b.status])}</span>
-              </div>
+              </Link>
             </li>
           ))}
         </ul>
