@@ -29,3 +29,5 @@ services:
         sync: false
       - key: SUPABASE_JWKS_URL
         sync: false
+      - key: RESEND_API_KEY   # email is parked; any non-empty value satisfies the boot check. Use: re_placeholder_unused
+        sync: false
