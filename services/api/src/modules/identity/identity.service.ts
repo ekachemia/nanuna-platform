@@ -103,6 +103,13 @@ export class IdentityService {
       email,
       password,
       email_confirm: false,
+      // Role MUST be set into app_metadata server-side: authz (the JwtVerifier and
+      // RLS public.app_role()) reads the app role from the signed JWT
+      // app_metadata.role claim, NOT from public.users. The handle_new_user()
+      // trigger (0005) mirrors this into public.users. Without it a mother's JWT
+      // carries no role and every authenticated call 401s. Mirrors the staff path
+      // (inviteUserByEmail { app_metadata: { role } }).
+      app_metadata: { role: 'mother' },
     });
 
     if (error || !data?.user) {
