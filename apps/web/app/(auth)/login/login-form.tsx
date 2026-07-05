@@ -13,6 +13,7 @@ import {
 } from "../../../lib/identity/login";
 import { resendVerification } from "../../../lib/identity/signup";
 import { RETURN_TO_PARAM, sanitizeReturnTo } from "../../../lib/auth/return-to";
+import { createClient } from "../../../lib/supabase/client";
 
 /**
  * Mother login form (us_mother_login, Flat Screens: Login form + the three
@@ -77,9 +78,19 @@ export function LoginForm() {
     setSubmitting(false);
 
     if (out.status === "authenticated") {
-      // Session is established in the JWT the backend returned; routing to the
-      // mother's home (or the preserved return path) is the post-login step.
-      // Re-auth never bypasses authz — guarded routes re-check on arrival.
+      // Persist the session in the browser Supabase client (cookie storage) so
+      // every subsequent guarded API call can attach its Authorization: Bearer
+      // token (authz-fetch) and the session auto-refreshes. Without this the
+      // mother is navigated in but every API call 401s ("session expired").
+      try {
+        await createClient().auth.setSession({
+          access_token: out.session.accessToken,
+          refresh_token: out.session.refreshToken,
+        });
+      } catch {
+        // Non-fatal: on failure the guarded route re-checks and sends the mother
+        // back to /login rather than render a half-broken screen.
+      }
       window.location.assign(returnTo ?? "/app");
       return;
     }

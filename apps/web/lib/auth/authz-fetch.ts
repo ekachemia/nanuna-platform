@@ -13,9 +13,32 @@
  */
 import { parseAuthzError, type AuthzStatus } from '@nanuna/types';
 import { buildExpiredLoginUrl } from './return-to';
+import { createClient } from '../supabase/client';
 
 /** Where an authz denial sends the user. */
 export const FORBIDDEN_ROUTE = '/403';
+
+/**
+ * Best-effort current access token from the browser Supabase session (established
+ * at login via supabase.auth.setSession). Returns null and NEVER throws, so SSR,
+ * unit tests, and public (unauthenticated) calls simply proceed without a token.
+ * The backend jwt-auth.guard reads it from the Authorization: Bearer header.
+ */
+async function currentAccessToken(): Promise<string | null> {
+  try {
+    const { data } = await createClient().auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Merge an Authorization: Bearer header into init without clobbering an existing one. */
+function withBearer(init: RequestInit | undefined, token: string): RequestInit {
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`);
+  return { ...init, headers };
+}
 
 /** Thrown after the caller has been redirected; callers must stop rendering. */
 export class AuthzRedirect extends Error {
@@ -64,7 +87,10 @@ export async function authzFetch(
   // Call unbound: browsers throw "Illegal invocation" if the global fetch runs
   // with a non-window `this` (it would here, since fetch lives on the deps object).
   const doFetch = deps.fetch;
-  const res = await doFetch(input, init);
+  // Attach the session bearer token so guarded endpoints authenticate. Without a
+  // session (public call / SSR / tests) the request goes out unchanged.
+  const token = await currentAccessToken();
+  const res = await doFetch(input, token ? withBearer(init, token) : init);
 
   if (res.status === 401 || res.status === 403) {
     const authz = parseAuthzError(await safeJson(res));
