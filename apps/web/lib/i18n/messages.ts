@@ -1150,6 +1150,18 @@ export const messages = {
     // Recent entries feed
     'caregiver.activity.recent.heading': 'ბოლო ჩანაწერები',
     'caregiver.activity.recent.empty': 'ჯერ არცერთი აქტივობა არ არის ჩაწერილი',
+    // Mother home (/app landing after login)
+    'home.title': 'მოგესალმებით',
+    'home.subtitle': 'რისი გაკეთება გსურთ დღეს?',
+    'home.book.title': 'დაჯავშნე სერვისი',
+    'home.book.desc': 'აირჩიე მკურნალობა და თავისუფალი დრო',
+    'home.bookings.title': 'ჩემი ჯავშნები',
+    'home.bookings.desc': 'ნახე და მართე შენი ჯავშნები',
+    'home.children.title': 'ჩემი ბავშვები',
+    'home.children.desc': 'ბავშვების პროფილები და ინფორმაცია',
+    'home.tab.title': 'ჩემი ანგარიში',
+    'home.tab.desc': 'მიმდინარე ვიზიტი და გადახდები',
+    'home.open': 'გახსნა',
   },
   en: {
     'forbidden.title': "You don't have access to this",
@@ -2273,6 +2285,18 @@ export const messages = {
     // Recent entries feed
     'caregiver.activity.recent.heading': 'Recent activity',
     'caregiver.activity.recent.empty': 'No activity logged yet',
+    // Mother home (/app landing after login)
+    'home.title': 'Welcome',
+    'home.subtitle': 'What would you like to do today?',
+    'home.book.title': 'Book a service',
+    'home.book.desc': 'Choose a treatment and an available time',
+    'home.bookings.title': 'My bookings',
+    'home.bookings.desc': 'View and manage your bookings',
+    'home.children.title': 'My children',
+    'home.children.desc': "Your children's profiles and details",
+    'home.tab.title': 'My tab',
+    'home.tab.desc': 'Your current visit and charges',
+    'home.open': 'Open',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
