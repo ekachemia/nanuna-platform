@@ -14,7 +14,7 @@
 export const HERO_IMAGE = "/hero.jpg";
 
 /** Childcare band photo (2nd image). Public path under apps/web/public/. */
-export const CHILDCARE_IMAGE = "/childcare.png";
+export const CHILDCARE_IMAGE = "/childcare.jpg";
 
 /** About section photo (3rd image). Public path under apps/web/public/. */
-export const ABOUT_IMAGE = "/about.png";
+export const ABOUT_IMAGE = "/about.jpg";

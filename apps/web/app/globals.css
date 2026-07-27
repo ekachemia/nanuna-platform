@@ -374,6 +374,29 @@ img {
   font-family: var(--font-body);
 }
 
+/* ---------- text wordmark logo (replaces the image logo) ---------- */
+.landing .land-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: var(--coral-deep);
+}
+/* full wordmark by default; collapse to just "N" on phone-width screens */
+.landing .land-logo-mark {
+  display: none;
+}
+@media (max-width: 560px) {
+  .landing .land-logo-full {
+    display: none;
+  }
+  .landing .land-logo-mark {
+    display: inline;
+    font-size: 26px;
+  }
+}
+
 /* ---------- landing buttons (round, "sticker" pop shadow) ---------- */
 .landing .btn {
   border: none;
