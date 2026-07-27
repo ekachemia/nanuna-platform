@@ -89,16 +89,11 @@ function LandingNav() {
           type="button"
           onClick={() => go("home")}
           aria-label="Nanuna"
+          className="land-logo"
           style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", flexShrink: 0 }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.jpeg"
-            alt="Nanuna"
-            width={44}
-            height={44}
-            style={{ display: "block", width: 44, height: 44, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
-          />
+          <span className="land-logo-full">NANUNA</span>
+          <span className="land-logo-mark" aria-hidden="true">N</span>
         </button>
 
         {/* center links — desktop (shown ≥820px via .land-links) */}
