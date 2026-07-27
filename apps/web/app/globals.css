@@ -475,6 +475,7 @@ img {
   border-radius: 999px;
   color: #fff;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.08);
+  text-transform: uppercase;
 }
 
 /* ---------- eyebrow / marker ---------- */

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Children, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Shared visual primitives for the landing (ported from the design's app-ui.jsx):
@@ -6,6 +6,29 @@ import type { CSSProperties, ReactNode } from "react";
  * and the decorative confetti dot field. All decorative-only; the confetti is
  * aria-hidden and the squiggle is presentational.
  */
+
+/**
+ * Convert Georgian Mkhedruli letters to Mtavruli ("uppercase" Georgian).
+ * CSS `text-transform: uppercase` does nothing for Georgian, so we remap the
+ * code points directly (Mkhedruli U+10D0–10FA → Mtavruli +0xBC0). Latin, digits,
+ * punctuation and symbols (e.g. ✿) pass through untouched, so English labels are
+ * unaffected (their uppercasing is handled by CSS text-transform).
+ */
+export function mtav(text: string): string {
+  let out = "";
+  for (const ch of text) {
+    const c = ch.codePointAt(0)!;
+    out += c >= 0x10d0 && c <= 0x10fa ? String.fromCodePoint(c + 0xbc0) : ch;
+  }
+  return out;
+}
+
+/** Apply mtav() to any string children while leaving element children (icons) intact. */
+function mtavChildren(children: ReactNode): ReactNode {
+  return Children.map(children, (child) =>
+    typeof child === "string" ? mtav(child) : child,
+  );
+}
 
 /** Water-drop logo glyph. */
 export function NanunaMark({
@@ -83,7 +106,7 @@ export function Sticker({
       className="sticker"
       style={{ background: bg, color, transform: `rotate(${rotate}deg)`, ...style }}
     >
-      {children}
+      {mtavChildren(children)}
     </span>
   );
 }
