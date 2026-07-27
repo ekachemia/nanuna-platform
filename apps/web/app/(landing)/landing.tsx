@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useT } from "../../lib/i18n/locale-context";
 import { HERO_IMAGE, CHILDCARE_IMAGE, ABOUT_IMAGE } from "../../lib/home-images";
-import { Sticker, Squiggle, Confetti } from "./landing-ui";
+import { Sticker, Squiggle, Confetti, mtav } from "./landing-ui";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
   IconArrow,
@@ -240,7 +240,7 @@ export function Landing() {
               <Sticker rotate={-5} bg="var(--gold)" style={{ marginBottom: 18, color: "#fff" }}>
                 {t("landing.hero.badge")}
               </Sticker>
-              <h1 className="f-display" style={{ fontSize: "clamp(27px, 3.8vw, 40px)", fontWeight: 700, lineHeight: 1.12, margin: "0 0 14px", letterSpacing: "-0.01em", color: "var(--ink)" }}>
+              <h1 className="f-display" style={{ fontSize: "clamp(22px, 3.2vw, 32px)", fontWeight: 700, lineHeight: 1.12, margin: "0 0 14px", letterSpacing: "-0.01em", color: "var(--ink)" }}>
                 {t("landing.hero.t1")}
                 <br />
                 <span className="mark">
@@ -289,7 +289,7 @@ export function Landing() {
         {/* service blobs */}
         <section id="services" style={{ position: "relative", maxWidth: 1180, margin: "0 auto", padding: "18px 22px 48px", scrollMarginTop: 70 }}>
           <div style={{ textAlign: "center", marginBottom: 26 }}>
-            <div className="h-eyebrow" style={{ marginBottom: 6 }}>{t("landing.services.eyebrow")}</div>
+            <div className="h-eyebrow" style={{ marginBottom: 6 }}>{mtav(t("landing.services.eyebrow"))}</div>
             <h2 className="f-display" style={{ fontSize: "clamp(21px, 2.8vw, 30px)", fontWeight: 700, margin: 0, color: "var(--ink)" }}>
               {t("landing.services.title")}
             </h2>
@@ -326,7 +326,7 @@ export function Landing() {
                 </span>
               </div>
               <div>
-                <div className="h-eyebrow" style={{ marginBottom: 8 }}>{t("landing.care.eyebrow")}</div>
+                <div className="h-eyebrow" style={{ marginBottom: 8 }}>{mtav(t("landing.care.eyebrow"))}</div>
                 <h2 className="f-display" style={{ fontSize: "clamp(22px, 3.2vw, 32px)", fontWeight: 700, margin: "0 0 14px", lineHeight: 1.12, color: "var(--ink)" }}>
                   {t("landing.care.title")}
                 </h2>
@@ -346,7 +346,7 @@ export function Landing() {
         <section id="about" style={{ position: "relative", maxWidth: 1180, margin: "0 auto", padding: "52px 22px 20px", scrollMarginTop: 70 }}>
           <div className="about-grid" style={{ display: "grid", gap: 36, alignItems: "center" }}>
             <div>
-              <div className="h-eyebrow" style={{ marginBottom: 8 }}>{t("landing.about.eyebrow")}</div>
+              <div className="h-eyebrow" style={{ marginBottom: 8 }}>{mtav(t("landing.about.eyebrow"))}</div>
               <h2 className="f-display" style={{ fontSize: "clamp(22px, 3.2vw, 32px)", fontWeight: 700, margin: "0 0 16px", lineHeight: 1.12, color: "var(--ink)" }}>
                 {t("landing.about.title")}
               </h2>
@@ -391,7 +391,7 @@ export function Landing() {
               ]}
             />
             <div style={{ position: "relative", textAlign: "center", marginBottom: 26 }}>
-              <div className="h-eyebrow" style={{ marginBottom: 6 }}>{t("landing.contact.eyebrow")}</div>
+              <div className="h-eyebrow" style={{ marginBottom: 6 }}>{mtav(t("landing.contact.eyebrow"))}</div>
               <h2 className="f-display" style={{ fontSize: "clamp(21px, 2.8vw, 30px)", fontWeight: 700, margin: "0 0 8px", color: "var(--ink)" }}>
                 {t("landing.contact.title")}
               </h2>
@@ -418,7 +418,7 @@ export function Landing() {
                       <it.Ic size={20} />
                     </span>
                     <div>
-                      <div className="h-eyebrow" style={{ fontSize: 12, marginBottom: 3 }}>{it.l}</div>
+                      <div className="h-eyebrow" style={{ fontSize: 12, marginBottom: 3 }}>{mtav(it.l)}</div>
                       <div className="f-display" style={{ fontWeight: 700, fontSize: 15.5, lineHeight: 1.35, color: "var(--ink)" }}>{it.v}</div>
                     </div>
                   </a>
