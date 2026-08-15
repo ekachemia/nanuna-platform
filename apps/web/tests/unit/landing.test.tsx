@@ -5,10 +5,12 @@ import { Landing } from "../../app/(landing)/landing";
 import { LocaleProvider } from "../../lib/i18n/locale-context";
 
 /**
- * Landing page (app/(landing)/landing.tsx): renders the ported hero + sections,
- * flips all copy when the locale changes, wires the auth CTAs (Get started →
- * /signup, Log in → /login), and keeps the Book CTA a disabled "Coming soon"
- * button (booking not live yet — no navigation).
+ * Landing page (app/(landing)/landing.tsx): renders the layout-spec bands,
+ * flips all copy when the locale changes, and wires the auth CTAs.
+ *
+ * Auth entry is ONE button — "Join us" → /signup. Log in is a plain text link
+ * (→ /login), never a competing button; the test below locks that in, since the
+ * previous design shipped two rival CTAs and a dead "Coming soon" button.
  */
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -85,24 +87,50 @@ describe("Landing", () => {
     login.forEach((l) => expect(l.getAttribute("href")).toBe("/login"));
   });
 
-  it("keeps the Book CTA a disabled, non-navigating 'Coming soon' button", () => {
+  it("offers a single 'Join us' CTA to /signup, with no dead buttons", () => {
     renderLanding("en");
-    const comingSoon = screen.getAllByRole("button", { name: /Coming soon/i });
-    expect(comingSoon.length).toBeGreaterThan(0);
-    comingSoon.forEach((b) => {
-      expect(b.tagName).toBe("BUTTON");
-      expect(b.hasAttribute("disabled")).toBe(true);
-    });
-    // Book must never link to /book.
-    for (const a of Array.from(document.querySelectorAll("a"))) {
-      expect(a.getAttribute("href")).not.toBe("/book");
+    const join = screen.getAllByRole("link", { name: /Join us/i });
+    expect(join.length).toBeGreaterThan(0);
+    join.forEach((l) => expect(l.getAttribute("href")).toBe("/signup"));
+    // The old design shipped a disabled "Coming soon" hero CTA — never again.
+    for (const b of Array.from(document.querySelectorAll("button"))) {
+      expect(b.hasAttribute("disabled")).toBe(false);
     }
+  });
+
+  it("keeps Log in a text link, not a rival button", () => {
+    renderLanding("en");
+    const login = screen.getAllByRole("link", { name: /Log in/i });
+    expect(login.length).toBeGreaterThan(0);
+    login.forEach((l) => {
+      expect(l.getAttribute("href")).toBe("/login");
+      // btn-primary / btn-ghost would make it compete with Join us.
+      expect(l.className).not.toMatch(/\bbtn\b/);
+    });
   });
 
   it("has section anchors for the in-page nav", () => {
     renderLanding("en");
-    for (const id of ["home", "services", "childcare", "about", "contact"]) {
+    for (const id of ["home", "services", "salon", "childcare", "bar", "shop", "contact"]) {
       expect(document.getElementById(id)).toBeTruthy();
     }
+  });
+
+  it("renders each layout-spec band's heading", () => {
+    renderLanding("en");
+    for (const heading of [
+      /Time that belongs to you/i, // salon
+      /Coffee with a view/i, // café
+      /Small things to take home/i, // shop
+      /single tab/i, // one tab
+    ]) {
+      expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+    }
+  });
+
+  it("does not quote a childcare hourly rate (still an unmodelled placeholder)", () => {
+    renderLanding("en");
+    expect(document.body.textContent).toMatch(/30-minute steps/i);
+    expect(document.body.textContent).not.toMatch(/₾\s*20\s*(\/|per)?\s*hour/i);
   });
 });

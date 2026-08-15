@@ -135,6 +135,72 @@ export function Squiggle({ w = 200, color = "var(--coral)" }: { w?: number; colo
   );
 }
 
+/**
+ * Smooth wave rule that sits under every section heading (layout spec).
+ * Distinct from <Squiggle/>: more crests, thinner stroke, round caps — the spec
+ * uses it as the structural divider, so it scales with the heading it follows.
+ */
+export function Wave({
+  w = 170,
+  color = "var(--green)",
+  strokeWidth = 3.2,
+}: {
+  w?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      width={w}
+      height={15}
+      viewBox="0 0 200 16"
+      fill="none"
+      preserveAspectRatio="none"
+      style={{ display: "block", maxWidth: "100%" }}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M2 9 Q14 2 26 9 T50 9 T74 9 T98 9 T122 9 T146 9 T170 9 T196 9"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
+/** Four-point sparkle mark — scattered beside the blob photos (decorative). */
+export function Sparkle({
+  size = 20,
+  color = "var(--gold)",
+  style,
+}: {
+  size?: number;
+  color?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      style={{ position: "absolute", ...style }}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M12 2v20M2 12h20M4.6 4.6l14.8 14.8M19.4 4.6L4.6 19.4"
+        stroke={color}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export type ConfettiDot = {
   t: number;
   l?: string;
