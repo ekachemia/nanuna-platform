@@ -1,25 +1,23 @@
-import Link from "next/link";
+import { AuthShell } from "../auth-shell";
 import { SignupForm } from "./signup-form";
 
 /**
  * Sign up — Public/Auth shell. Route /signup per ux/app_map.md.
- * us_mother_signup: the form, inline validation, the explicit
+ *
+ * Specs v2 describes sign-up as the same panel as log in with one extra field,
+ * reached by a link rather than as a separate page. Both routes therefore render
+ * the identical <AuthShell> frame, and each form carries the switch link to the
+ * other — visually the panel flips in place while /login and /signup both keep
+ * working (existing links, e2e specs and the landing CTA all target /signup).
+ *
+ * us_mother_signup is untouched: the form, inline validation, the explicit
  * already-registered notice (D-2), and the check-your-email + resend states all
- * live in <SignupForm/> (client). This shell is the static frame.
+ * live in <SignupForm/>.
  */
 export default function SignupPage() {
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "0 auto",
-        padding: "var(--space-64) var(--space-24)",
-      }}
-    >
-      <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/">← Nanuna</Link>
-      </p>
+    <AuthShell>
       <SignupForm />
-    </main>
+    </AuthShell>
   );
 }

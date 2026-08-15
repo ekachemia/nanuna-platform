@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { AuthShell } from "../auth-shell";
 import { VerifyResult } from "./verify-result";
 
 /**
@@ -10,19 +10,10 @@ import { VerifyResult } from "./verify-result";
  */
 export default function VerifyPage() {
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "0 auto",
-        padding: "var(--space-64) var(--space-24)",
-      }}
-    >
-      <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/">← Nanuna</Link>
-      </p>
+    <AuthShell>
       <Suspense fallback={null}>
         <VerifyResult />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

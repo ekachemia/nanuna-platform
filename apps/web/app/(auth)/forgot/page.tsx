@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AuthShell } from "../auth-shell";
 import { ForgotForm } from "./forgot-form";
 
 /**
@@ -8,17 +8,8 @@ import { ForgotForm } from "./forgot-form";
  */
 export default function ForgotPage() {
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "0 auto",
-        padding: "var(--space-64) var(--space-24)",
-      }}
-    >
-      <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/">← Nanuna</Link>
-      </p>
+    <AuthShell>
       <ForgotForm />
-    </main>
+    </AuthShell>
   );
 }

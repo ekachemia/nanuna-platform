@@ -1,16 +1,16 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { AuthShell } from "../auth-shell";
 import { ExpiredSessionBanner } from "./expired-banner";
 import { LoginForm } from "./login-form";
 
 /**
  * Log in — Public/Auth shell. Route /login per ux/app_map.md.
  *
- * us_mother_login binds the form to POST /v1/identity/login and renders the
- * discriminated outcomes inline (invalid-credentials AC-3, account-locked ~15m
- * AC-4/EDGE-3, verify-email-first + resend AC-2, authenticated AC-1). The
- * heading + form now live in <LoginForm> (client) so it can drive the request
- * and read the sanitized returnTo for post-login routing.
+ * The frame is <AuthShell> (Specs v2, AUTH · SLOTS): ticker, logo-only header,
+ * form panel left, peach brand panel right. Everything below is unchanged —
+ * us_mother_login still binds the form to POST /v1/identity/login and renders
+ * the discriminated outcomes inline (invalid-credentials AC-3, account-locked
+ * ~15m AC-4/EDGE-3, verify-email-first + resend AC-2, authenticated AC-1).
  *
  * us_role_access_control's Session-expired affordance is preserved: reached as
  * /login?expired=1, an inline role="status" banner explains the session ended;
@@ -20,17 +20,7 @@ import { LoginForm } from "./login-form";
  */
 export default function LoginPage() {
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "0 auto",
-        padding: "var(--space-64) var(--space-24)",
-      }}
-    >
-      <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/">← Nanuna</Link>
-      </p>
-
+    <AuthShell>
       <Suspense fallback={null}>
         <ExpiredSessionBanner />
       </Suspense>
@@ -38,6 +28,6 @@ export default function LoginPage() {
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }
