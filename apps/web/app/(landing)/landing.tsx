@@ -18,7 +18,6 @@ import {
   IconBaby,
   IconCup,
   IconScissors,
-  IconHand,
   IconSparkle,
   IconX,
   IconMenu,
@@ -37,16 +36,22 @@ import {
  * wave under each section heading, four-point sparkle marks beside the blob
  * photos, and stickers rotated between -7 and +6 degrees.
  *
- * Auth entry is ONE button — "Join us" — per the product decision to stop
- * competing log-in and sign-up CTAs. Returning users get a quiet text link
- * beside it rather than a second button.
+ * BUTTONS ARE RATIONED. The page carries exactly one call to action — "Join us"
+ * / შემოგვიერთდი → /signup — in the header and repeated once in the closing
+ * band. The mobile drawer and the mobile sticky bar are the small-screen
+ * stand-ins for the header button (it is hidden below 760px), not extra CTAs.
+ * No other band has a button. Log in is reachable only as a text link in the
+ * closing band, since the header no longer carries one.
+ *
+ * NO PRICES ANYWHERE. Service cards, the treatment list, the café menu and the
+ * shop cards deliberately show no money, so the page never quotes a figure the
+ * database is the real source for. That includes the childcare rate, which is
+ * still an unmodelled placeholder — the care band explains how billing works
+ * without naming an amount. Tests enforce both.
  *
  * Every user-visible string resolves through useT(); the catalog carries ka+en
- * parity (Georgian is the default locale). Treatment names, prices, the café
- * menu, the shop products and the opening hours are PLACEHOLDER content — the
- * real catalog lives in the database, not on this page. The childcare hourly
- * rate is deliberately NOT quoted here: it is still an unmodelled placeholder,
- * so the care band states how billing works without naming a price.
+ * parity (Georgian is the default locale). Treatment names, the café menu, the
+ * shop products and the opening hours remain PLACEHOLDER content.
  */
 
 /** Smooth-scroll to a section, honoring prefers-reduced-motion. */
@@ -91,18 +96,10 @@ function LandingNav() {
         borderBottom: "1px solid var(--line)",
       }}
     >
-      {/* ticker strip — sits above the nav; marquees below 760px */}
+      {/* ticker strip — one line above the nav; marquees below 760px */}
       <div className="ticker">
         <div className="ticker-track">
           <span>{mtav(t("landing.ticker.1"))}</span>
-          <span className="ticker-sep" aria-hidden="true">
-            〰
-          </span>
-          <span>{mtav(t("landing.ticker.2"))}</span>
-          <span className="ticker-sep" aria-hidden="true">
-            〰
-          </span>
-          <span>{mtav(t("landing.ticker.3"))}</span>
         </div>
       </div>
 
@@ -166,21 +163,9 @@ function LandingNav() {
           ))}
         </nav>
 
-        {/* right cluster — ONE button; log in is a quiet text link */}
+        {/* right cluster — exactly ONE auth control on the whole page header */}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <LandingLangSwitch />
-          <Link
-            href="/login"
-            className="f-display land-login"
-            style={{
-              color: "var(--ink-soft)",
-              fontWeight: 700,
-              fontSize: 14,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {t("landing.nav.login")}
-          </Link>
           <Link href="/signup" className="btn btn-primary btn-sm land-join">
             {t("landing.nav.joinUs")}
           </Link>
@@ -247,21 +232,6 @@ function LandingNav() {
             onClick={() => setOpen(false)}
           >
             {t("landing.nav.joinUs")}
-          </Link>
-          <Link
-            href="/login"
-            className="f-display"
-            style={{
-              display: "block",
-              textAlign: "center",
-              marginTop: 14,
-              color: "var(--ink-soft)",
-              fontWeight: 700,
-              fontSize: 15,
-            }}
-            onClick={() => setOpen(false)}
-          >
-            {t("landing.nav.login")}
           </Link>
         </div>
       )}
@@ -352,37 +322,34 @@ function BlobPhoto({
 export function Landing() {
   const t = useT();
 
+  // The four things under one roof. No prices here or anywhere on the page.
   const services = [
     {
       icon: IconScissors,
       color: "var(--green)",
-      label: t("landing.svc.hair"),
-      blurb: t("landing.svc.hair.b"),
-      price: t("landing.svc.hair.p"),
+      label: t("landing.svc.salon"),
+      blurb: t("landing.svc.salon.b"),
       tilt: "tilt-a",
     },
     {
-      icon: IconHand,
+      icon: IconCup,
       color: "var(--coral)",
-      label: t("landing.svc.nails"),
-      blurb: t("landing.svc.nails.b"),
-      price: t("landing.svc.nails.p"),
+      label: t("landing.svc.cafe"),
+      blurb: t("landing.svc.cafe.b"),
       tilt: "tilt-b",
     },
     {
       icon: IconSparkle,
       color: "var(--mauve)",
-      label: t("landing.svc.facials"),
-      blurb: t("landing.svc.facials.b"),
-      price: t("landing.svc.facials.p"),
+      label: t("landing.svc.shop"),
+      blurb: t("landing.svc.shop.b"),
       tilt: "tilt-a",
     },
     {
-      icon: IconCup,
+      icon: IconBaby,
       color: "var(--gold)",
-      label: t("landing.svc.bar"),
-      blurb: t("landing.svc.bar.b"),
-      price: t("landing.svc.bar.p"),
+      label: t("landing.svc.kids"),
+      blurb: t("landing.svc.kids.b"),
       tilt: "tilt-b",
     },
   ];
@@ -394,28 +361,24 @@ export function Landing() {
       name: t("landing.salon.t1.n"),
       desc: t("landing.salon.t1.d"),
       min: t("landing.salon.t1.min"),
-      price: t("landing.salon.t1.p"),
       color: "var(--green)",
     },
     {
       name: t("landing.salon.t2.n"),
       desc: t("landing.salon.t2.d"),
       min: t("landing.salon.t2.min"),
-      price: t("landing.salon.t2.p"),
       color: "var(--coral)",
     },
     {
       name: t("landing.salon.t3.n"),
       desc: t("landing.salon.t3.d"),
       min: t("landing.salon.t3.min"),
-      price: t("landing.salon.t3.p"),
       color: "var(--mauve)",
     },
     {
       name: t("landing.salon.t4.n"),
       desc: t("landing.salon.t4.d"),
       min: t("landing.salon.t4.min"),
-      price: t("landing.salon.t4.p"),
       color: "var(--gold)",
     },
   ];
@@ -431,23 +394,23 @@ export function Landing() {
     {
       label: t("landing.bar.g1"),
       rows: [
-        { name: t("landing.bar.i1"), price: t("landing.bar.p1") },
-        { name: t("landing.bar.i2"), price: t("landing.bar.p2") },
-        { name: t("landing.bar.i3"), price: t("landing.bar.p3") },
+        { name: t("landing.bar.i1") },
+        { name: t("landing.bar.i2") },
+        { name: t("landing.bar.i3") },
       ],
     },
     {
       label: t("landing.bar.g2"),
       rows: [
-        { name: t("landing.bar.i4"), price: t("landing.bar.p4") },
-        { name: t("landing.bar.i5"), price: t("landing.bar.p5") },
+        { name: t("landing.bar.i4") },
+        { name: t("landing.bar.i5") },
       ],
     },
   ];
 
   const kidsRows = [
-    { name: t("landing.bar.k1"), price: t("landing.bar.kp1") },
-    { name: t("landing.bar.k2"), price: t("landing.bar.kp2") },
+    { name: t("landing.bar.k1") },
+    { name: t("landing.bar.k2") },
   ];
 
   // `provisional` suppresses the star rating: five stars above placeholder copy
@@ -461,19 +424,16 @@ export function Landing() {
     {
       name: t("landing.shop.p1.n"),
       material: t("landing.shop.p1.m"),
-      price: t("landing.shop.p1.p"),
       tint: "var(--peach)",
     },
     {
       name: t("landing.shop.p2.n"),
       material: t("landing.shop.p2.m"),
-      price: t("landing.shop.p2.p"),
       tint: "var(--green-soft)",
     },
     {
       name: t("landing.shop.p3.n"),
       material: t("landing.shop.p3.m"),
-      price: t("landing.shop.p3.p"),
       tint: "var(--coral-soft)",
     },
   ];
@@ -527,7 +487,8 @@ export function Landing() {
               <h1
                 className="f-display"
                 style={{
-                  fontSize: "clamp(30px, 5vw, 52px)",
+                  // Halved from clamp(30px, 5vw, 52px) at the client's request.
+                  fontSize: "clamp(15px, 2.5vw, 26px)",
                   fontWeight: 700,
                   lineHeight: 1.06,
                   margin: "0 0 14px",
@@ -554,18 +515,6 @@ export function Landing() {
               >
                 {t("landing.hero.sub")}
               </p>
-              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-                <Link href="/signup" className="btn btn-primary btn-lg">
-                  {t("landing.hero.cta1")} <IconArrow size={18} />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => scrollToId("salon")}
-                  className="btn btn-ghost btn-lg"
-                >
-                  {t("landing.hero.cta2")}
-                </button>
-              </div>
             </div>
 
             <BlobPhoto src={HERO_IMAGE} alt={t("landing.hero.imgAlt")} height="min(520px, 78vw)">
@@ -633,12 +582,6 @@ export function Landing() {
                     }}
                   >
                     {s.blurb}
-                  </div>
-                  <div
-                    className="f-display"
-                    style={{ marginTop: 14, fontSize: 15, fontWeight: 700, color: "var(--ink)" }}
-                  >
-                    {s.price}
                   </div>
                 </div>
               );
@@ -709,25 +652,10 @@ export function Landing() {
                     <div style={{ fontSize: 13, color: "var(--ink-soft)", whiteSpace: "nowrap" }}>
                       {tr.min}
                     </div>
-                    <div
-                      className="f-display"
-                      style={{
-                        width: 66,
-                        textAlign: "right",
-                        fontWeight: 700,
-                        fontSize: 15,
-                        color: "var(--ink)",
-                      }}
-                    >
-                      {tr.price}
-                    </div>
                   </div>
                 ))}
               </div>
 
-              <Link href="/signup" className="btn btn-primary" style={{ marginTop: 20 }}>
-                {t("landing.salon.cta")} <IconArrow size={18} />
-              </Link>
             </div>
 
             <BlobPhoto src={ABOUT_IMAGE} alt={t("landing.salon.imgAlt")} height="min(460px, 72vw)">
@@ -789,9 +717,6 @@ export function Landing() {
                   ))}
                 </div>
 
-                <Link href="/signup" className="btn btn-primary" style={{ marginTop: 22 }}>
-                  {t("landing.care.cta")} <IconArrow size={18} />
-                </Link>
               </div>
             </div>
           </div>
@@ -824,26 +749,9 @@ export function Landing() {
             </div>
 
             <div className="card" style={{ padding: 28 }}>
-              <div
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}
-              >
-                <span className="f-display" style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)" }}>
-                  {t("landing.bar.menu")}
-                </span>
-                <span
-                  style={{
-                    padding: "7px 14px",
-                    borderRadius: 999,
-                    background: "var(--green-soft)",
-                    color: "var(--green-deep)",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {t("landing.bar.vat")}
-                </span>
-              </div>
+              <span className="f-display" style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)" }}>
+                {t("landing.bar.menu")}
+              </span>
 
               {menuGroups.map((group) => (
                 <div key={group.label} style={{ marginTop: 18 }}>
@@ -854,13 +762,6 @@ export function Landing() {
                     {group.rows.map((row) => (
                       <div key={row.name} className="menu-row">
                         <span style={{ fontSize: 14, color: "var(--ink)" }}>{row.name}</span>
-                        <span className="menu-dots" aria-hidden="true" />
-                        <span
-                          className="f-display"
-                          style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)" }}
-                        >
-                          {row.price}
-                        </span>
                       </div>
                     ))}
                   </div>
@@ -882,13 +783,6 @@ export function Landing() {
                   {kidsRows.map((row) => (
                     <div key={row.name} className="menu-row">
                       <span style={{ fontSize: 14, color: "var(--ink)" }}>{row.name}</span>
-                      <span className="menu-dots menu-dots-warm" aria-hidden="true" />
-                      <span
-                        className="f-display"
-                        style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)" }}
-                      >
-                        {row.price}
-                      </span>
                     </div>
                   ))}
                 </div>
@@ -960,45 +854,21 @@ export function Landing() {
                         <div style={{ marginTop: 4, fontSize: 13, color: "var(--ink-soft)" }}>
                           {p.material}
                         </div>
-                        <div
-                          className="f-display"
-                          style={{
-                            marginTop: 10,
-                            fontSize: 14,
-                            fontWeight: 700,
-                            color: "var(--green-deep)",
-                          }}
-                        >
-                          {p.price}
-                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div
+                <p
                   style={{
-                    marginTop: 20,
-                    display: "flex",
-                    gap: 14,
-                    alignItems: "center",
-                    flexWrap: "wrap",
+                    margin: "20px 0 0",
+                    fontSize: 13,
+                    lineHeight: 1.6,
+                    color: "var(--ink-soft)",
                   }}
                 >
-                  <Link href="/signup" className="btn btn-primary">
-                    {t("landing.shop.cta")} <IconArrow size={18} />
-                  </Link>
-                  <span
-                    style={{
-                      fontSize: 13,
-                      lineHeight: 1.6,
-                      color: "var(--ink-soft)",
-                      maxWidth: 240,
-                    }}
-                  >
-                    {t("landing.shop.note")}
-                  </span>
-                </div>
+                  {t("landing.shop.note")}
+                </p>
               </div>
             </div>
           </div>
