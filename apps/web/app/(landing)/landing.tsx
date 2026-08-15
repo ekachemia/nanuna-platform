@@ -8,6 +8,7 @@ import {
   CHILDCARE_IMAGE,
   ABOUT_IMAGE,
   BAR_IMAGE,
+  SHOP_IMAGE,
 } from "../../lib/home-images";
 import { Sticker, Wave, Sparkle, Confetti, mtav } from "./landing-ui";
 import { LandingLangSwitch } from "./landing-lang-switch";
@@ -449,9 +450,11 @@ export function Landing() {
     { name: t("landing.bar.k2"), price: t("landing.bar.kp2") },
   ];
 
+  // `provisional` suppresses the star rating: five stars above placeholder copy
+  // would read as a real review score. Flip to false with the first real quote.
   const testimonials = [
-    { quote: t("landing.tst.1.q"), name: t("landing.tst.1.n") },
-    { quote: t("landing.tst.2.q"), name: t("landing.tst.2.n") },
+    { quote: t("landing.tst.1.q"), name: t("landing.tst.1.n"), provisional: true },
+    { quote: t("landing.tst.2.q"), name: t("landing.tst.2.n"), provisional: true },
   ];
 
   const products = [
@@ -900,19 +903,24 @@ export function Landing() {
         {/* ---------------- 4 / 4 · shop ---------------- */}
         <section id="shop" className="band band-peach-soft" style={{ scrollMarginTop: 96 }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-            <div className="shop-grid">
-              <BlobPhoto
-                alt={t("landing.shop.imgAlt")}
-                tint="var(--peach)"
-                height="min(400px, 70vw)"
-                alt2
-              >
-                <span style={{ position: "absolute", left: -12, top: 16 }}>
-                  <Sticker rotate={-7} bg="var(--coral)">
-                    {t("landing.shop.sticker")}
-                  </Sticker>
-                </span>
-              </BlobPhoto>
+            {/* No product photography exists yet. Rather than render an empty
+                blob (which reads as a broken image), the band drops to a single
+                column until SHOP_IMAGE is set. */}
+            <div className={SHOP_IMAGE ? "shop-grid" : undefined}>
+              {SHOP_IMAGE && (
+                <BlobPhoto
+                  src={SHOP_IMAGE}
+                  alt={t("landing.shop.imgAlt")}
+                  height="min(400px, 70vw)"
+                  alt2
+                >
+                  <span style={{ position: "absolute", left: -12, top: 16 }}>
+                    <Sticker rotate={-7} bg="var(--coral)">
+                      {t("landing.shop.sticker")}
+                    </Sticker>
+                  </span>
+                </BlobPhoto>
+              )}
 
               <div>
                 <SectionHead
@@ -932,7 +940,10 @@ export function Landing() {
                   {t("landing.shop.body")}
                 </p>
 
-                <div className="prod-grid scroll-x" style={{ marginTop: 24, maxWidth: 620 }}>
+                <div
+                  className="prod-grid scroll-x"
+                  style={{ marginTop: 24, maxWidth: SHOP_IMAGE ? 620 : undefined }}
+                >
                   {products.map((p) => (
                     <div key={p.name} className="card" style={{ overflow: "hidden" }}>
                       <div
@@ -1062,10 +1073,15 @@ export function Landing() {
           <div className="tst-grid">
             {testimonials.map((ts) => (
               <div key={ts.quote} className="card" style={{ padding: 26 }}>
-                <div aria-hidden="true" style={{ color: "var(--gold)", fontSize: 17, letterSpacing: "0.1em" }}>
-                  ★★★★★
-                </div>
-                <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.8, color: "var(--ink-soft)" }}>
+                {!ts.provisional && (
+                  <div
+                    aria-hidden="true"
+                    style={{ color: "var(--gold)", fontSize: 17, letterSpacing: "0.1em" }}
+                  >
+                    ★★★★★
+                  </div>
+                )}
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8, color: "var(--ink-soft)" }}>
                   {ts.quote}
                 </p>
                 <div
