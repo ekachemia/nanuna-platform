@@ -338,9 +338,12 @@ img {
   --bg: #fff6f1;
   --bg-warm: #fffaf6;
   --surface: #ffffff;
-  --ink: #34292a;
-  --ink-soft: #5c4a48;
-  --muted: #997f77;
+  /* Layout-spec neutrals: teal-toned, not warm-brown. --ink-soft carries the
+     spec's body colour (#4A6E70); --muted is a shade darker than the spec's
+     tertiary so small text still clears WCAG AA on --bg. */
+  --ink: #14343a;
+  --ink-soft: #4a6e70;
+  --muted: #5c7e80;
   --line: #f6e0d6;
   --line-green: #d6eae9;
 
@@ -574,7 +577,7 @@ img {
 .landing .land-join {
   display: none;
 }
-@media (min-width: 820px) {
+@media (min-width: 760px) {
   .landing .hero-grid {
     grid-template-columns: 1.05fr 0.95fr;
   }
@@ -596,5 +599,242 @@ img {
   .landing .land-burger,
   .landing .land-menu {
     display: none !important;
+  }
+}
+
+/* ============================================================================
+   Layout-spec bands (Nanuna Landing Spec.dc.html)
+   Breakpoints per the spec: <760 mobile · 760–1199 tablet · >=1200 desktop.
+   Every selector is single-class and scoped under .landing, so nothing here
+   can leak into the app/console/staff/auth screens.
+   ========================================================================== */
+
+/* ---------- ticker strip above the nav ---------- */
+.landing .ticker {
+  background: var(--green);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 11px 0;
+  overflow: hidden;
+}
+.landing .ticker-track {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+}
+.landing .ticker-sep {
+  color: var(--peach);
+}
+@media (max-width: 759px) {
+  /* Not enough width to sit still — scroll it instead of wrapping. */
+  .landing .ticker-track {
+    justify-content: flex-start;
+    animation: nanuna-marquee 18s linear infinite;
+    will-change: transform;
+  }
+}
+@keyframes nanuna-marquee {
+  from {
+    transform: translateX(8%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .ticker-track {
+    animation: none !important;
+  }
+}
+
+/* ---------- coloured band with the curved top edge ---------- */
+.landing .band {
+  border-radius: 100% 100% 0 0 / 90px 90px 0 0;
+  padding: 76px 22px 60px;
+}
+@media (max-width: 759px) {
+  .landing .band {
+    border-radius: 100% 100% 0 0 / 56px 56px 0 0;
+    padding: 56px 20px 44px;
+  }
+}
+.landing .band-peach {
+  background: var(--peach);
+}
+.landing .band-peach-soft {
+  background: var(--peach-soft);
+}
+.landing .band-warm {
+  background: var(--bg-warm);
+}
+
+/* ---------- section shell + card tilts ---------- */
+.landing .sect {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 22px 56px;
+  scroll-margin-top: 70px;
+}
+.landing .tilt-a {
+  transform: rotate(-1.2deg);
+}
+.landing .tilt-b {
+  transform: rotate(1.4deg);
+}
+
+/* ---------- blob-masked photo ---------- */
+.landing .blob-wrap {
+  position: relative;
+}
+.landing .blob-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--blob);
+  box-shadow: var(--shadow-card);
+  display: block;
+}
+.landing .blob-img-alt {
+  border-radius: var(--blob2);
+}
+
+/* ---------- grids ---------- */
+.landing .svc-grid,
+.landing .facts-grid,
+.landing .prod-grid,
+.landing .steps-grid,
+.landing .tst-grid,
+.landing .salon-grid,
+.landing .bar-grid,
+.landing .shop-grid,
+.landing .foot-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 760px) {
+  .landing .svc-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+  .landing .facts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .landing .steps-grid,
+  .landing .tst-grid,
+  .landing .prod-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .landing .salon-grid {
+    grid-template-columns: 1fr 40%;
+    gap: 40px;
+    align-items: center;
+  }
+  .landing .bar-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .landing .shop-grid {
+    grid-template-columns: 40% 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .landing .foot-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 30px;
+  }
+}
+@media (min-width: 1200px) {
+  .landing .svc-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .landing .salon-grid {
+    grid-template-columns: 1fr 460px;
+    gap: 48px;
+  }
+  .landing .shop-grid {
+    grid-template-columns: 440px 1fr;
+    gap: 48px;
+  }
+  .landing .bar-grid {
+    gap: 44px;
+  }
+}
+
+/* ---------- horizontal scroller (product row on mobile) ---------- */
+@media (max-width: 759px) {
+  .landing .scroll-x {
+    grid-auto-flow: column;
+    grid-auto-columns: 74%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .landing .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+  .landing .scroll-x > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- café menu row with the dotted leader ---------- */
+.landing .menu-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.landing .menu-dots {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--line);
+}
+.landing .menu-dots-warm {
+  border-bottom-color: var(--mauve);
+}
+
+/* ---------- reassurance fact pill ---------- */
+.landing .fact {
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.landing .fact-tick {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ---------- sticky join bar (mobile only, per spec TOUCH rules) ---------- */
+.landing .sticky-join {
+  display: none;
+}
+@media (max-width: 759px) {
+  .landing .sticky-join {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 246, 241, 0.94);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
   }
 }

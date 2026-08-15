@@ -16,5 +16,15 @@ export const HERO_IMAGE = "/hero.jpg";
 /** Childcare band photo (2nd image). Public path under apps/web/public/. */
 export const CHILDCARE_IMAGE = "/childcare.jpg";
 
-/** About section photo (3rd image). Public path under apps/web/public/. */
+/** About / salon section photo (3rd image). Public path under apps/web/public/. */
 export const ABOUT_IMAGE = "/about.jpg";
+
+/** Rooftop café photo. Public path under apps/web/public/. */
+export const BAR_IMAGE = "/spa-brunch.jpg";
+
+/**
+ * Shop / accessories photo. No product photography exists yet, so the shop band
+ * and its three product cards render tinted blobs instead of an <img>. Set this
+ * to a public path to switch the band over to a real photo.
+ */
+export const SHOP_IMAGE: string | null = null;
