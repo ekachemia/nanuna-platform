@@ -75,18 +75,6 @@ describe("Landing", () => {
     ).toContain("Self-care for moms.");
   });
 
-  it("wires auth CTAs to /signup and /login", () => {
-    renderLanding("en");
-    // "Get started" CTAs (nav + childcare band) navigate to /signup.
-    const getStarted = screen.getAllByRole("link", { name: /Get started/i });
-    expect(getStarted.length).toBeGreaterThan(0);
-    getStarted.forEach((l) => expect(l.getAttribute("href")).toBe("/signup"));
-    // "Log in" navigates to /login.
-    const login = screen.getAllByRole("link", { name: /Log in/i });
-    expect(login.length).toBeGreaterThan(0);
-    login.forEach((l) => expect(l.getAttribute("href")).toBe("/login"));
-  });
-
   it("offers a single 'Join us' CTA to /signup, with no dead buttons", () => {
     renderLanding("en");
     const join = screen.getAllByRole("link", { name: /Join us/i });
@@ -132,5 +120,31 @@ describe("Landing", () => {
     renderLanding("en");
     expect(document.body.textContent).toMatch(/30-minute steps/i);
     expect(document.body.textContent).not.toMatch(/₾\s*20\s*(\/|per)?\s*hour/i);
+  });
+
+  it("shows no prices anywhere on the page, in either locale", () => {
+    for (const locale of ["en", "ka"] as const) {
+      cleanup();
+      renderLanding(locale);
+      expect(document.body.textContent).not.toContain("₾");
+    }
+  });
+
+  it("rations buttons to the single Join us CTA", () => {
+    renderLanding("en");
+    // Every .btn on the page must be a Join us link to /signup — the header,
+    // the mobile drawer, the closing band and the mobile sticky bar.
+    const buttons = Array.from(document.querySelectorAll(".btn"));
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const b of buttons) {
+      expect(b.getAttribute("href")).toBe("/signup");
+    }
+  });
+
+  it("names the four things under one roof", () => {
+    renderLanding("en");
+    for (const label of ["Salon", "Rooftop café", "Shop", "Children’s zone"]) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
   });
 });
