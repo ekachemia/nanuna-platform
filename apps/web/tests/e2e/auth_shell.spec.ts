@@ -80,12 +80,15 @@ test("neither auth page scrolls vertically on a laptop viewport", async ({ page 
   }
 });
 
-test("the header carries no dotted rule beneath it", async ({ page }) => {
+test("the header matches the landing header, with no dashed rule", async ({ page }) => {
   await page.goto("/login");
-  const style = await page
-    .locator(".auth-head")
-    .evaluate((el) => getComputedStyle(el).borderBottomStyle);
-  expect(style).toBe("none");
+  const bar = await page.locator(".auth-head").evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { style: s.borderBottomStyle, width: s.borderBottomWidth };
+  });
+  // The landing uses a 1px SOLID hairline; the dashed rule is gone for good.
+  expect(bar.style).toBe("solid");
+  expect(bar.width).toBe("1px");
 });
 
 test("the brand panel collapses to a single blob on mobile", async ({ page }) => {

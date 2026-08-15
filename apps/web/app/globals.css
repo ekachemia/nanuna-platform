@@ -855,25 +855,27 @@ img {
      so the panel fits a laptop viewport without vertical scroll. */
   --space-8: 6px;
   --space-16: 10px;
-  --space-24: 14px;
+  --space-24: 10px;
   --space-32: 24px;
 }
 
 /* ---------- logo-only header (no nav on auth) ---------- */
-/* Heavier bar, and no dotted rule beneath it. */
+/* Identical treatment to the landing's header: same translucent cream, same
+   blur, same 1px solid hairline (never the dashed rule), same 8px/32px box.
+   Static rather than fixed — the split sits directly beneath it. */
 .auth .auth-head {
-  height: 96px;
-  padding: 0 40px;
+  padding: 8px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--surface);
+  background: rgba(255, 246, 241, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
 }
 @media (max-width: 759px) {
   .auth .auth-head {
-    height: 76px;
-    padding: 0 20px;
+    padding: 8px 20px;
   }
 }
 
@@ -893,11 +895,11 @@ img {
   padding: 24px 20px 32px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 @media (min-width: 760px) {
   .auth .auth-form-panel {
-    padding: 32px 56px;
+    padding: 36px 56px 32px;
   }
 }
 .auth .auth-form-inner {
@@ -997,7 +999,7 @@ img {
 /* ---------- heading + wave + subhead ---------- */
 .auth h1 {
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.4vw, 32px);
+  font-size: clamp(24px, 2.6vw, 34px);
   font-weight: 700;
   line-height: 1.1;
   color: var(--ink);
@@ -1016,7 +1018,7 @@ img {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='16' viewBox='0 0 200 16' fill='none' preserveAspectRatio='none'><path d='M2 9 Q14 2 26 9 T50 9 T74 9 T98 9 T122 9 T146 9 T170 9 T196 9' stroke='%230E8C8B' stroke-width='3.2' stroke-linecap='round' fill='none'/></svg>");
 }
 .auth .auth-subhead {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -1024,7 +1026,7 @@ img {
 
 /* ---------- fields ---------- */
 .auth .field {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 .auth label {
   display: block;
@@ -1036,7 +1038,7 @@ img {
 }
 .auth input {
   width: 100%;
-  height: 48px;
+  height: 52px;
   margin-top: 6px;
   padding: 0 16px;
   border-radius: 14px;
@@ -1071,7 +1073,7 @@ img {
 /* ---------- buttons ---------- */
 .auth .btn-primary {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 16px;
   padding: 13px 24px;
   border-radius: 999px;
   border: none;
@@ -1112,7 +1114,7 @@ img {
   align-items: stretch;
 }
 .auth .field > div .btn-secondary {
-  height: 48px;
+  height: 52px;
   margin-top: 6px;
   /* Fixed width so swapping the label Show <-> Hide cannot resize the input
      beside it — the field visibly jittered on every toggle without this. */
@@ -1153,7 +1155,7 @@ img {
 
 /* ---------- mode switch + legal ---------- */
 .auth .auth-legal {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
@@ -1164,12 +1166,68 @@ img {
 @media (min-width: 760px) {
   /* Fill the viewport so the peach panel reaches the bottom edge. */
   .auth .auth-split {
-    min-height: calc(100vh - 136px);
+    min-height: calc(100vh - 94px);
   }
 }
 @media (max-width: 759px) {
   /* Spec: below 760 the brand panel is ONE small blob above the form. */
   .auth .auth-proof {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile: each field becomes its own widget.
+   Below 760px a flat stack of bordered inputs reads as one undifferentiated
+   block on a small screen, so `.field` (which wraps the label, input, hint and
+   error together) becomes a white card and the input inside goes borderless —
+   the card is the container, and focus lights the whole widget.
+   Appended last so it wins over the desktop field rules above.
+   --------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  .auth .field {
+    margin-top: 12px;
+    padding: 12px 14px 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-soft);
+  }
+  .auth .field:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px var(--green-soft);
+  }
+  .auth .field label {
+    font-size: 11.5px;
+  }
+  /* The card owns the chrome; the control itself is bare. */
+  .auth .field input {
+    height: 40px;
+    margin-top: 2px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font-size: 16px; /* 16px stops iOS zooming the page on focus */
+  }
+  .auth .field input:focus {
+    border: none;
+    box-shadow: none;
+  }
+  /* Password row: the show/hide toggle becomes a plain teal text action. */
+  .auth .field > div .btn-secondary {
+    height: 40px;
+    margin-top: 2px;
+    min-width: 0;
+    padding: 0 2px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--green-deep);
+    font-size: 13px;
+  }
+  .auth .field-hint,
+  .auth .field-error {
+    margin-top: 4px;
   }
 }
