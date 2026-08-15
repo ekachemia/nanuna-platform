@@ -59,6 +59,35 @@ test("password show/hide toggle reveals the value without resizing the field", a
   expect(after?.height).toBeGreaterThan(40);
 });
 
+test("neither auth page scrolls vertically on a laptop viewport", async ({ page }) => {
+  // The panel must fit the fold — sign-up is the tall one (three fields).
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 800 },
+  ]) {
+    for (const route of ["/login", "/signup"]) {
+      await page.setViewportSize(size);
+      await page.goto(route);
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      );
+      expect(
+        overflow,
+        `${route} at ${size.width}x${size.height} overflows by ${overflow}px`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("the header carries no dotted rule beneath it", async ({ page }) => {
+  await page.goto("/login");
+  const style = await page
+    .locator(".auth-head")
+    .evaluate((el) => getComputedStyle(el).borderBottomStyle);
+  expect(style).toBe("none");
+});
+
 test("the brand panel collapses to a single blob on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/login");

@@ -850,21 +850,29 @@ img {
 .auth {
   min-height: 100vh;
   background: var(--bg);
+  /* The forms carry inline margins written as var(--space-*). Retuning the
+     tokens inside this scope tightens them without editing tested components,
+     so the panel fits a laptop viewport without vertical scroll. */
+  --space-8: 6px;
+  --space-16: 10px;
+  --space-24: 14px;
+  --space-32: 24px;
 }
 
 /* ---------- logo-only header (no nav on auth) ---------- */
+/* Heavier bar, and no dotted rule beneath it. */
 .auth .auth-head {
-  height: 86px;
+  height: 96px;
   padding: 0 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px dashed var(--mauve);
+  background: var(--surface);
 }
 @media (max-width: 759px) {
   .auth .auth-head {
-    height: 68px;
+    height: 76px;
     padding: 0 20px;
   }
 }
@@ -882,14 +890,14 @@ img {
 }
 
 .auth .auth-form-panel {
-  padding: 40px 20px 56px;
+  padding: 24px 20px 32px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 @media (min-width: 760px) {
   .auth .auth-form-panel {
-    padding: 54px 70px;
+    padding: 32px 56px;
   }
 }
 .auth .auth-form-inner {
@@ -989,9 +997,9 @@ img {
 /* ---------- heading + wave + subhead ---------- */
 .auth h1 {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3vw, 40px);
+  font-size: clamp(22px, 2.4vw, 32px);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.1;
   color: var(--ink);
   margin: 0;
 }
@@ -999,24 +1007,24 @@ img {
 .auth h1::after {
   content: "";
   display: block;
-  width: 150px;
+  width: 132px;
   max-width: 100%;
-  height: 15px;
-  margin-top: 14px;
+  height: 12px;
+  margin-top: 10px;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='16' viewBox='0 0 200 16' fill='none' preserveAspectRatio='none'><path d='M2 9 Q14 2 26 9 T50 9 T74 9 T98 9 T122 9 T146 9 T170 9 T196 9' stroke='%230E8C8B' stroke-width='3.2' stroke-linecap='round' fill='none'/></svg>");
 }
 .auth .auth-subhead {
-  margin: 14px 0 0;
-  font-size: 14.5px;
-  line-height: 1.7;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
   color: var(--ink-soft);
 }
 
 /* ---------- fields ---------- */
 .auth .field {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .auth label {
   display: block;
@@ -1028,10 +1036,10 @@ img {
 }
 .auth input {
   width: 100%;
-  height: 56px;
-  margin-top: 7px;
-  padding: 0 18px;
-  border-radius: 16px;
+  height: 48px;
+  margin-top: 6px;
+  padding: 0 16px;
+  border-radius: 14px;
   background: var(--surface);
   border: 1.5px solid var(--line);
   font-family: var(--font-body);
@@ -1040,7 +1048,7 @@ img {
 }
 @media (max-width: 759px) {
   .auth input {
-    height: 52px;
+    height: 46px;
   }
 }
 .auth input:focus {
@@ -1063,8 +1071,8 @@ img {
 /* ---------- buttons ---------- */
 .auth .btn-primary {
   width: 100%;
-  margin-top: 20px;
-  padding: 16px 24px;
+  margin-top: 14px;
+  padding: 13px 24px;
   border-radius: 999px;
   border: none;
   font-family: var(--font-display);
@@ -1104,15 +1112,15 @@ img {
   align-items: stretch;
 }
 .auth .field > div .btn-secondary {
-  height: 56px;
-  margin-top: 7px;
+  height: 48px;
+  margin-top: 6px;
   /* Fixed width so swapping the label Show <-> Hide cannot resize the input
      beside it — the field visibly jittered on every toggle without this. */
   min-width: 92px;
 }
 @media (max-width: 759px) {
   .auth .field > div .btn-secondary {
-    height: 52px;
+    height: 46px;
   }
 }
 .auth input {
@@ -1123,9 +1131,9 @@ img {
    Only block-level alerts get the slot treatment; inline .field-error spans are
    also role="alert", hence the element selector. */
 .auth div[role="alert"] {
-  margin-top: 18px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--peach-soft);
   border-left: 4px solid var(--coral);
   color: var(--coral-deep);
@@ -1133,9 +1141,9 @@ img {
   line-height: 1.7;
 }
 .auth div[role="status"] {
-  margin-top: 18px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--green-soft);
   border-left: 4px solid var(--green);
   color: var(--green-deep);
@@ -1145,9 +1153,9 @@ img {
 
 /* ---------- mode switch + legal ---------- */
 .auth .auth-legal {
-  margin: 18px 0 0;
-  font-size: 12.5px;
-  line-height: 1.7;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -1156,7 +1164,7 @@ img {
 @media (min-width: 760px) {
   /* Fill the viewport so the peach panel reaches the bottom edge. */
   .auth .auth-split {
-    min-height: calc(100vh - 126px);
+    min-height: calc(100vh - 136px);
   }
 }
 @media (max-width: 759px) {
