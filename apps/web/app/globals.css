@@ -1234,3 +1234,643 @@ img {
     margin-top: 4px;
   }
 }
+
+/* ============================================================================
+   Mother app shell + home dashboard (Nanuna Specs v2 · HOME · SLOTS)
+   Scoped under `.mapp`. The console, staff and auth screens are untouched.
+   Sidebar from 900px up; five fixed bottom tabs below it.
+   ========================================================================== */
+.mapp {
+  --teal: #0e8c8b;
+  --teal-deep: #0a6e6b;
+  --teal-soft: #e0f1f0;
+  --coral: #ff7a59;
+  --coral-deep: #e85a35;
+  --peach: #ffded2;
+  --peach-soft: #ffede5;
+  --mauve: #f0a28c;
+  --m-bg: #fff6f1;
+  --m-surface: #ffffff;
+  --m-ink: #14343a;
+  --m-muted: #4a6e70;
+  --m-line: #f6e0d6;
+  --m-shadow: 0 10px 26px rgba(20, 52, 58, 0.07);
+  --m-pop: 0 6px 0 rgba(14, 110, 107, 0.22);
+  --m-blob: 44% 56% 62% 38% / 50% 44% 56% 50%;
+
+  font-family: var(--font-mulish), "Noto Sans Georgian", var(--font-noto-georgian),
+    system-ui, sans-serif;
+  min-height: 100vh;
+  background: var(--m-bg);
+  color: var(--m-ink);
+}
+
+/* ---------- shell ---------- */
+.mapp .mapp-side {
+  display: none;
+}
+.mapp .mapp-main {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .mapp {
+    display: flex;
+    align-items: stretch;
+  }
+  .mapp .mapp-side {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    flex: none;
+    width: 248px;
+    padding: 26px 16px;
+    background: var(--m-surface);
+    border-right: 1.5px solid var(--m-line);
+  }
+  .mapp .mapp-main {
+    flex: 1;
+  }
+}
+
+.mapp .mapp-side-logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px;
+  text-decoration: none;
+}
+.mapp .mapp-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-weight: 700;
+}
+.mapp .mapp-word {
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--m-ink);
+}
+.mapp .mapp-side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mapp .mapp-side-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--m-line);
+}
+.mapp .mapp-side-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--m-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mapp .mapp-side-item:hover {
+  background: var(--m-bg);
+}
+.mapp .mapp-side-item.is-active {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+/* ---------- bottom tabs (mobile) ---------- */
+.mapp .mapp-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  background: var(--m-surface);
+  border-top: 1.5px solid var(--m-line);
+}
+@media (min-width: 900px) {
+  .mapp .mapp-tabs {
+    display: none;
+  }
+}
+.mapp .mapp-tab {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--m-muted);
+}
+.mapp .mapp-tab.is-active {
+  color: var(--teal-deep);
+}
+.mapp .mapp-tab-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+.mapp .mapp-tab-circle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  box-shadow: var(--m-pop);
+}
+.mapp .mapp-tab-cta {
+  color: var(--teal-deep);
+}
+
+/* ---------- page ---------- */
+.mapp .mapp-page {
+  padding: 22px 20px 96px;
+}
+@media (min-width: 900px) {
+  .mapp .mapp-page {
+    padding: 0 34px 34px;
+  }
+}
+.mapp .mapp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 0 18px;
+  border-bottom: 1.5px solid var(--m-line);
+  margin-bottom: 22px;
+}
+@media (min-width: 900px) {
+  .mapp .mapp-top {
+    height: 84px;
+    padding: 0;
+    margin-bottom: 26px;
+    flex-wrap: nowrap;
+  }
+}
+.mapp .mapp-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mapp .mapp-h1 {
+  margin: 5px 0 0;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-h2 {
+  margin: 0;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-eyebrow {
+  margin: 0;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--coral-deep);
+}
+.mapp .mapp-section {
+  margin-bottom: 22px;
+}
+.mapp .mapp-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mapp .mapp-link {
+  color: var(--teal-deep);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mapp .mapp-alert {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--peach-soft);
+  border-left: 4px solid var(--coral);
+  color: var(--coral-deep);
+  font-size: 14px;
+}
+
+/* ---------- buttons ---------- */
+.mapp .mapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: var(--m-pop);
+  cursor: pointer;
+}
+.mapp .mapp-btn:hover {
+  background: var(--teal-deep);
+  color: #fff;
+}
+.mapp .mapp-btn-ghost {
+  background: var(--m-surface);
+  color: var(--m-ink);
+  border: 1.5px solid var(--m-line);
+  box-shadow: none;
+}
+.mapp .mapp-btn-cream {
+  background: var(--peach-soft);
+  color: var(--teal-deep);
+  box-shadow: none;
+  width: 100%;
+}
+
+/* ---------- live visit card ---------- */
+.mapp .mapp-live {
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1.5px dashed var(--coral);
+  border-radius: 26px;
+  background: rgba(255, 237, 229, 0.5);
+}
+.mapp .mapp-live-grid {
+  margin-top: 12px;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 760px) {
+  .mapp .mapp-live-grid {
+    grid-template-columns: 148px 1fr 214px;
+    align-items: center;
+    gap: 20px;
+  }
+}
+.mapp .mapp-live-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 108px;
+  border: 6px solid var(--peach);
+  border-radius: 50%;
+  width: 132px;
+  height: 132px;
+  margin: 0 auto;
+}
+.mapp .mapp-live-elapsed {
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-live-since,
+.mapp .mapp-live-meta {
+  font-size: 12.5px;
+  color: var(--m-muted);
+}
+.mapp .mapp-live-who {
+  margin: 0 0 6px;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-live-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.mapp .mapp-live-total {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--m-surface);
+}
+.mapp .mapp-total-amount {
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+
+/* ---------- children row ---------- */
+.mapp .mapp-kids {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 760px) {
+  .mapp .mapp-kids {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 759px) {
+  /* Spec maths: 118 + 10 + 118 + 10 + 92 = 348 inside a 350 row, so two
+     children never clip and the add-child card is never the clipped one. */
+  .mapp .mapp-kids {
+    /* Flex, not grid: grid-auto-columns would force the add-child card onto a
+       118px track too, making the row 374px and clipping it inside 350px. */
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .mapp .mapp-kids > .mapp-child {
+    flex: 0 0 118px;
+  }
+  .mapp .mapp-kids::-webkit-scrollbar {
+    display: none;
+  }
+  .mapp .mapp-kids > * {
+    scroll-snap-align: start;
+  }
+  .mapp .mapp-kids > .mapp-child-add {
+    flex: 0 0 92px;
+  }
+}
+.mapp .mapp-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  text-decoration: none;
+  color: inherit;
+  min-height: 44px;
+}
+@media (max-width: 759px) {
+  .mapp .mapp-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+}
+.mapp .mapp-child-blob {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 60px;
+  border-radius: var(--m-blob);
+  background: var(--peach);
+  color: var(--coral-deep);
+  overflow: hidden;
+}
+.mapp .mapp-child-blob img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mapp .mapp-child-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mapp .mapp-child-name {
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-child-meta {
+  font-size: 12.5px;
+  color: var(--m-muted);
+}
+.mapp .mapp-child-add {
+  justify-content: center;
+  background: transparent;
+  border: 1.5px dashed var(--mauve);
+  box-shadow: none;
+  color: var(--teal-deep);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+}
+.mapp .mapp-child-add-plus {
+  font-size: 22px;
+  line-height: 1;
+}
+.mapp .mapp-chip {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.mapp .mapp-chip-warn {
+  background: var(--peach-soft);
+  color: var(--coral-deep);
+}
+
+/* ---------- next booking + side stack ---------- */
+.mapp .mapp-split {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+@media (min-width: 900px) {
+  .mapp .mapp-split {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: start;
+  }
+}
+.mapp .mapp-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mapp .mapp-next {
+  padding: 22px;
+  border-radius: 26px;
+  background: var(--peach);
+}
+/* Empty state: dimmed, with a line saying why — never a zero total. */
+.mapp .mapp-next-locked {
+  opacity: 0.6;
+}
+.mapp .mapp-next-title {
+  margin: 10px 0 4px;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-next-meta {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--m-muted);
+}
+.mapp .mapp-next-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mapp .mapp-card {
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+}
+.mapp .mapp-quick {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+@media (min-width: 900px) {
+  .mapp .mapp-quick {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+.mapp .mapp-quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 74px;
+  padding: 12px 6px;
+  border: 1px dashed var(--mauve);
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--m-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.mapp .mapp-quick-tile:hover {
+  border-style: solid;
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+.mapp .mapp-bar {
+  padding: 22px;
+  border-radius: 26px;
+  background: var(--teal-deep);
+  color: var(--peach-soft);
+}
+.mapp .mapp-bar .mapp-eyebrow {
+  color: var(--peach);
+}
+.mapp .mapp-bar-title {
+  margin: 10px 0 6px;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+}
+.mapp .mapp-bar-body {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  /* Explicit, not inherited: a global `p` colour rule beats inheritance and was
+     painting this dark-on-dark inside the teal card. */
+  color: var(--peach-soft);
+}
+
+/* ---------- empty states + past visits ---------- */
+.mapp .mapp-empty {
+  padding: 22px;
+  border-radius: 26px;
+  border: 1.5px dashed var(--mauve);
+  background: rgba(255, 255, 255, 0.5);
+}
+.mapp .mapp-empty-hero {
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  border-style: solid;
+  border-color: var(--m-line);
+}
+.mapp .mapp-empty-title {
+  margin: 0 0 6px;
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.mapp .mapp-empty-body {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--m-muted);
+}
+.mapp .mapp-past {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 24px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  overflow: hidden;
+}
+.mapp .mapp-past li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1.5px solid var(--m-bg);
+  font-size: 13.5px;
+  color: var(--m-muted);
+}
+.mapp .mapp-past li:last-child {
+  border-bottom: none;
+}
+.mapp .mapp-past-summary {
+  flex: 1;
+  min-width: 0;
+}
+.mapp .mapp-past .mapp-total-amount {
+  font-size: 16px;
+}

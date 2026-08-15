@@ -19,6 +19,9 @@ const OWN_HEADER = ["/", "/login", "/signup", "/forgot", "/verify"];
 export function SiteHeader() {
   const pathname = usePathname();
   if (OWN_HEADER.includes(pathname) || pathname.startsWith("/reset/")) return null;
+  // The mother app carries the logo in its sidebar and the language switch in
+  // its own topbar, so the global header would duplicate both.
+  if (pathname === "/app" || pathname.startsWith("/app/")) return null;
   return <AppHeader />;
 }
 
