@@ -836,7 +836,7 @@ export const messages = {
     'landing.sticker.nanny': 'ძიძა ადგილზეა',
     'landing.sticker.slots': 'დღეს: 4 თავისუფალი დრო!',
     'landing.sticker.safe': 'უსაფრთხო და სახალისო!',
-    'landing.hero.imgAlt': 'დედა ისვენებს სახის მოვლის პროცედურაზე',
+    'landing.hero.imgAlt': 'სახურავის კაფე თბილისის ხედით',
     // services
     'landing.services.eyebrow': 'რას გთავაზობთ',
     'landing.services.title': 'ცოტ-ცოტა ყველაფერი საამო',
@@ -915,7 +915,7 @@ export const messages = {
     'landing.bar.title': 'ყავა თბილისის ხედით',
     'landing.bar.body':
       'შეუკვეთე პირდაპირ სავარძლიდან — ყველაფერი იმავე ანგარიშზე დაემატება.',
-    'landing.bar.imgAlt': 'სახურავის კაფე ხედით',
+    'landing.bar.imgAlt': 'დედები ისვენებენ ნანუნას სალონში',
     'landing.bar.menu': 'მენიუ',
     'landing.bar.g1': 'ცხელი სასმელები',
     'landing.bar.i1': 'ესპრესო',
@@ -2068,7 +2068,7 @@ export const messages = {
     'landing.sticker.nanny': 'nanny on-site',
     'landing.sticker.slots': 'today: 4 slots!',
     'landing.sticker.safe': 'safe & fun!',
-    'landing.hero.imgAlt': 'A mother relaxing during a facial',
+    'landing.hero.imgAlt': 'The rooftop café, looking over Tbilisi',
     // services
     'landing.services.eyebrow': 'What we offer',
     'landing.services.title': 'A little of everything lovely',
@@ -2146,7 +2146,7 @@ export const messages = {
     'landing.bar.title': 'Coffee with a view of Tbilisi',
     'landing.bar.body':
       'Order straight from the chair — it goes on the same tab as everything else.',
-    'landing.bar.imgAlt': 'The rooftop café',
+    'landing.bar.imgAlt': 'Mothers relaxing in the Nanuna salon',
     'landing.bar.menu': 'Menu',
     'landing.bar.g1': 'Hot drinks',
     'landing.bar.i1': 'Espresso',

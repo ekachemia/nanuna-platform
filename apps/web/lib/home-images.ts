@@ -10,8 +10,15 @@
  * so a swap here (or a file replace) updates every usage.
  */
 
+/*
+ * Each constant names the SLOT it fills, not the photograph in it — so swapping
+ * two photos is a swap of the paths below, nothing else.
+ * The hero and café photos were swapped on request: the rooftop shot now opens
+ * the page and the salon shot closes it.
+ */
+
 /** Hero portrait (top of the page). Public path under apps/web/public/. */
-export const HERO_IMAGE = "/hero.jpg";
+export const HERO_IMAGE = "/spa-brunch.jpg";
 
 /** Childcare band photo (2nd image). Public path under apps/web/public/. */
 export const CHILDCARE_IMAGE = "/childcare.jpg";
@@ -19,8 +26,8 @@ export const CHILDCARE_IMAGE = "/childcare.jpg";
 /** About / salon section photo (3rd image). Public path under apps/web/public/. */
 export const ABOUT_IMAGE = "/about.jpg";
 
-/** Rooftop café photo. Public path under apps/web/public/. */
-export const BAR_IMAGE = "/spa-brunch.jpg";
+/** Rooftop café photo — the last image on the page. */
+export const BAR_IMAGE = "/hero.jpg";
 
 /**
  * Shop / accessories photo. No product photography exists yet, so the shop band
