@@ -105,7 +105,8 @@ export function LoginForm() {
 
   return (
     <div className="card">
-      <h1 style={{ fontSize: "var(--space-32)" }}>{t("login.title")}</h1>
+      <h1>{t("login.title")}</h1>
+      <p className="auth-subhead">{t("login.subtitle")}</p>
 
       {notice.kind === "email_unverified" ? (
         <VerifyFirstNotice ref={noticeRef} email={values.email} />

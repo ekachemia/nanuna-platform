@@ -83,6 +83,11 @@ export const messages = {
 
     // --- us_mother_login: login form (AC-1) ---
     'login.title': 'შესვლა',
+    'login.subtitle': 'შედი ანგარიშში, რომ დაჯავშნო ვიზიტი და მართო პატარას პროფილი.',
+    'auth.imgAlt': 'დედა ისვენებს ნანუნაში',
+    'auth.proof.1': 'დაჯავშნე ვიზიტი და ნანუნა ერთად',
+    'auth.proof.2': 'ყველაფერი ერთ ანგარიშზე — ვიზიტის ბოლოს',
+    'auth.legal': 'გაგრძელებით ეთანხმები წესებსა და კონფიდენციალურობის პოლიტიკას.',
     'login.email.label': 'ელფოსტა',
     'login.password.label': 'პაროლი',
     'login.password.show': 'ჩვენება',
@@ -1319,6 +1324,11 @@ export const messages = {
 
     // --- us_mother_login: login form (AC-1) ---
     'login.title': 'Log in',
+    'login.subtitle': 'Sign in to book a visit and manage your child’s profile.',
+    'auth.imgAlt': 'A mother relaxing at Nanuna',
+    'auth.proof.1': 'Book your treatment and a Nanuna together',
+    'auth.proof.2': 'Everything on one tab, settled when you leave',
+    'auth.legal': 'By continuing you agree to our terms and privacy policy.',
     'login.email.label': 'Email',
     'login.password.label': 'Password',
     'login.password.show': 'Show',

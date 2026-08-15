@@ -35,3 +35,6 @@ export const BAR_IMAGE = "/hero.jpg";
  * to a public path to switch the band over to a real photo.
  */
 export const SHOP_IMAGE: string | null = null;
+
+/** Auth split-screen brand panel photo (Specs v2: "warm, one mother"). */
+export const AUTH_IMAGE = "/hero.jpg";

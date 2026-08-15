@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AuthShell } from "../../auth-shell";
 import { ResetForm } from "./reset-form";
 
 /**
@@ -11,17 +11,8 @@ import { ResetForm } from "./reset-form";
 export default function ResetPage({ params }: { params: { token: string } }) {
   const tokenHash = decodeURIComponent(params.token ?? "");
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "0 auto",
-        padding: "var(--space-64) var(--space-24)",
-      }}
-    >
-      <p style={{ marginBottom: "var(--space-16)" }}>
-        <Link href="/">← Nanuna</Link>
-      </p>
+    <AuthShell>
       <ResetForm tokenHash={tokenHash} />
-    </main>
+    </AuthShell>
   );
 }
