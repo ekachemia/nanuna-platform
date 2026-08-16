@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { IdentityModule } from '../identity/identity.module.js';
 import { NotificationsController } from './notifications.controller.js';
 import { NotificationsService } from './notifications.service.js';
 import { ReceiptService } from './receipt.service.js';
@@ -34,6 +35,9 @@ import { ReminderWorker } from './reminder.worker.js';
  * against its own token; the imports are aliased here to keep them distinct.
  */
 @Module({
+  // IdentityModule exports the authz spine (JwtAuthGuard/RolesGuard) used to
+  // restrict GET /v1/notifications/:id to staff.
+  imports: [IdentityModule],
   controllers: [NotificationsController],
   providers: [
     NotificationsService,
