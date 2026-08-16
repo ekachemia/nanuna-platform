@@ -9,8 +9,10 @@ import {
   ParseUUIDPipe,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { NotificationsService } from './notifications.service.js';
+import { JwtAuthGuard, Roles, RolesGuard } from '../identity/auth/index.js';
 import {
   AuthEmailWebhookPayload,
   type GetNotificationResponse,
@@ -90,8 +92,17 @@ export class NotificationsController {
     return this.notifications.recordAuthEmail(parsed);
   }
 
-  /** GET /v1/notifications/:id — internal send-record inspection (support). 200 OK. */
+  /**
+   * GET /v1/notifications/:id — internal send-record inspection (support). 200 OK.
+   *
+   * STAFF ONLY. The record carries the recipient's email address and mother_id,
+   * so it must not be readable by an anonymous caller who happens to hold an id.
+   * Guarded per-method rather than per-controller: the webhook above authenticates
+   * by HMAC signature, not by session, and must stay open to Supabase.
+   */
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('reception_admin', 'admin')
   @HttpCode(HttpStatus.OK)
   getById(@Param('id', ParseUUIDPipe) id: string): Promise<GetNotificationResponse> {
     return this.notifications.getById(id);
