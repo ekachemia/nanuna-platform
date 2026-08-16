@@ -30,7 +30,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
       {/* ticker — same strip as the landing, per the spec */}
       <div className="ticker">
         <div className="ticker-track">
-          <span>{t(locale, "landing.ticker.1")}</span>
+          <span>{t(locale, "landing.ticker.a")}</span>
+          <span>{t(locale, "landing.ticker.b")}</span>
+          <span>{t(locale, "landing.ticker.c")}</span>
+          <span>{t(locale, "landing.ticker.d")}</span>
+          <span>{t(locale, "landing.ticker.e")}</span>
         </div>
       </div>
 

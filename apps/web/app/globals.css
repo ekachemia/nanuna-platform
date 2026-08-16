@@ -621,10 +621,14 @@ img {
 }
 .landing .ticker-track {
   display: flex;
-  gap: 30px;
-  justify-content: center;
+  gap: 16px;
+  /* Spread evenly across the bar rather than clustering in the middle. */
+  justify-content: space-between;
   align-items: center;
   white-space: nowrap;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 22px;
 }
 .landing .ticker-sep {
   color: var(--peach);
@@ -988,18 +992,24 @@ img {
   transform: rotate(0.9deg);
 }
 
-/* ---------- the form panel is the surface: strip the card chrome ---------- */
+/* ---------- the form sits in its own card, like the landing's sections ------ */
 .auth .card {
-  background: transparent;
-  box-shadow: none;
+  background: var(--surface);
   border: none;
-  padding: 0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 26px 24px 28px;
+}
+@media (min-width: 760px) {
+  .auth .card {
+    padding: 30px 30px 32px;
+  }
 }
 
 /* ---------- heading + wave + subhead ---------- */
 .auth h1 {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(20px, 2vw, 26px);
   font-weight: 700;
   line-height: 1.1;
   color: var(--ink);
@@ -1009,24 +1019,24 @@ img {
 .auth h1::after {
   content: "";
   display: block;
-  width: 132px;
+  width: 108px;
   max-width: 100%;
-  height: 12px;
-  margin-top: 10px;
+  height: 10px;
+  margin-top: 8px;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='16' viewBox='0 0 200 16' fill='none' preserveAspectRatio='none'><path d='M2 9 Q14 2 26 9 T50 9 T74 9 T98 9 T122 9 T146 9 T170 9 T196 9' stroke='%230E8C8B' stroke-width='3.2' stroke-linecap='round' fill='none'/></svg>");
 }
 .auth .auth-subhead {
   margin: 8px 0 0;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--ink-soft);
 }
 
 /* ---------- fields ---------- */
 .auth .field {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .auth label {
   display: block;
@@ -1038,10 +1048,10 @@ img {
 }
 .auth input {
   width: 100%;
-  height: 52px;
-  margin-top: 6px;
-  padding: 0 16px;
-  border-radius: 14px;
+  height: 46px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1.5px solid var(--line);
   font-family: var(--font-body);
@@ -1073,8 +1083,8 @@ img {
 /* ---------- buttons ---------- */
 .auth .btn-primary {
   width: 100%;
-  margin-top: 16px;
-  padding: 13px 24px;
+  margin-top: 14px;
+  padding: 12px 24px;
   border-radius: 999px;
   border: none;
   font-family: var(--font-display);
@@ -1114,8 +1124,8 @@ img {
   align-items: stretch;
 }
 .auth .field > div .btn-secondary {
-  height: 52px;
-  margin-top: 6px;
+  height: 46px;
+  margin-top: 4px;
   /* Fixed width so swapping the label Show <-> Hide cannot resize the input
      beside it — the field visibly jittered on every toggle without this. */
   min-width: 92px;
@@ -1909,4 +1919,39 @@ img {
   font-size: 13px;
   line-height: 1.6;
   color: var(--color-muted);
+}
+
+/* ---------- service-card badge (illustration or drawn icon) ---------- */
+/* One badge size and shape across the row. The illustrations are transparent
+   PNGs, so the tint shows through; `contain` with padding keeps the whole
+   drawing visible instead of cropping it to the circle. */
+.landing .svc-badge {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.landing .svc-badge img {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Sign out: a quiet action, never competing with Book. */
+.mapp .mapp-signout {
+  white-space: nowrap;
+}
+.mapp .mapp-side-foot .mapp-side-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
 }

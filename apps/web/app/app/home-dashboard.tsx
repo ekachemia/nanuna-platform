@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "../../lib/i18n/locale-context";
 import { LanguageSwitcher } from "../../components/language-switcher";
+import { SignOutButton } from "./sign-out-button";
 import { AuthzRedirect, type AuthzFetchDeps } from "../../lib/auth/authz-fetch";
 import { formatGel } from "../../lib/billing/visits";
 import {
@@ -375,6 +376,9 @@ export function HomeDashboard({ locale }: { locale: string }) {
         </div>
         <div className="mapp-top-actions">
           <LanguageSwitcher />
+          {/* Also in the sidebar on desktop; here so it is reachable on a phone,
+              where the sidebar is replaced by the bottom tabs. */}
+          <SignOutButton className="mapp-link mapp-signout" />
           <Link href="/app/book" className="mapp-btn">
             {t("mhome.book")} <IconArrow size={16} />
           </Link>

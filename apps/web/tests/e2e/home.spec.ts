@@ -23,7 +23,6 @@ test("landing page renders every layout-spec band", async ({ page }) => {
     /Time that belongs to you/, // salon
     /Coffee with a view/, // rooftop café
     /Small things to take home/, // shop
-    /single tab/, // one tab
   ]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }

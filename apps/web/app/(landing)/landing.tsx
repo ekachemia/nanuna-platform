@@ -96,10 +96,15 @@ function LandingNav() {
         borderBottom: "1px solid var(--line)",
       }}
     >
-      {/* ticker strip — one line above the nav; marquees below 760px */}
+      {/* ticker strip — the four pillars plus the tagline, spread evenly across
+          the full width rather than clustered in the middle. */}
       <div className="ticker">
         <div className="ticker-track">
-          <span>{mtav(t("landing.ticker.1"))}</span>
+          <span>{mtav(t("landing.ticker.a"))}</span>
+          <span>{mtav(t("landing.ticker.b"))}</span>
+          <span>{mtav(t("landing.ticker.c"))}</span>
+          <span>{mtav(t("landing.ticker.d"))}</span>
+          <span>{mtav(t("landing.ticker.e"))}</span>
         </div>
       </div>
 
@@ -322,32 +327,41 @@ function BlobPhoto({
 export function Landing() {
   const t = useT();
 
-  // The four things under one roof. No prices here or anywhere on the page.
+  // The four things under one roof, each with its own illustration from
+  // context/icons. No prices here or anywhere on the page.
   const services = [
     {
+      art: "/icons/hair.png",
       icon: IconScissors,
       color: "var(--green)",
+      tint: "var(--green-soft)",
       label: t("landing.svc.salon"),
       blurb: t("landing.svc.salon.b"),
       tilt: "tilt-a",
     },
     {
+      art: "/icons/cafe.png",
       icon: IconCup,
       color: "var(--coral)",
+      tint: "var(--coral-soft)",
       label: t("landing.svc.cafe"),
       blurb: t("landing.svc.cafe.b"),
       tilt: "tilt-b",
     },
     {
+      art: "/icons/shop.png",
       icon: IconSparkle,
       color: "var(--mauve)",
+      tint: "var(--peach)",
       label: t("landing.svc.shop"),
       blurb: t("landing.svc.shop.b"),
       tilt: "tilt-a",
     },
     {
+      art: "/icons/children.png",
       icon: IconBaby,
       color: "var(--gold)",
+      tint: "var(--peach-soft)",
       label: t("landing.svc.kids"),
       blurb: t("landing.svc.kids.b"),
       tilt: "tilt-b",
@@ -436,12 +450,6 @@ export function Landing() {
       material: t("landing.shop.p3.m"),
       tint: "var(--coral-soft)",
     },
-  ];
-
-  const steps = [
-    { title: t("landing.tab.s1.t"), body: t("landing.tab.s1.b"), color: "var(--green)" },
-    { title: t("landing.tab.s2.t"), body: t("landing.tab.s2.b"), color: "var(--coral)" },
-    { title: t("landing.tab.s3.t"), body: t("landing.tab.s3.b"), color: "var(--mauve)" },
   ];
 
   const footerCols = [
@@ -544,7 +552,9 @@ export function Landing() {
             center
             size="clamp(22px, 2.8vw, 34px)"
           />
-          <div className="svc-grid" style={{ marginTop: 30 }}>
+          {/* Same behaviour as the shop row: four across on desktop, a horizontal
+              snap-scroll on a phone. */}
+          <div className="svc-grid scroll-x" style={{ marginTop: 30 }}>
             {services.map((s) => {
               const I = s.icon;
               return (
@@ -554,18 +564,15 @@ export function Landing() {
                   style={{ padding: "26px 22px", textAlign: "center" }}
                 >
                   <div
-                    style={{
-                      width: 60,
-                      height: 60,
-                      borderRadius: "50%",
-                      background: s.color,
-                      color: "#fff",
-                      display: "grid",
-                      placeItems: "center",
-                      margin: "0 auto 16px",
-                    }}
+                    className="svc-badge"
+                    style={{ background: s.art ? s.tint : s.color }}
                   >
-                    <I size={28} />
+                    {s.art ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.art} alt="" width={84} height={84} />
+                    ) : (
+                      <I size={28} />
+                    )}
                   </div>
                   <div
                     className="f-display"
@@ -874,69 +881,6 @@ export function Landing() {
           </div>
         </section>
 
-        {/* ---------------- one tab ---------------- */}
-        <section className="band band-warm">
-          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-            <div style={{ maxWidth: 720, margin: "0 auto" }}>
-              <SectionHead
-                eyebrow={t("landing.tab.eyebrow")}
-                title={t("landing.tab.title")}
-                wave="var(--coral)"
-                center
-                size="clamp(22px, 2.8vw, 34px)"
-              />
-              <p
-                style={{
-                  marginTop: 16,
-                  fontSize: 15.5,
-                  lineHeight: 1.7,
-                  color: "var(--ink-soft)",
-                  textAlign: "center",
-                }}
-              >
-                {t("landing.tab.body")}
-              </p>
-            </div>
-
-            <div className="steps-grid" style={{ marginTop: 30 }}>
-              {steps.map((s, i) => (
-                <div key={s.title} className="card" style={{ padding: 24 }}>
-                  <div
-                    className="f-display"
-                    aria-hidden="true"
-                    style={{
-                      width: 52,
-                      height: 52,
-                      borderRadius: "50%",
-                      background: s.color,
-                      color: "#fff",
-                      display: "grid",
-                      placeItems: "center",
-                      fontSize: 19,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {i + 1}
-                  </div>
-                  <div
-                    className="f-display"
-                    style={{
-                      marginTop: 14,
-                      fontSize: 16,
-                      fontWeight: 700,
-                      color: "var(--green-deep)",
-                    }}
-                  >
-                    {s.title}
-                  </div>
-                  <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.7, color: "var(--ink-soft)" }}>
-                    {s.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* ---------------- testimonials + visit us ---------------- */}
         <section id="contact" className="sect" style={{ paddingTop: 60 }}>
