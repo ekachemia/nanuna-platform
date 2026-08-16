@@ -1874,3 +1874,39 @@ img {
 .mapp .mapp-past .mapp-total-amount {
   font-size: 16px;
 }
+
+/* ---------------------------------------------------------------------------
+   Pending spinner (components/pending.tsx)
+   Global, not scoped: used by the auth forms and available to any screen that
+   waits on the API. Sized by the caller.
+   --------------------------------------------------------------------------- */
+.spinner {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: nanuna-spin 0.7s linear infinite;
+  vertical-align: -2px;
+}
+@keyframes nanuna-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Stop the rotation but keep a visible "working" marker rather than nothing. */
+  .spinner {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.55;
+  }
+}
+
+/* The delayed "this can take a moment" line under a slow submit. */
+.pending-hint {
+  margin: var(--space-12) 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}

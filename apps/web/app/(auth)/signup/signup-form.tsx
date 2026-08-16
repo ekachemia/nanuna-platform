@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { type MessageKey } from "../../../lib/i18n";
 import { useT } from "../../../lib/i18n/locale-context";
+import { Spinner, useSlowPending } from "../../../components/pending";
 import {
   apiBase,
   resendVerification,
@@ -42,6 +43,8 @@ export function SignupForm() {
   const [errors, setErrors] = useState<SignupFieldErrors>({});
   const [serverError, setServerError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // The API sleeps when idle; a long wait needs an explanation, not silence.
+  const slow = useSlowPending(submitting);
 
   const ids = {
     email: useId(),
@@ -148,8 +151,15 @@ export function SignupForm() {
           disabled={submitting}
           aria-busy={submitting}
         >
+          {submitting && <Spinner />}
           {submitting ? t("signup.submitting") : t("signup.submit")}
         </button>
+        {/* Only after a few seconds — a fast signup never shows this. */}
+        {slow && (
+          <p className="pending-hint" role="status">
+            {t("auth.slowHint")}
+          </p>
+        )}
       </form>
 
       <p style={{ marginTop: "var(--space-24)", marginBottom: 0 }}>
