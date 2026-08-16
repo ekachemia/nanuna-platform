@@ -14,6 +14,7 @@ import {
 import { resendVerification } from "../../../lib/identity/signup";
 import { RETURN_TO_PARAM, sanitizeReturnTo } from "../../../lib/auth/return-to";
 import { createClient } from "../../../lib/supabase/client";
+import { Spinner, useSlowPending } from "../../../components/pending";
 
 /**
  * Mother login form (us_mother_login, Flat Screens: Login form + the three
@@ -53,6 +54,8 @@ export function LoginForm() {
   const [notice, setNotice] = useState<Notice>({ kind: "none" });
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // The API sleeps when idle; a long wait needs an explanation, not silence.
+  const slow = useSlowPending(submitting);
   const noticeRef = useRef<HTMLDivElement>(null);
 
   const ids = { email: useId(), password: useId() };
@@ -193,8 +196,16 @@ export function LoginForm() {
           disabled={submitting || locked}
           aria-busy={submitting}
         >
+          {submitting && <Spinner />}
           {submitting ? t("login.submitting") : t("login.submit")}
         </button>
+        {/* Only after a few seconds — a fast sign-in never shows this, so the
+            message keeps its meaning when it does appear. */}
+        {slow && (
+          <p className="pending-hint" role="status">
+            {t("auth.slowHint")}
+          </p>
+        )}
       </form>
 
       <p style={{ marginTop: "var(--space-24)", marginBottom: 0 }}>
