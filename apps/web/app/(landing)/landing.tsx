@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "../../lib/i18n/locale-context";
 import {
@@ -10,7 +10,7 @@ import {
   BAR_IMAGE,
   SHOP_IMAGE,
 } from "../../lib/home-images";
-import { Sticker, Wave, Sparkle, Confetti, mtav } from "./landing-ui";
+import { Sticker, Wave, Squiggle, Sparkle, Confetti, mtav } from "./landing-ui";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
   IconArrow,
@@ -100,11 +100,21 @@ function LandingNav() {
           the full width rather than clustered in the middle. */}
       <div className="ticker">
         <div className="ticker-track">
-          <span>{mtav(t("landing.ticker.a"))}</span>
-          <span>{mtav(t("landing.ticker.b"))}</span>
-          <span>{mtav(t("landing.ticker.c"))}</span>
-          <span>{mtav(t("landing.ticker.d"))}</span>
-          <span>{mtav(t("landing.ticker.e"))}</span>
+          {(
+            [
+              "landing.ticker.a",
+              "landing.ticker.b",
+              "landing.ticker.c",
+              "landing.ticker.d",
+              "landing.ticker.e",
+            ] as const
+          ).map((key, i) => (
+            <Fragment key={key}>
+              {/* The hero's wave rule, repeated between the items. */}
+              {i > 0 && <Squiggle w={40} color="var(--peach)" />}
+              <span>{mtav(t(key))}</span>
+            </Fragment>
+          ))}
         </div>
       </div>
 
