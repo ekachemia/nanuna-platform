@@ -565,7 +565,11 @@ export function Landing() {
                 >
                   <div
                     className="svc-badge"
-                    style={{ background: s.art ? s.tint : s.color }}
+                    style={
+                      s.art
+                        ? ({ ["--badge-rim" as string]: s.tint } as React.CSSProperties)
+                        : { background: s.color, borderColor: s.color }
+                    }
                   >
                     {s.art ? (
                       // eslint-disable-next-line @next/next/no-img-element
