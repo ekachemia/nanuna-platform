@@ -247,10 +247,32 @@ export class LineItemsService {
   }
 
   /**
-   * List the line items on a visit (the tab). Operator read path; the mother's
-   * own-tab read is served by RLS (mother_id = auth.uid(), migration 0014).
+   * List the line items on a visit (the tab).
+   *
+   * OWNERSHIP IS CHECKED HERE, not by RLS. The previous note claimed the
+   * mother's own-tab read was "served by RLS (mother_id = auth.uid())", but the
+   * API connects with the service-role DATABASE_URL and never sets a per-request
+   * JWT, so RLS does not apply on this path — it guards a browser talking to
+   * Supabase directly, not queries made by this service. The read was therefore
+   * scoped only by the visit id in the URL, and any signed-in mother holding
+   * another visit's id could read that whole tab.
+   *
+   * Operators (reception_admin/admin) legitimately read across mothers. A mother
+   * may read ONLY her own visit; anything else is a 404 with no disclosure, so
+   * the response never confirms that someone else's visit exists (the same
+   * not-found-rather-than-forbidden pattern used for child profiles, EDGE-1).
    */
-  async listForVisit(visitId: string): Promise<LineItemDto[]> {
+  async listForVisit(visitId: string, principal: Principal): Promise<LineItemDto[]> {
+    if (principal.role === 'mother') {
+      const [visit] = await this.db
+        .select({ motherId: visits.motherId })
+        .from(visits)
+        .where(eq(visits.id, visitId));
+      // Session-derived owner, never a client value (§3).
+      if (!visit || visit.motherId !== principal.motherId) {
+        throw new NotFoundException({ status: 'visit_not_found' });
+      }
+    }
     const rows = await this.db
       .select()
       .from(lineItems)

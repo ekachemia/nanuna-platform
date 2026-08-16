@@ -33,7 +33,9 @@ import { PostChargeRequest, type LineItemDto } from './dto/line-item.dto.js';
  * the authenticated operator (principal.userId), never a client-supplied id (§3).
  *
  * GET /v1/billing/visits/:id/line-items serves the tab. Operators read across
- * mothers; a mother's own-tab read is additionally backed by RLS (0014).
+ * mothers; a mother's own-tab read is scoped to her session principal in the
+ * service. RLS (0014) is a backstop for direct-to-Supabase access from a
+ * browser, NOT for this path — the API queries as the service role.
  *
  * Event-driven service/childcare charges (AC-2/AC-3) arrive via the in-process
  * event seam into LineItemsService, not this HTTP surface (D-2).
@@ -60,13 +62,18 @@ export class LineItemsController {
 
   /**
    * List the line items on a visit (the tab). Operators (reception_admin/admin)
-   * read across mothers; a mother reading her OWN tab is served by the RLS policy
-   * on line_items (mother_id = auth.uid(), migration 0014).
+   * read across mothers; a mother may read only her OWN visit — the service
+   * checks that against the session principal, because RLS does NOT apply to
+   * queries this API makes (it connects as the service role). See
+   * LineItemsService.listForVisit.
    */
   @Get()
   @Roles('reception_admin', 'admin', 'mother')
   @HttpCode(HttpStatus.OK)
-  list(@Param('id', new ParseUUIDPipe()) visitId: string): Promise<LineItemDto[]> {
-    return this.lineItems.listForVisit(visitId);
+  list(
+    @Param('id', new ParseUUIDPipe()) visitId: string,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<LineItemDto[]> {
+    return this.lineItems.listForVisit(visitId, principal);
   }
 }
