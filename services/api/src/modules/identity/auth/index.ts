@@ -8,7 +8,15 @@ export type { AppRole, Principal, AuthedRequest } from './principal.js';
 export { JwtVerifier } from './jwt-verifier.js';
 export { JwtAuthGuard } from './jwt-auth.guard.js';
 export { RolesGuard, AdminGuard } from './roles.guard.js';
-export { Roles, AdminOnly, CurrentPrincipal, ROLES_KEY, ADMIN_ONLY_KEY } from './decorators.js';
+export {
+  Roles,
+  AnyRole,
+  AdminOnly,
+  CurrentPrincipal,
+  ROLES_KEY,
+  ANY_ROLE_KEY,
+  ADMIN_ONLY_KEY,
+} from './decorators.js';
 export {
   TenantScopeService,
   type TenantFilter,

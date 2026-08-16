@@ -114,10 +114,16 @@ describe('RolesGuard — role gating (AC-3/AC-4, EDGE-2)', () => {
     expect(() => guard.canActivate(rolesCtx(p, ['mother']))).toThrow(ForbiddenAuthzException);
   });
 
-  it('routes with no @Roles metadata are allowed (gating is opt-in)', async () => {
+  it('routes with no @Roles metadata are DENIED (gating is fail-closed)', async () => {
+    // Was: "allowed (gating is opt-in)". Role gating used to be opt-in, so a new
+    // controller that forgot @Roles was open to every signed-in user. It now
+    // denies, and a genuinely role-agnostic route must say so with @AnyRole().
+    // The full behaviour is covered without a live token in roles-fail-closed.test.ts.
     const guard = new RolesGuard(reflector);
     const p = await resolve(mother.accessToken);
-    expect(guard.canActivate(makeContext({ headers: {}, principal: p }))).toBe(true);
+    expect(() => guard.canActivate(makeContext({ headers: {}, principal: p }))).toThrow(
+      ForbiddenAuthzException,
+    );
   });
 });
 
