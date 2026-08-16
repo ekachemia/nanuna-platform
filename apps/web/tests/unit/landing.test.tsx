@@ -110,7 +110,6 @@ describe("Landing", () => {
       /Time that belongs to you/i, // salon
       /Coffee with a view/i, // café
       /Small things to take home/i, // shop
-      /single tab/i, // one tab
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
     }

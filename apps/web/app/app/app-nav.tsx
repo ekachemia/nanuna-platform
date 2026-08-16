@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "../../lib/i18n/locale-context";
+import { SignOutButton } from "./sign-out-button";
 import {
   IconBaby,
   IconBell,
@@ -75,10 +76,7 @@ export function AppSidebar() {
       </ul>
 
       <div className="mapp-side-foot">
-        <Link href="/app/tab" className="mapp-side-item">
-          <IconCup size={20} />
-          <span>{t("mhome.nav.account")}</span>
-        </Link>
+        <SignOutButton />
       </div>
     </nav>
   );
