@@ -1922,9 +1922,11 @@ img {
 }
 
 /* ---------- service-card badge (illustration or drawn icon) ---------- */
-/* One badge size and shape across the row. The illustrations are transparent
-   PNGs, so the tint shows through; `contain` with padding keeps the whole
-   drawing visible instead of cropping it to the circle. */
+/* One badge size and shape across the row.
+   The illustrations carry a WHITE background rather than a transparent one, so
+   the disc is white too and the drawing sits on it seamlessly. The colour that
+   used to fill the disc moves to the rim, which keeps each card's tint without
+   a white square showing through. */
 .landing .svc-badge {
   width: 84px;
   height: 84px;
@@ -1934,6 +1936,9 @@ img {
   display: grid;
   place-items: center;
   color: #fff;
+  background: var(--surface);
+  border: 3px solid var(--badge-rim, var(--line));
+  box-sizing: border-box;
 }
 .landing .svc-badge img {
   width: 100%;
