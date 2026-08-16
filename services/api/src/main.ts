@@ -2,6 +2,11 @@ import 'reflect-metadata';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import {
+  DEFAULT_PREVIEW_SUFFIX,
+  isAllowedOrigin,
+  parseAllowedOrigins,
+} from './cors-origin.js';
 
 async function bootstrap(): Promise<void> {
   // rawBody: true captures the exact request bytes so the notifications
@@ -18,22 +23,13 @@ async function bootstrap(): Promise<void> {
   );
 
   // CORS — the web app (nanuna.ge) is a different origin from the API. Allow the
-  // production site, its www + Vercel preview deployments, and local dev.
+  // production site, its www, THIS project's Vercel previews, and local dev.
   // Override/extend via CORS_ORIGINS (comma-separated) without a redeploy of code.
-  const allowedOrigins = (
-    process.env.CORS_ORIGINS ??
-    'https://nanuna.ge,https://www.nanuna.ge,http://localhost:3000'
-  )
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  // The decision itself lives in cors-origin.ts so it can be unit-tested.
+  const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGINS);
+  const previewSuffix = process.env.VERCEL_PREVIEW_SUFFIX ?? DEFAULT_PREVIEW_SUFFIX;
   app.enableCors({
-    origin: (origin, cb) => {
-      // No Origin header = same-origin / curl / server-to-server → allow.
-      if (!origin) return cb(null, true);
-      const ok = allowedOrigins.includes(origin) || origin.endsWith('.vercel.app');
-      cb(null, ok);
-    },
+    origin: (origin, cb) => cb(null, isAllowedOrigin(origin, allowedOrigins, previewSuffix)),
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
