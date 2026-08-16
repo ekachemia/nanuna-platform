@@ -1,9 +1,10 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { AUTH_IMAGE } from "../../lib/home-images";
 import { getLocale } from "../../lib/i18n/server";
 import { t } from "../../lib/i18n";
 import { LanguageSwitcher } from "../../components/language-switcher";
+import { Squiggle } from "../(landing)/landing-ui";
 
 /**
  * Auth shell — built to `Nanuna Specs v2.dc.html` (AUTH · SLOTS).
@@ -30,11 +31,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
       {/* ticker — same strip as the landing, per the spec */}
       <div className="ticker">
         <div className="ticker-track">
-          <span>{t(locale, "landing.ticker.a")}</span>
-          <span>{t(locale, "landing.ticker.b")}</span>
-          <span>{t(locale, "landing.ticker.c")}</span>
-          <span>{t(locale, "landing.ticker.d")}</span>
-          <span>{t(locale, "landing.ticker.e")}</span>
+          {(["a", "b", "c", "d", "e"] as const).map((k, i) => (
+            <Fragment key={k}>
+              {i > 0 && <Squiggle w={40} color="var(--peach)" />}
+              <span>{t(locale, `landing.ticker.${k}` as const)}</span>
+            </Fragment>
+          ))}
         </div>
       </div>
 
