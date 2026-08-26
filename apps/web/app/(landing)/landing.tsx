@@ -11,7 +11,6 @@ import {
   SHOP_IMAGE,
 } from "../../lib/home-images";
 import { Sticker, Wave, Squiggle, Sparkle, Confetti, mtav } from "./landing-ui";
-import { ArtHandmade, ArtCandles, ArtHome } from "./landing-shop-art";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
   IconArrow,
@@ -503,27 +502,28 @@ export function Landing() {
     { quote: t("landing.tst.2.q"), name: t("landing.tst.2.n"), provisional: true },
   ];
 
-  // Each card carries category artwork rather than a product photo: the shop
-  // stocks one-off pieces, so a photograph of "a candle" would show something
-  // that may not be there. See landing-shop-art.tsx.
+  // Client-supplied category illustrations, in the order they were given.
+  // They stand in for product photography on purpose: the shop stocks one-off
+  // pieces, so a photograph of "a candle" would show something that may not be
+  // in stock. Backgrounds are already knocked out, so each sits on its tint.
   const products = [
     {
       name: t("landing.shop.p1.n"),
       material: t("landing.shop.p1.m"),
       tint: "var(--peach)",
-      Art: ArtHandmade,
+      art: "/shop/handmade.png",
     },
     {
       name: t("landing.shop.p2.n"),
       material: t("landing.shop.p2.m"),
       tint: "var(--green-soft)",
-      Art: ArtCandles,
+      art: "/shop/candles.png",
     },
     {
       name: t("landing.shop.p3.n"),
       material: t("landing.shop.p3.m"),
       tint: "var(--coral-soft)",
-      Art: ArtHome,
+      art: "/shop/home.png",
     },
   ];
 
@@ -945,15 +945,32 @@ export function Landing() {
                 >
                   {products.map((p) => (
                     <div key={p.name} className="card" style={{ overflow: "hidden" }}>
+                      {/* Square media area — the illustrations are drawn to a
+                          roughly square frame, so a wide band left them
+                          floating with air down both sides.
+                          The image is positioned absolutely: as a normal child
+                          its own aspect ratio wins and a portrait illustration
+                          stretches the box, so the three cards stop matching. */}
                       <div
                         aria-hidden="true"
                         style={{
-                          height: 150,
+                          position: "relative",
+                          aspectRatio: "1 / 1",
                           background: p.tint,
-                          padding: "16px 20px",
                         }}
                       >
-                        <p.Art />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.art}
+                          alt=""
+                          style={{
+                            position: "absolute",
+                            inset: 18,
+                            width: "calc(100% - 36px)",
+                            height: "calc(100% - 36px)",
+                            objectFit: "contain",
+                          }}
+                        />
                       </div>
                       <div style={{ padding: 16 }}>
                         <div
