@@ -56,7 +56,7 @@ describe("Landing", () => {
   it("renders the hero heading (Georgian) when locale is ka", () => {
     renderLanding("ka");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
-      "სილამაზის სალონი დედებისთვის",
+      "სივრცე დედებისთვის",
     );
   });
 
@@ -65,7 +65,7 @@ describe("Landing", () => {
     // Georgian first
     expect(
       screen.getByRole("heading", { level: 1 }).textContent,
-    ).toContain("სილამაზის");
+    ).toContain("სივრცე");
     // Switch to English via the nav's own language control
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(document.cookie).toContain("nanuna_locale=en");
@@ -107,12 +107,32 @@ describe("Landing", () => {
   it("renders each layout-spec band's heading", () => {
     renderLanding("en");
     for (const heading of [
-      /Time that belongs to you/i, // salon
-      /Coffee with a view/i, // café
-      /Small things to take home/i, // shop
+      /Book your preferred service/i, // salon
+      /Enjoy panoramic views of the city/i, // café
+      /Little things worth holding on to/i, // shop
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
     }
+  });
+
+  it("shows the café menu as three sections side by side", () => {
+    renderLanding("en");
+    for (const name of [/Grown-Ups’ Menu/, /Kids’ Menu/, /Sweet Corner/]) {
+      expect(screen.getByRole("heading", { level: 3, name })).toBeTruthy();
+    }
+    // Each menu names real dishes with a description, not placeholder rows.
+    expect(screen.getByText("Avocado & Salmon Toast")).toBeTruthy();
+    expect(screen.getByText("Kido-Cheese-Pasta")).toBeTruthy();
+    expect(screen.getByText("Carrot Cheesecake — No Sugar")).toBeTruthy();
+    // The allergen promise sits on the children's card — the one menu the
+    // child profile actually filters.
+    expect(document.body.textContent).toMatch(/Allergens are filtered/i);
+  });
+
+  it("lists treatments without a duration (removed at the client's request)", () => {
+    renderLanding("en");
+    expect(screen.getByText("Cut & style")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/\b\d+\s*min\b/i);
   });
 
   it("does not quote a childcare hourly rate (still an unmodelled placeholder)", () => {
@@ -142,7 +162,7 @@ describe("Landing", () => {
 
   it("names the four things under one roof", () => {
     renderLanding("en");
-    for (const label of ["Salon", "Rooftop café", "Shop", "Children’s zone"]) {
+    for (const label of ["Salon", "Terrace Café", "Shop", "Kids’ Space"]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
   });
