@@ -109,7 +109,7 @@ describe("Landing", () => {
     for (const heading of [
       /Book your preferred service/i, // salon
       /Enjoy panoramic views of the city/i, // café
-      /Little things worth holding on to/i, // shop
+      /Special items you’ll fall in love with/i, // shop
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
     }

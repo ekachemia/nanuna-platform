@@ -11,6 +11,7 @@ import {
   SHOP_IMAGE,
 } from "../../lib/home-images";
 import { Sticker, Wave, Squiggle, Sparkle, Confetti, mtav } from "./landing-ui";
+import { ArtHandmade, ArtCandles, ArtHome } from "./landing-shop-art";
 import { LandingLangSwitch } from "./landing-lang-switch";
 import {
   IconArrow,
@@ -303,6 +304,10 @@ function BlobPhoto({
   tint = "var(--peach-soft)",
   alt2 = false,
   height,
+  // The blob is a wide ellipse and the image is object-fit: cover, so a photo
+  // whose subject sits off-centre gets cropped through the face. `focus` moves
+  // the crop window — same syntax as object-position.
+  focus,
   children,
 }: {
   src?: string | null;
@@ -310,6 +315,7 @@ function BlobPhoto({
   tint?: string;
   alt2?: boolean;
   height: number | string;
+  focus?: string;
   children?: ReactNode;
 }) {
   return (
@@ -320,6 +326,7 @@ function BlobPhoto({
           src={src}
           alt={alt}
           className={alt2 ? "blob-img blob-img-alt" : "blob-img"}
+          style={focus ? { objectPosition: focus } : undefined}
         />
       ) : (
         <div
@@ -496,21 +503,27 @@ export function Landing() {
     { quote: t("landing.tst.2.q"), name: t("landing.tst.2.n"), provisional: true },
   ];
 
+  // Each card carries category artwork rather than a product photo: the shop
+  // stocks one-off pieces, so a photograph of "a candle" would show something
+  // that may not be there. See landing-shop-art.tsx.
   const products = [
     {
       name: t("landing.shop.p1.n"),
       material: t("landing.shop.p1.m"),
       tint: "var(--peach)",
+      Art: ArtHandmade,
     },
     {
       name: t("landing.shop.p2.n"),
       material: t("landing.shop.p2.m"),
       tint: "var(--green-soft)",
+      Art: ArtCandles,
     },
     {
       name: t("landing.shop.p3.n"),
       material: t("landing.shop.p3.m"),
       tint: "var(--coral-soft)",
+      Art: ArtHome,
     },
   ];
 
@@ -815,7 +828,15 @@ export function Landing() {
               </p>
             </div>
 
-            <BlobPhoto src={BAR_IMAGE} alt={t("landing.bar.imgAlt")} height="min(300px, 60vw)" />
+            {/* Taller than the other bands' photos, and the crop is pulled up:
+                the subject sits high in this frame, so a short wide blob cuts
+                straight through her face. */}
+            <BlobPhoto
+              src={BAR_IMAGE}
+              alt={t("landing.bar.imgAlt")}
+              height="min(400px, 68vw)"
+              focus="center 32%"
+            />
           </div>
 
           {/* The three menus, side by side on a wide screen and stacked on a
@@ -926,8 +947,14 @@ export function Landing() {
                     <div key={p.name} className="card" style={{ overflow: "hidden" }}>
                       <div
                         aria-hidden="true"
-                        style={{ height: 130, background: p.tint }}
-                      />
+                        style={{
+                          height: 150,
+                          background: p.tint,
+                          padding: "16px 20px",
+                        }}
+                      >
+                        <p.Art />
+                      </div>
                       <div style={{ padding: 16 }}>
                         <div
                           className="f-display"
