@@ -20,10 +20,15 @@ test("landing page renders every layout-spec band", async ({ page }) => {
 
   // One section heading per pillar band, in document order.
   for (const name of [
-    /Time that belongs to you/, // salon
-    /Coffee with a view/, // rooftop café
-    /Small things to take home/, // shop
+    /Book your preferred service/, // salon
+    /Enjoy panoramic views of the city/, // rooftop café
+    /Little things worth holding on to/, // shop
   ]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  }
+
+  // The café band carries three menus side by side.
+  for (const name of [/Grown-Ups’ Menu/, /Kids’ Menu/, /Sweet Corner/]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
 

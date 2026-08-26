@@ -380,29 +380,28 @@ export function Landing() {
 
   // Message keys are a literal union — every t() call below is spelled out
   // rather than built with a template literal, so a renamed key fails to compile.
+  // Durations were removed at the client's request — the treatment rows now
+  // carry name + description only, so the page states no duration it would
+  // then have to honour at booking time.
   const treatments = [
     {
       name: t("landing.salon.t1.n"),
       desc: t("landing.salon.t1.d"),
-      min: t("landing.salon.t1.min"),
       color: "var(--green)",
     },
     {
       name: t("landing.salon.t2.n"),
       desc: t("landing.salon.t2.d"),
-      min: t("landing.salon.t2.min"),
       color: "var(--coral)",
     },
     {
       name: t("landing.salon.t3.n"),
       desc: t("landing.salon.t3.d"),
-      min: t("landing.salon.t3.min"),
       color: "var(--mauve)",
     },
     {
       name: t("landing.salon.t4.n"),
       desc: t("landing.salon.t4.d"),
-      min: t("landing.salon.t4.min"),
       color: "var(--gold)",
     },
   ];
@@ -414,27 +413,80 @@ export function Landing() {
     t("landing.care.f4"),
   ];
 
-  const menuGroups = [
+  // The café menu, as three cards side by side: grown-ups, kids, sweets.
+  // Still no prices — same rule as the treatment list and the shop cards.
+  const menus = [
     {
-      label: t("landing.bar.g1"),
-      rows: [
-        { name: t("landing.bar.i1") },
-        { name: t("landing.bar.i2") },
-        { name: t("landing.bar.i3") },
+      key: "adults",
+      title: t("landing.menu.adults.title"),
+      groups: [
+        {
+          label: null,
+          rows: [
+            { n: t("landing.menu.a1.n"), d: t("landing.menu.a1.d") },
+            { n: t("landing.menu.a2.n"), d: t("landing.menu.a2.d") },
+            { n: t("landing.menu.a3.n"), d: t("landing.menu.a3.d") },
+            { n: t("landing.menu.a4.n"), d: t("landing.menu.a4.d") },
+            { n: t("landing.menu.a5.n"), d: t("landing.menu.a5.d") },
+            { n: t("landing.menu.a6.n"), d: t("landing.menu.a6.d") },
+            { n: t("landing.menu.a7.n"), d: t("landing.menu.a7.d") },
+            { n: t("landing.menu.a8.n"), d: t("landing.menu.a8.d") },
+          ],
+        },
+        {
+          label: t("landing.menu.adults.drinks"),
+          rows: [
+            { n: t("landing.menu.ad1.n"), d: t("landing.menu.ad1.d") },
+            { n: t("landing.menu.ad2.n"), d: t("landing.menu.ad2.d") },
+            { n: t("landing.menu.ad3.n"), d: t("landing.menu.ad3.d") },
+          ],
+        },
       ],
     },
     {
-      label: t("landing.bar.g2"),
-      rows: [
-        { name: t("landing.bar.i4") },
-        { name: t("landing.bar.i5") },
+      key: "kids",
+      title: t("landing.menu.kids.title"),
+      // The allergen promise belongs on the children's card: it is the one
+      // menu whose contents the child profile actually filters.
+      note: t("landing.bar.allergen"),
+      groups: [
+        {
+          label: null,
+          rows: [
+            { n: t("landing.menu.k1.n"), d: t("landing.menu.k1.d") },
+            { n: t("landing.menu.k2.n"), d: t("landing.menu.k2.d") },
+            { n: t("landing.menu.k3.n"), d: t("landing.menu.k3.d") },
+            { n: t("landing.menu.k4.n"), d: t("landing.menu.k4.d") },
+            { n: t("landing.menu.k5.n"), d: t("landing.menu.k5.d") },
+            { n: t("landing.menu.k6.n"), d: t("landing.menu.k6.d") },
+          ],
+        },
+        {
+          label: t("landing.menu.kids.drinks"),
+          rows: [
+            { n: t("landing.menu.kd1.n"), d: t("landing.menu.kd1.d") },
+            { n: t("landing.menu.kd2.n"), d: t("landing.menu.kd2.d") },
+            { n: t("landing.menu.kd3.n"), d: t("landing.menu.kd3.d") },
+            { n: t("landing.menu.kd4.n"), d: t("landing.menu.kd4.d") },
+          ],
+        },
       ],
     },
-  ];
-
-  const kidsRows = [
-    { name: t("landing.bar.k1") },
-    { name: t("landing.bar.k2") },
+    {
+      key: "sweets",
+      title: t("landing.menu.sweets.title"),
+      sub: t("landing.menu.sweets.sub"),
+      tinted: true,
+      groups: [
+        {
+          label: null,
+          rows: [
+            { n: t("landing.menu.s1.n"), d: t("landing.menu.s1.d") },
+            { n: t("landing.menu.s2.n"), d: t("landing.menu.s2.d") },
+          ],
+        },
+      ],
+    },
   ];
 
   // `provisional` suppresses the star rating: five stars above placeholder copy
@@ -670,9 +722,6 @@ export function Landing() {
                         {tr.desc}
                       </div>
                     </div>
-                    <div style={{ fontSize: 13, color: "var(--ink-soft)", whiteSpace: "nowrap" }}>
-                      {tr.min}
-                    </div>
                   </div>
                 ))}
               </div>
@@ -764,54 +813,68 @@ export function Landing() {
               >
                 {t("landing.bar.body")}
               </p>
-              <div style={{ marginTop: 22 }}>
-                <BlobPhoto src={BAR_IMAGE} alt={t("landing.bar.imgAlt")} height="min(280px, 60vw)" />
-              </div>
             </div>
 
-            <div className="card" style={{ padding: 28 }}>
-              <span className="f-display" style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)" }}>
-                {t("landing.bar.menu")}
-              </span>
+            <BlobPhoto src={BAR_IMAGE} alt={t("landing.bar.imgAlt")} height="min(300px, 60vw)" />
+          </div>
 
-              {menuGroups.map((group) => (
-                <div key={group.label} style={{ marginTop: 18 }}>
-                  <div className="h-eyebrow" style={{ fontSize: 12 }}>
-                    {mtav(group.label)}
-                  </div>
-                  <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 11 }}>
-                    {group.rows.map((row) => (
-                      <div key={row.name} className="menu-row">
-                        <span style={{ fontSize: 14, color: "var(--ink)" }}>{row.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
+          {/* The three menus, side by side on a wide screen and stacked on a
+              phone. Sweets is the short one, so it takes the narrow column. */}
+          <div className="h-eyebrow" style={{ marginTop: 44 }}>
+            {mtav(t("landing.bar.menu"))}
+          </div>
+          <div className="menu-grid" style={{ marginTop: 16 }}>
+            {menus.map((m) => (
               <div
-                style={{
-                  marginTop: 20,
-                  background: "var(--peach-soft)",
-                  borderRadius: "var(--r-sm)",
-                  padding: 18,
-                }}
+                key={m.key}
+                className="card menu-card"
+                style={m.tinted ? { background: "var(--peach-soft)" } : undefined}
               >
-                <div className="h-eyebrow" style={{ fontSize: 12 }}>
-                  {mtav(t("landing.bar.kids"))}
-                </div>
-                <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
-                  {kidsRows.map((row) => (
-                    <div key={row.name} className="menu-row">
-                      <span style={{ fontSize: 14, color: "var(--ink)" }}>{row.name}</span>
+                <h3
+                  className="f-display"
+                  style={{
+                    margin: 0,
+                    fontSize: 17,
+                    fontWeight: 700,
+                    color: "var(--green-deep)",
+                  }}
+                >
+                  {m.title}
+                </h3>
+                {m.sub && (
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: 13,
+                      fontStyle: "italic",
+                      color: "var(--ink-soft)",
+                    }}
+                  >
+                    {m.sub}
+                  </div>
+                )}
+
+                {m.groups.map((group, gi) => (
+                  <div key={group.label ?? `g${gi}`} style={{ marginTop: gi === 0 ? 16 : 20 }}>
+                    {group.label && (
+                      <div className="h-eyebrow" style={{ fontSize: 11.5, marginBottom: 12 }}>
+                        {mtav(group.label)}
+                      </div>
+                    )}
+                    <div className="menu-list">
+                      {group.rows.map((row) => (
+                        <div key={row.n} className="menu-item">
+                          <div className="menu-item-n f-display">{row.n}</div>
+                          <div className="menu-item-d">{row.d}</div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <p style={{ margin: "12px 0 0", fontSize: 13, lineHeight: 1.6, color: "var(--ink-soft)" }}>
-                  {t("landing.bar.allergen")}
-                </p>
+                  </div>
+                ))}
+
+                {m.note && <p className="menu-note">{m.note}</p>}
               </div>
-            </div>
+            ))}
           </div>
         </section>
 
