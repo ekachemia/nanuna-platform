@@ -921,7 +921,7 @@ export const messages = {
     'landing.bar.title': 'ისიამოვნე ქალაქის პანორამული ხედებით',
     'landing.bar.body':
       'სახურავის ტერასაზე, ჩვენი კაფე გელოდებათ — თბილისის ცენტრისა და ანძის ულამაზესი ხედებით. აქ შეგიძლიათ მიირთვათ ჯანსაღი და გემრიელი კერძები, არომატული ყავა, ჩაი ან უბრალოდ დატკბეთ იმ იშვიათი წუთებით, რომლებიც მხოლოდ თქვენ გეკუთვნით.',
-    'landing.bar.imgAlt': 'დედები ისვენებენ ნანუნას სალონში',
+    'landing.bar.imgAlt': 'დედა ყავით მზიან ტერასაზე',
     'landing.bar.menu': 'მენიუ',
     'landing.bar.allergen':
       'ალერგენები ავტომატურად იფილტრება ბავშვის პროფილიდან.',
@@ -999,7 +999,7 @@ export const messages = {
       'ხრაშუნა ქუქიები ნუშის ფქვილით, დამატებული შაქრის გარეშე.',
     // shop / accessories
     'landing.shop.eyebrow': 'ხელნაკეთი აქსესუარები',
-    'landing.shop.title': 'წვრილმანი, რომელიც ხელში რჩება',
+    'landing.shop.title': '„განსაკუთრებული ნივთები, რომლებიც შეგიყვარდება“',
     'landing.shop.body':
       'აღმოაჩინე ქართველი შემქმნელებისა და მცირე ბრენდების განსაკუთრებული ნივთები — ხელნაკეთი აქსესუარები, სამკაულები, ტანსაცმელი, სანთლები, არომატები, ჩაი და კიდევ ბევრი საინტერესო აღმოჩენა.',
     'landing.shop.note': 'ყველა ნივთი უნიკალურია — მარაგი შეზღუდულია.',
@@ -2258,7 +2258,7 @@ export const messages = {
     'landing.bar.title': 'Enjoy panoramic views of the city',
     'landing.bar.body':
       'Our rooftop café awaits you with beautiful views over central Tbilisi and the iconic TV Tower. Enjoy healthy, delicious bites, aromatic coffee or tea — or simply slow down and savour those rare moments that belong only to you.',
-    'landing.bar.imgAlt': 'Mothers relaxing in the Nanuna salon',
+    'landing.bar.imgAlt': 'A mother with a coffee at a sunlit terrace table',
     'landing.bar.menu': 'Menu',
     'landing.bar.allergen':
       'Allergens are filtered automatically from your child’s profile.',
@@ -2335,7 +2335,7 @@ export const messages = {
     'landing.menu.s2.d': 'Crunchy almond flour cookies with no added sugar.',
     // shop / accessories
     'landing.shop.eyebrow': 'NANUNA Shop',
-    'landing.shop.title': 'Little things worth holding on to',
+    'landing.shop.title': 'Special items you’ll fall in love with',
     'landing.shop.body':
       'Discover one-of-a-kind pieces from Georgian makers and small brands — handmade accessories, jewellery, clothing, candles, fragrances, tea and plenty more to find.',
     'landing.shop.note': 'Each piece is one of a kind — stock is limited.',

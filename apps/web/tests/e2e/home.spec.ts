@@ -22,7 +22,7 @@ test("landing page renders every layout-spec band", async ({ page }) => {
   for (const name of [
     /Book your preferred service/, // salon
     /Enjoy panoramic views of the city/, // rooftop café
-    /Little things worth holding on to/, // shop
+    /Special items you’ll fall in love with/, // shop
   ]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
