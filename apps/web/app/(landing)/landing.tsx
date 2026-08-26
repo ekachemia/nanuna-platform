@@ -964,10 +964,14 @@ export function Landing() {
                           src={p.art}
                           alt=""
                           style={{
+                            // Percentage inset, not a pixel one: the artwork
+                            // then keeps the same proportion of the tile at
+                            // every breakpoint instead of looking bigger as
+                            // the card narrows.
                             position: "absolute",
-                            inset: 18,
-                            width: "calc(100% - 36px)",
-                            height: "calc(100% - 36px)",
+                            inset: "17%",
+                            width: "66%",
+                            height: "66%",
                             objectFit: "contain",
                           }}
                         />
