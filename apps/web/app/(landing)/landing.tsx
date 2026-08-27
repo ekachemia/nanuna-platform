@@ -54,6 +54,14 @@ import {
  * shop products and the opening hours remain PLACEHOLDER content.
  */
 
+/**
+ * The one heading size on the page. The h1 was halved at the client's request
+ * (from clamp(30px, 5vw, 52px)), which left every section h2 louder than the
+ * page title; they now share this single scale, so h1 and h2 render identically
+ * and no band shouts over the hero.
+ */
+const HEADING_SIZE = "clamp(15px, 2.5vw, 26px)";
+
 /** Smooth-scroll to a section, honoring prefers-reduced-motion. */
 function scrollToId(id: string) {
   const el = document.getElementById(id);
@@ -260,7 +268,7 @@ function SectionHead({
   title,
   wave = "var(--green)",
   center = false,
-  size = "clamp(24px, 3.4vw, 38px)",
+  size = HEADING_SIZE,
 }: {
   eyebrow: string;
   title: string;
@@ -570,8 +578,7 @@ export function Landing() {
               <h1
                 className="f-display"
                 style={{
-                  // Halved from clamp(30px, 5vw, 52px) at the client's request.
-                  fontSize: "clamp(15px, 2.5vw, 26px)",
+                  fontSize: HEADING_SIZE,
                   fontWeight: 700,
                   lineHeight: 1.06,
                   margin: "0 0 14px",
@@ -625,7 +632,6 @@ export function Landing() {
             title={t("landing.services.title")}
             wave="var(--mauve)"
             center
-            size="clamp(22px, 2.8vw, 34px)"
           />
           {/* Same behaviour as the shop row: four across on desktop, a horizontal
               snap-scroll on a phone. */}
@@ -813,8 +819,7 @@ export function Landing() {
                 eyebrow={t("landing.bar.eyebrow")}
                 title={t("landing.bar.title")}
                 wave="var(--green)"
-                size="clamp(22px, 2.8vw, 34px)"
-              />
+                  />
               <p
                 style={{
                   marginTop: 18,
@@ -1065,7 +1070,7 @@ export function Landing() {
             <h2
               className="f-display"
               style={{
-                fontSize: "clamp(24px, 3.6vw, 36px)",
+                fontSize: HEADING_SIZE,
                 fontWeight: 700,
                 margin: 0,
                 color: "var(--ink)",
