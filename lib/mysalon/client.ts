@@ -1,4 +1,5 @@
-import { MYSALON_BASE, MYSALON_PUBLIC_KEY } from "./config";
+/** The browser talks to our own server route (app/api/mysalon), which adds the secret key. */
+const API = "/api/mysalon";
 
 /** An error answer from MySalon (or a network failure, status 0). */
 export class ApiError extends Error {
@@ -16,16 +17,14 @@ export class ApiError extends Error {
 async function call<T>(
   method: "GET" | "POST",
   path: string,
-  opts: { query?: Record<string, string>; body?: unknown; idempotencyKey?: string } = {},
+  opts: { body?: unknown; idempotencyKey?: string } = {},
 ): Promise<T> {
-  const url = new URL(MYSALON_BASE + path);
-  for (const [k, v] of Object.entries(opts.query ?? {})) url.searchParams.append(k, v);
-  const headers: Record<string, string> = { "X-Api-Key": MYSALON_PUBLIC_KEY, Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json" };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
   let res: Response;
   try {
-    res = await fetch(url.toString(), {
+    res = await fetch(API + path, {
       method,
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
