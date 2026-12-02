@@ -77,7 +77,7 @@ export default function Booking() {
 
   const branch = salon?.branches.find((b) => b.id === branchId) ?? null;
   const services = useMemo(() => branch?.services ?? [], [branch]);
-  const selected = services.filter((s) => picked.includes(s.id));
+  const selected = useMemo(() => services.filter((s) => picked.includes(s.id)), [services, picked]);
   const total = selected.reduce((a, s) => a + (s.price ?? 0), 0);
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; }), []);
   const fmt = useCallback((d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale === "ka" ? "ka-GE" : "en-GB", o), [locale]);
@@ -121,16 +121,18 @@ export default function Booking() {
     if (!selected.length || !selected.every((s) => chosen[s.id])) return null;
     return selected.map((s) => ({ service_id: s.id, employee_id: chosen[s.id] as number }));
   }, [selected, chosen]);
+  // A plain-text fingerprint of the choice, so the effect below only re-runs when it really changes.
+  const pairsKey = pairs ? JSON.stringify(pairs) : "";
 
   // Load free times when specialists or date change.
   useEffect(() => {
-    if (step !== 2 || !pairs) { setSlots(null); return; }
+    if (step !== 2 || !pairsKey) { setSlots(null); return; }
     let live = true;
-    setSlots(null); setTime("");
-    getSlots(date, pairs).then((r) => { if (live) setSlots(normalizeSlots(r)); })
+    setSlots(null); setTime(""); setError("");
+    getSlots(date, JSON.parse(pairsKey) as Pair[]).then((r) => { if (live) setSlots(normalizeSlots(r)); })
       .catch((e) => { if (live) { setSlots([]); setError(errText(e)); } });
     return () => { live = false; };
-  }, [step, date, pairs, errText]);
+  }, [step, date, pairsKey, errText]);
 
   async function onSendCode() {
     if (phone.replace(/\D/g, "").length < 9) { setError(t("book.err.phone")); return; }
