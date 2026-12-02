@@ -1,64 +1,18 @@
 name: CI
-
 on:
   push:
-    branches: [main]
+    branches: [main, site-v2]
   pull_request:
-
 jobs:
   build:
-    name: typecheck · build
+    name: typecheck and build
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      # No `version:` here — pnpm/action-setup reads the pinned version from
-      # package.json `packageManager` (pnpm@9.15.4). Setting both conflicts
-      # (ERR_PNPM_BAD_PM_VERSION).
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        run: pnpm -w typecheck
-
-      - name: Build
-        run: pnpm -w build
-
-  # ---------------------------------------------------------------------------
-  # Functional gate: the full suite — incl. the DB-backed and parallel-transaction
-  # golden-race tests — is executed by the **verify-engine** stage against the live
-  # Supabase dev DB before each merge (it cannot run against mocks).
-  #
-  # FOLLOW-UP — independent CI functional job. Two options:
-  #   (a) Postgres service container + `supabase db reset` (pure-DB golden races only;
-  #       no GoTrue, so auth/JWT tests are skipped), or
-  #   (b) inject the dev DB + Supabase secrets and run `pnpm -w test` against the
-  #       live dev project (full suite; needs gh secrets: DATABASE_URL, SUPABASE_URL,
-  #       SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_JWKS_URL).
-  #
-  # integration:
-  #   runs-on: ubuntu-latest
-  #   env:
-  #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
-  #     SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-  #     SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-  #     SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-  #     SUPABASE_JWKS_URL: ${{ secrets.SUPABASE_JWKS_URL }}
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: pnpm/action-setup@v4
-  #     - uses: actions/setup-node@v4
-  #       with: { node-version: 20, cache: pnpm }
-  #     - run: pnpm install --frozen-lockfile
-  #     - run: pnpm -w test
-  # ---------------------------------------------------------------------------
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

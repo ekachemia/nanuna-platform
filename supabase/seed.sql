@@ -1,3 +1,0 @@
--- Seed data for local dev (applied by `supabase db reset` after migrations).
--- No seed rows yet. Mothers are created via real signup (auth.users -> trigger).
--- Add staff/admin seed users or catalog fixtures here as those stories land.
