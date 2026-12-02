@@ -27,6 +27,7 @@ export default function Booking() {
   const [salon, setSalon] = useState<Salon | null>(null);
   const [raw, setRaw] = useState<unknown>(null);
   const [loadError, setLoadError] = useState(false);
+  const [loadDetail, setLoadDetail] = useState("");
   const [debug, setDebug] = useState(false);
 
   const [step, setStep] = useState<Step>(1);
@@ -55,7 +56,10 @@ export default function Booking() {
 
   // Load the salon once; normalise again when the language changes.
   useEffect(() => {
-    getSalon().then(setRaw).catch(() => setLoadError(true));
+    getSalon().then(setRaw).catch((e) => {
+      setLoadError(true);
+      setLoadDetail(e instanceof ApiError ? `status ${e.status} · code ${e.code} · ${e.message}` : String(e));
+    });
   }, []);
   useEffect(() => {
     if (raw === null) return;
@@ -335,6 +339,7 @@ export default function Booking() {
         {debug && (
           <details open className="bk-debug">
             <summary>debug: raw salon answer</summary>
+            {loadDetail && <p><b>Error:</b> {loadDetail}</p>}
             <pre>{JSON.stringify(raw, null, 2)}</pre>
           </details>
         )}
