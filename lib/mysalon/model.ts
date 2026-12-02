@@ -84,6 +84,24 @@ export function normalizeSalon(raw: unknown, locale: Loc): Salon {
     collectServices(b.service_categories ?? b.categories ?? b.groups, locale, "", services);
     branches.push({ id, name: pickName(b, locale) || `#${id}`, services });
   }
+  // The real answer lists services at the top level. If a service names its branch(es), keep it
+  // only there; otherwise offer it in every branch.
+  const top: { s: Service; ids: number[] | null }[] = [];
+  for (const raw of arr(root.services)) {
+    if (!isObj(raw)) continue;
+    const base: Service[] = [];
+    collectServices([raw], locale, "", base);
+    const ids = arr(raw.branch_ids ?? raw.branches)
+      .map((x) => (isObj(x) ? num(x.id) : num(x)))
+      .filter((x): x is number => x !== null);
+    const single = num(raw.branch_id);
+    for (const sv of base) top.push({ s: sv, ids: ids.length ? ids : single !== null ? [single] : null });
+  }
+  for (const b of branches) {
+    for (const { s: sv, ids } of top) {
+      if ((ids === null || ids.includes(b.id)) && !b.services.some((x) => x.id === sv.id)) b.services.push(sv);
+    }
+  }
   const payments = arr(business.payment_methods).filter((p): p is string => typeof p === "string");
   return {
     name: pickName(business, locale),
