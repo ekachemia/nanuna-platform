@@ -1,37 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Quicksand, Mulish, Noto_Sans_Georgian } from "next/font/google";
+import "@fontsource/quicksand/500.css";
+import "@fontsource/quicksand/600.css";
+import "@fontsource/quicksand/700.css";
+import "@fontsource/mulish/400.css";
+import "@fontsource/mulish/600.css";
+import "@fontsource/mulish/700.css";
+import "@fontsource/noto-sans-georgian/400.css";
+import "@fontsource/noto-sans-georgian/600.css";
+import "@fontsource/noto-sans-georgian/700.css";
 import "./globals.css";
 import { getLocale } from "../lib/i18n/server";
 import { LocaleProvider } from "../lib/i18n/locale-context";
 
 /**
- * Web fonts (self-hosted by next/font — no runtime CDN request):
- *   - Quicksand → display face (var --font-display), used by the landing wordmark,
- *     headings and pill/sticker labels.
- *   - Mulish → body face (var --font-body).
- *   - Noto Sans Georgian → covers ქართული for both roles; listed as a fallback in
- *     the CSS var stacks (globals.css) so Georgian copy renders in a matching face.
- * The `variable` names map onto the design's --font-display / --font-body tokens.
+ * Web fonts are self-hosted from npm (@fontsource/*), so the build never has to
+ * download anything from Google. Their family names are mapped onto the
+ * --font-quicksand / --font-mulish / --font-noto-georgian variables in globals.css.
  */
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-quicksand",
-  display: "swap",
-});
-const mulish = Mulish({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-mulish",
-  display: "swap",
-});
-const notoGeorgian = Noto_Sans_Georgian({
-  subsets: ["georgian"],
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-georgian",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Nanuna",
@@ -49,7 +35,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang={locale}
-      className={`${quicksand.variable} ${mulish.variable} ${notoGeorgian.variable}`}
     >
       <body>
         <LocaleProvider initialLocale={locale}>

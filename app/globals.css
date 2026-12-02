@@ -7,6 +7,9 @@
  */
 
 :root {
+  --font-quicksand: "Quicksand";
+  --font-mulish: "Mulish";
+  --font-noto-georgian: "Noto Sans Georgian";
   /* ---- Core palette (founder-provided) ---- */
   --color-peach: #ffded2;   /* soft tint */
   --color-coral: #ff7a59;   /* accent — primary CTAs */
