@@ -80,7 +80,21 @@ export default function Booking() {
   const selected = useMemo(() => services.filter((s) => picked.includes(s.id)), [services, picked]);
   const total = selected.reduce((a, s) => a + (s.price ?? 0), 0);
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; }), []);
-  const fmt = useCallback((d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale === "ka" ? "ka-GE" : "en-GB", o), [locale]);
+  const fmt = useCallback((d: Date, o: Intl.DateTimeFormatOptions) => {
+    if (locale !== "ka") return d.toLocaleDateString("en-GB", o);
+    // Georgian names written out here so they never depend on the browser's language data.
+    const wdLong = ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"];
+    const wdShort = ["კვი", "ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ"];
+    const moLong = ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"];
+    const moShort = ["იან", "თებ", "მარ", "აპრ", "მაი", "ივნ", "ივლ", "აგვ", "სექ", "ოქტ", "ნოე", "დეკ"];
+    const parts: string[] = [];
+    if (o.weekday) parts.push((o.weekday === "long" ? wdLong : wdShort)[d.getDay()] as string);
+    const dm: string[] = [];
+    if (o.day) dm.push(String(d.getDate()));
+    if (o.month) dm.push((o.month === "long" ? moLong : moShort)[d.getMonth()] as string);
+    if (dm.length) parts.push(dm.join(" "));
+    return parts.join(o.weekday && o.weekday === "long" ? ", " : " ");
+  }, [locale]);
 
   const errText = useCallback((e: unknown): string => {
     if (!(e instanceof ApiError)) return t("book.err.generic");
@@ -168,10 +182,37 @@ export default function Booking() {
   const canConfirm = name.trim().length > 1 && code.trim().length >= 4 && agree && !busy;
 
   const progress = (
-    <div className="bk-progress" aria-hidden="true">
-      {[1, 2, 3, 4].map((n) => <i key={n} className={n < step ? "done" : n === step ? "now" : ""} />)}
-    </div>
+    <ol className="bk-steps" aria-label={fill(t("book.step"), { n: step })}>
+      {([1, 2, 3, 4] as const).map((n) => (
+        <li key={n} className={n < step || step === 4 ? "done" : n === step ? "now" : ""} aria-current={n === step ? "step" : undefined}>
+          <i>{n < step || step === 4 ? "✓" : n}</i><span>{t(`book.stepName.${n}` as MessageKey)}</span>
+        </li>
+      ))}
+    </ol>
   );
+  const aside = step < 4 ? (
+    <aside className="bk-aside">
+      <h2>{t("book.summary")}</h2>
+      {selected.length === 0 ? <p>{t("book.summaryEmpty")}</p> : (
+        <>
+          <ul>
+            {selected.map((s) => {
+              const who = specs[s.id]?.find((x) => x.id === chosen[s.id])?.name;
+              return (
+                <li key={s.id}>
+                  <span>{s.name}{who && step > 1 ? <small>{who}</small> : null}</span>
+                  {s.price !== null && <b>₾ {s.price}</b>}
+                </li>
+              );
+            })}
+          </ul>
+          {step > 1 && time && <div className="bk-aside-when">{fmt(new Date(date + "T12:00:00"), { weekday: "long", day: "numeric", month: "long" })} · {time}</div>}
+          <div className="bk-aside-total">{fill(t("book.total"), { p: total })}</div>
+        </>
+      )}
+      <div className="bk-aside-call">{t("book.callUs")} <a href={`tel:${PHONE.replace(/\s/g, "")}`}>{PHONE}</a></div>
+    </aside>
+  ) : null;
   const err = error ? <p className="bk-error" role="alert">{error}</p> : null;
 
   return (
@@ -179,14 +220,16 @@ export default function Booking() {
       <main className="bk-wrap">
         <header className="bk-head">
           <Link href="/" className="bk-logo">Nanuna<span>.</span></Link>
+          <Link href="/" className="bk-home">{t("book.home")}</Link>
           <div className="bk-lang">
             <button className={locale === "ka" ? "on" : ""} onClick={() => setLocale("ka")}>ქარ</button>
             <button className={locale === "en" ? "on" : ""} onClick={() => setLocale("en")}>EN</button>
           </div>
         </header>
 
-        {step < 4 && (<>{progress}<div className="bk-step">{fill(t("book.step"), { n: step })}</div></>)}
+        {progress}
 
+        <div className="bk-grid"><div className="bk-main">
         {step === 1 && (
           <section>
             <h1>{t("book.s1.title")}</h1>
@@ -337,6 +380,8 @@ export default function Booking() {
             <Link href="/" className="bk-ghost wide">{t("book.done.home")}</Link>
           </section>
         )}
+
+        </div>{aside}</div>
 
         {debug && (
           <details open className="bk-debug">
