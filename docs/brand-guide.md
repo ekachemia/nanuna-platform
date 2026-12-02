@@ -5,34 +5,40 @@
 > provided by the founder; neutrals + semantics + tints/shades are the extension needed to build
 > a usable UI. Logo: see `brand/` (file pending).
 
+> **Palette updated 2 Dec 2026.** Core colors are now Deep teal `#205B57`, Terracotta `#C87964`,
+> Soft sand `#E9D8C9` and Ivory `#FAF7F2`. Token names below (`teal`, `coral`, `peach`) are kept so
+> existing code keeps working; `coral` now means terracotta and `peach` now means soft sand. Small
+> terracotta text must use `coral-700` (`#9C5440`), because `#C87964` is too pale to read at small sizes.
+> The website styles live in `app/globals.css` (landing page) and `app/book/booking.css` (booking page).
+
 ## Core palette (provided)
 
 | Token | Hex | Role |
 |---|---|---|
-| `peach` | `#FFDED2` | Soft tint — card fills, subtle backgrounds, hover wash |
-| `coral` | `#FF7A59` | **Accent** — primary CTAs, highlights, active states |
-| `salmon` | `#F0A28C` | Secondary — supporting fills, coral hover/pressed bridge |
-| `teal` | `#0E8C8B` | **Primary** — nav, headers, links, key surfaces, trust |
+| `peach` | `#E9D8C9` | Soft tint — card fills, subtle backgrounds, hover wash |
+| `coral` | `#C87964` | **Accent** — primary CTAs, highlights, active states |
+| `salmon` | `#D9A08E` | Secondary — supporting fills, coral hover/pressed bridge |
+| `teal` | `#205B57` | **Primary** — nav, headers, links, key surfaces, trust |
 
 ## Extended palette (added to complete the system)
 
 ### Brand scales (tints/shades for states)
 | Token | Hex | Use |
 |---|---|---|
-| `teal-700` | `#0A6E6D` | Teal hover / pressed |
-| `teal-50` | `#E0F0EF` | Teal tint background |
-| `coral-700` | `#E85C3C` | Coral hover / pressed |
-| `coral-50` | `#FFE7DF` | Coral tint background |
+| `teal-700` | `#174744` | Teal hover / pressed |
+| `teal-50` | `#E1ECEA` | Teal tint background |
+| `coral-700` | `#9C5440` | Coral hover / pressed |
+| `coral-50` | `#F2E4D8` | Coral tint background |
 
 ### Neutrals (warm-toned to sit with coral/peach)
 | Token | Hex | Use |
 |---|---|---|
-| `ink` | `#0C2B2B` | Primary text (deep teal-charcoal, warmer than black) |
-| `body` | `#3D4B4A` | Body text / secondary |
-| `muted` | `#7E8C8A` | Tertiary text, placeholders, captions |
-| `border` | `#ECE0D9` | Hairlines, input borders, dividers (warm) |
+| `ink` | `#163432` | Primary text (deep teal-charcoal, warmer than black) |
+| `body` | `#3F5A57` | Body text / secondary |
+| `muted` | `#6B827F` | Tertiary text, placeholders, captions |
+| `border` | `#E4D3C4` | Hairlines, input borders, dividers (warm) |
 | `surface` | `#FFFFFF` | Cards, sheets |
-| `bg` | `#FFF8F4` | App background (warm off-white, peach-leaning) |
+| `bg` | `#FAF7F2` | App background (warm off-white, peach-leaning) |
 
 ### Semantic
 | Token | Hex | Use |
@@ -40,7 +46,7 @@
 | `success` | `#2E9E7A` | Confirmations, settled, verified |
 | `warning` | `#E8A33D` | Caution, payment_pending |
 | `error` | `#D64545` | Errors, blocks, no-show (kept distinct from coral accent) |
-| `info` | `#0E8C8B` | Informational (reuses teal) |
+| `info` | `#205B57` | Informational (reuses teal) |
 
 ### Status pills (domain — maps to business_logic state machines)
 | State | Fill | Text |
@@ -85,9 +91,9 @@
 - **Spacing scale (4pt):** 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64
 - **Radius:** `sm` 8 · `md` 12 · `lg` 20 (cards) · `xl` 28 · `pill` 999 — soft/rounded to match the nurturing, child-friendly tone
 - **Elevation (warm-tinted shadows):**
-  - `e1`: 0 1px 2px rgba(12,43,43,.06), 0 1px 3px rgba(12,43,43,.08)
-  - `e2`: 0 4px 12px rgba(12,43,43,.08)
-  - `e3`: 0 12px 28px rgba(12,43,43,.12)
+  - `e1`: 0 1px 2px rgba(22, 52, 50,.06), 0 1px 3px rgba(22, 52, 50,.08)
+  - `e2`: 0 4px 12px rgba(22, 52, 50,.08)
+  - `e3`: 0 12px 28px rgba(22, 52, 50,.12)
 
 ## Usage principles
 
