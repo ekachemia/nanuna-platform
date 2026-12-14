@@ -582,9 +582,9 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 .bk{padding-top:0}
 @container (max-width:1099px){.hero.hC{padding-top:28px}}
 
-/* 2. Calmer page: content is there at once. No staggered entrance on load and
-   no slide-in on scroll (hover effects, ticker and menu opening stay). */
-.nn .hC-txt>*,.nn .hC-bg,.nn .tile,.nn .rv,.nn .rv-img{animation:none}
+/* 2. Calmer scrolling: no slide-in on scroll. The hero entrance on load stays
+   (owner likes it); it runs once fonts and photos are preloaded. */
+.nn .rv,.nn .rv-img{animation:none}
 
 /* 3. Ticker: each word once, spread evenly across the full width. Two copies of
    the group still run back to back so the loop is seamless, but each copy is as
