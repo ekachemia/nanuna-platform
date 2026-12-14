@@ -1,13 +1,33 @@
-import { Landing } from "./(landing)/landing";
+import { SiteShell } from "./components/site-shell";
+import { Hero } from "./components/hero";
+import { ServiceIndex } from "./components/service-index";
+import { Salon } from "./components/salon";
+import { Childcare } from "./components/childcare";
+import { Cafe } from "./components/cafe";
+import { Menu } from "./components/menu";
+import { Shop } from "./components/shop";
+import { Reviews } from "./components/reviews";
+import { Visit } from "./components/visit";
 
 /**
- * Nanuna home / landing page.
- *
- * A faithful port of the claude.ai design. The landing is a Client Component
- * (interactive mobile nav + in-page scroll nav) rendered here by the route's
- * Server Component. The global AppHeader is intentionally omitted on "/" (see
- * components/site-header.tsx) — the landing carries its own nav.
+ * Nanuna home page, built to design-handoff/nanuna-redesign (approved design).
+ * Every visible string comes from lib/i18n/messages.ts; every image path from
+ * lib/home-images.ts.
  */
 export default function HomePage() {
-  return <Landing />;
+  return (
+    <SiteShell onHome>
+      <main id="top">
+        <Hero />
+        <ServiceIndex />
+        <Salon />
+        <Childcare />
+        <Cafe />
+        <Menu />
+        <Shop />
+        <Reviews />
+        <Visit />
+      </main>
+    </SiteShell>
+  );
 }
