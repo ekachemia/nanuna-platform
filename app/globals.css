@@ -592,3 +592,31 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 .tick-g{flex:none;min-width:100cqi;justify-content:space-around;gap:24px}
 .tick-tr{animation-duration:40s}
 
+
+/* ===== Owner feedback, Dec 14 (evening): no empty strips ===== */
+
+/* Home, desktop: the ticker sits directly under the brown hero block
+   (no ivory strip between them). */
+.hero.hC .tick{margin-top:0}
+@container (max-width:1099px){.hero.hC .tick{margin-top:40px}}
+
+/* /book: the brown photo panel runs from the header down to the footer and the
+   page fills the screen, so there's no empty band above the footer. */
+.bk{padding-bottom:0}
+.bk-g{align-items:stretch;min-height:calc(100svh - 77px)}
+.bk-fig{display:flex;align-items:center}
+.bk-fig [data-picture-slot]{flex:1}
+.bk-txt{align-self:center;padding-block:48px}
+@container (max-width:1099px){.bk-g{min-height:0}}
+@container (max-width:760px){
+  .bk{padding-bottom:56px}
+  .bk-g{min-height:0}
+  .bk-txt{padding-block:0}
+}
+
+/* Short pages: the footer always reaches the bottom of the screen (no ivory
+   strip under it); the booking panel grows to meet it. */
+.nn:not(.ov){display:flex;flex-direction:column}
+.nn:not(.ov)>main{flex:1 0 auto}
+.bk{display:flex;flex-direction:column}
+.bk>.bk-g{flex:1 0 auto;width:100%}
