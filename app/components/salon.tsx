@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "./button";
 import { useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
 import { images } from "../../lib/home-images";
-import { Arrow } from "./icons";
 import { Picture } from "./picture";
 
 const TREATMENTS: [MessageKey, MessageKey][] = [
@@ -46,10 +45,9 @@ export function Salon() {
               ))}
             </dl>
             <div>
-              <Link className="btn" href="/book">
+              <Button variant="main" arrow="forward" href="/book">
                 {t("landing.nav.join")}
-                <Arrow />
-              </Link>
+              </Button>
             </div>
           </div>
         </div>

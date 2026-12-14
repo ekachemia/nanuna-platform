@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import { Button } from "./button";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
 import { LangSwitch } from "./lang-switch";
@@ -43,9 +43,9 @@ export function Header({ onHome }: { onHome: boolean }) {
         </nav>
         <div className="hd-r">
           <LangSwitch />
-          <Link className="btn btn-s" href="/book">
+          <Button variant="main" size="small" href="/book">
             {t("landing.nav.join")}
-          </Link>
+          </Button>
           <button
             ref={burgerRef}
             type="button"
@@ -149,10 +149,9 @@ function MobileMenu({
         </nav>
         <div className="ov-ft">
           <LangSwitch />
-          <Link className="btn" href="/book" onClick={onClose}>
+          <Button variant="main" arrow="forward" href="/book" onClick={onClose}>
             {t("landing.nav.join")}
-            <Arrow />
-          </Link>
+          </Button>
           <div className="ov-meta">
             <a href={telHref(phone)}>{phone}</a>
             <span>{t("landing.c.addr")}</span>
