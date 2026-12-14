@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "./button";
 import { useT } from "../../lib/i18n/locale-context";
-import { Arrow } from "./icons";
 import { telHref } from "./site";
 
 /** "Come to Nanuna": mushroom band with the closing call to action and contact rows. */
@@ -17,10 +16,9 @@ export function Visit() {
             {t("landing.foot.title")}
           </h2>
           <p className="visit-sub">{t("landing.foot.sub")}</p>
-          <Link className="btn btn-iv" href="/book">
+          <Button variant="on-color" arrow="forward" href="/book">
             {t("landing.cta.join")}
-            <Arrow />
-          </Link>
+          </Button>
         </div>
         <div className="visit-r">
           <p className="it ey-it on-c">{t("landing.visit.eyebrow")}</p>

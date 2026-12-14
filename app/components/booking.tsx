@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "./button";
 import { useT } from "../../lib/i18n/locale-context";
 import { images } from "../../lib/home-images";
-import { Arrow } from "./icons";
 import { Picture } from "./picture";
 import { telHref } from "./site";
 
@@ -26,10 +25,9 @@ export function Booking() {
           <a className="bk-ph" href={telHref(phone)}>
             {phone}
           </a>
-          <Link className="back" href="/">
-            <Arrow />
-            <span>{t("book.soon.back")}</span>
-          </Link>
+          <Button variant="link" arrow="back" href="/">
+            {t("book.soon.back")}
+          </Button>
         </div>
       </div>
     </main>

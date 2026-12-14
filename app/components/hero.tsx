@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "./button";
 import { useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
 import { images, type ImageSlot } from "../../lib/home-images";
-import { Arrow, Bloom } from "./icons";
+import { Bloom } from "./icons";
 import { Picture } from "./picture";
 import { Ticker } from "./ticker";
 import { telHref } from "./site";
@@ -35,13 +35,12 @@ export function Hero() {
           </h1>
           <p className="lead">{t("landing.hero.sub")}</p>
           <div className="cta-row">
-            <Link className="btn" href="/book">
+            <Button variant="main" arrow="forward" href="/book">
               {t("landing.hero.book")}
-              <Arrow />
-            </Link>
-            <a className="tel" href={telHref(phone)}>
+            </Button>
+            <Button variant="secondary" href={telHref(phone)}>
               {phone}
-            </a>
+            </Button>
           </div>
           <p className="cap">
             <span className="it">{t("landing.sticker.slots")}</span>
