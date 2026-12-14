@@ -40,6 +40,9 @@ export function Picture({
           fill
           sizes={sizes}
           priority={priority}
+          // Load every photo with the page (not when scrolled to), so photos
+          // never pop in while scrolling. The page has only a handful.
+          loading={priority ? undefined : "eager"}
           style={{ objectFit: image.fit ?? "cover", objectPosition: image.position ?? "50% 50%" }}
         />
       </div>
