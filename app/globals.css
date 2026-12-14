@@ -673,3 +673,27 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 .b-sec{border-color:transparent;box-shadow:inset 0 0 0 1.5px #205B57}
 .lg{border:0;box-shadow:inset 0 0 0 1.5px #205B57}
 .lg button+button{border-left:0;box-shadow:inset 1.5px 0 0 #205B57}
+/* ===== Owner feedback, Dec 14: tighter vertical spacing =====
+   The handoff gave every section ~9% of the screen width (≈116px at 1290px)
+   above AND below, so neighbouring sections were ~230px apart. Now about half.
+   Phones were already moderate and stay roughly the same (the minimums). */
+.idx{padding-block:clamp(56px,5cqi,88px)}
+.salon-band{padding-top:clamp(48px,5cqi,80px)}
+.salon-body{padding-bottom:clamp(56px,5cqi,88px)}
+.care{padding-bottom:clamp(56px,5cqi,88px)}
+.facts{margin-top:clamp(40px,4cqi,64px)}
+.cafe{padding-block:clamp(56px,5cqi,88px)}
+.mn{padding-block:clamp(44px,4cqi,64px)}
+.shop{padding-block:clamp(56px,5cqi,88px)}
+.cats{margin-top:clamp(40px,4cqi,64px)}
+.tst{padding-block:clamp(44px,4cqi,64px)}
+.visit{padding-block:clamp(56px,5.5cqi,96px)}
+.ft{padding-top:clamp(48px,4.5cqi,72px)}
+/* Shop: start the text level with the top of the image instead of centring it
+   against the tall square, which left an empty stretch above the text. */
+.shop-txt{align-self:start;padding-top:clamp(0px,2cqi,32px)}
+@container (max-width:760px){
+  .salon-band{padding-top:56px}
+  .facts,.cats{margin-top:28px}
+  .shop-txt{padding-top:0}
+}
