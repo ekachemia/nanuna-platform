@@ -8,7 +8,11 @@ import { Picture } from "./picture";
 
 const FACTS: MessageKey[] = ["landing.care.f1", "landing.care.f2", "landing.care.f3", "landing.care.f4"];
 
-/** Childcare: text + arched portrait with the "safe & fun!" sticker, then four facts. */
+/**
+ * Childcare (owner, Dec 15): hero-style, mirrored. On the left a light pink-beige
+ * block bleeding to the page edge with the arched photo and the "safe & fun!"
+ * sticker; text on the right; four facts below.
+ */
 export function Childcare() {
   const t = useT();
   return (
@@ -24,10 +28,13 @@ export function Childcare() {
           </h2>
           <p className="body">{t("landing.care.body")}</p>
         </div>
-        <figure className="care-fig">
-          <Picture image={images.care} ratio="4 / 5" arch sizes="(max-width: 760px) 92vw, (max-width: 1099px) 40vw, 520px" />
-          <span className="safe it">{t("landing.sticker.safe")}</span>
-        </figure>
+        <div className="care-vis">
+          <div className="care-bg" />
+          <figure className="care-fig">
+            <Picture image={images.care} ratio="4 / 5" arch sizes="(max-width: 760px) 70vw, (max-width: 1099px) 40vw, 440px" />
+            <span className="safe it">{t("landing.sticker.safe")}</span>
+          </figure>
+        </div>
         <ul className="facts">
           {FACTS.map((key) => (
             <li key={key} className="fact d rv">
