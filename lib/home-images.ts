@@ -26,8 +26,8 @@ export const images = {
   hero2: { src: "/hero/kids-kitchen.jpg", alt: "landing.care.imgAlt", position: "55% 50%" },
   hero3: { src: "/hero/manicure-desk.jpg", alt: "landing.salon.imgAlt", position: "45% 65%" },
   hero4: { src: "/hero/hair-styling.jpg", alt: "landing.salon.imgAlt", position: "22% 50%" },
-  /** Salon section photo: the pedicure lounge. Photo from the owner, Dec 15. */
-  salon: { src: "/photos/pedicure-lounge.jpg", alt: "landing.salon.imgAlt", position: "50% 52%" },
+  /** "What we offer" photo (hangs from the brown band): salon chair and mirror. */
+  offer: { src: "/hero/salon-chair.jpg", alt: "landing.salon.imgAlt", position: "45% 55%" },
   /** Childcare section photo (arched on desktop/tablet): kids' room. Owner photo, Dec 15. */
   care: { src: "/photos/kids-play.jpg", alt: "landing.care.imgAlt", position: "30% 32%" },
   /** Café section photo. Spec said 60% 40%; moved to 65% vertically so the 3:2

@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "./button";
 import { useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
-import { images } from "../../lib/home-images";
-import { Picture } from "./picture";
+import { Bloom } from "./icons";
+import { Button } from "./button";
 
 const TREATMENTS: [MessageKey, MessageKey][] = [
   ["landing.salon.t1.n", "landing.salon.t1.d"],
@@ -13,42 +12,39 @@ const TREATMENTS: [MessageKey, MessageKey][] = [
   ["landing.salon.t4.n", "landing.salon.t4.d"],
 ];
 
-/** Salon: mushroom band with the heading; the photo hangs below it; body + treatments on ivory. */
+/**
+ * Salon (owner, Dec 15): simple two-column layout, no photo. Heading on the
+ * left (sticky on desktop, like the old "What we offer"); paragraph,
+ * treatments and the Book button on the right.
+ */
 export function Salon() {
   const t = useT();
   return (
-    <section className="salon" id="salon" aria-labelledby="h-salon">
-      <div className="salon-band">
-        <div className="wrap g12 salon-g">
-          <figure className="salon-fig">
-            <Picture image={images.salon} ratio="5 / 6" sizes="(max-width: 1099px) 92vw, 45vw" />
-            <span className="mm it">{t("landing.salon.sticker")}</span>
-          </figure>
-          <div className="salon-head">
-            <p className="it ey-it on-c">{t("landing.salon.eyebrow")}</p>
-            <h2 className="d h2 on-c" id="h-salon">
-              {t("landing.salon.title")}
-            </h2>
-          </div>
+    <section className="idx salon-simple" id="salon" aria-labelledby="h-salon">
+      <div className="wrap g12">
+        <div className="idx-head">
+          <p className="lbl">
+            <Bloom />
+            <span>{t("landing.salon.eyebrow")}</span>
+          </p>
+          <h2 className="d h2" id="h-salon">
+            {t("landing.salon.title")}
+          </h2>
         </div>
-      </div>
-      <div className="salon-body">
-        <div className="wrap g12">
-          <div className="salon-col">
-            <p className="body">{t("landing.salon.body")}</p>
-            <dl className="treat">
-              {TREATMENTS.map(([name, desc]) => (
-                <div key={name} className="rv">
-                  <dt className="d">{t(name)}</dt>
-                  <dd>{t(desc)}</dd>
-                </div>
-              ))}
-            </dl>
-            <div>
-              <Button variant="main" arrow="forward" href="/book">
-                {t("landing.nav.join")}
-              </Button>
-            </div>
+        <div className="salon-simple-col">
+          <p className="body">{t("landing.salon.body")}</p>
+          <dl className="treat">
+            {TREATMENTS.map(([name, desc]) => (
+              <div key={name}>
+                <dt className="d">{t(name)}</dt>
+                <dd>{t(desc)}</dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <Button variant="main" arrow="forward" href="/book">
+              {t("landing.nav.join")}
+            </Button>
           </div>
         </div>
       </div>
