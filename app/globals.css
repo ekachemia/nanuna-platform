@@ -755,3 +755,12 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .offer .mm{font-size:19px;padding-top:10px}
 }
 
+
+/* "What we offer" desktop tweaks (owner, Dec 15):
+   - the vertical "Mom-mentum" label starts level with the top of the photo
+     (the photo sits below the thin brown strip, so the label must too);
+   - a little ivory space between the green ticker and the brown band. */
+@container (min-width:1100px){
+  .offer{margin-top:clamp(20px,2.2cqi,36px)}
+  .offer .mm{top:calc(clamp(24px,2.4cqi,40px) + 8px)}
+}
