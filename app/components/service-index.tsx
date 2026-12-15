@@ -14,45 +14,38 @@ const ROWS: { href: string; name: MessageKey; desc: MessageKey }[] = [
 ];
 
 /**
- * "What we offer" (owner, Dec 15): the photo + brown band layout (it uses the
- * salon-* layout classes): heading in the mushroom band, the photo hanging from
- * it, and the four numbered rows beside the photo.
+ * "What we offer" (owner, Dec 15): photo on the left, heading in a mushroom
+ * band on the right, the four numbered rows under it. On desktop the photo
+ * spans both the heading and the list, so it ends exactly where the list ends.
+ * Tablet/phone: heading, photo, list stacked. Styles: "offer" block in globals.css.
  */
 export function ServiceIndex() {
   const t = useT();
   return (
-    <section className="salon offer" id="services" aria-labelledby="h-idx">
-      <div className="salon-band">
-        <div className="wrap g12 salon-g">
-          <figure className="salon-fig">
-            <Picture image={images.offer} ratio="5 / 6" sizes="(max-width: 1099px) 92vw, 45vw" />
-            <span className="mm it">{t("landing.salon.sticker")}</span>
-          </figure>
-          <div className="salon-head">
-            <p className="it ey-it on-c">{t("landing.services.eyebrow")}</p>
-            <h2 className="d h2 on-c" id="h-idx">
-              {t("landing.services.title")}
-            </h2>
-          </div>
+    <section className="offer" id="services" aria-labelledby="h-idx">
+      <div className="wrap g12 offer-g">
+        <figure className="offer-fig">
+          <Picture image={images.offer} sizes="(max-width: 1099px) 92vw, 45vw" />
+          <span className="mm it">{t("landing.salon.sticker")}</span>
+        </figure>
+        <div className="offer-head">
+          <p className="it ey-it on-c">{t("landing.services.eyebrow")}</p>
+          <h2 className="d h2 on-c" id="h-idx">
+            {t("landing.services.title")}
+          </h2>
         </div>
-      </div>
-      <div className="salon-body">
-        <div className="wrap g12">
-          <div className="salon-col">
-            <ul className="idx-list">
-              {ROWS.map((row, i) => (
-                <li key={row.href}>
-                  <a className="idx-row" href={row.href}>
-                    <span className="idx-no">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="d idx-name">{t(row.name)}</span>
-                    <span className="idx-desc">{t(row.desc)}</span>
-                    <Arrow className="idx-arr" stroke={1.3} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ul className="idx-list offer-list">
+          {ROWS.map((row, i) => (
+            <li key={row.href}>
+              <a className="idx-row" href={row.href}>
+                <span className="idx-no">{String(i + 1).padStart(2, "0")}</span>
+                <span className="d idx-name">{t(row.name)}</span>
+                <span className="idx-desc">{t(row.desc)}</span>
+                <Arrow className="idx-arr" stroke={1.3} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
