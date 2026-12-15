@@ -717,7 +717,41 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 /* ===== Section layouts swapped (owner, Dec 15) =====
    "What we offer" now uses the photo + brown band layout (salon-* classes).
    Salon uses the simple two-column layout (idx-head left, text column right). */
-.offer .idx-list{border-bottom:1px solid rgba(32,91,87,.2)}
 .salon-simple-col{grid-column:6/13;display:flex;flex-direction:column;gap:32px}
 @container (max-width:1099px){.salon-simple-col{grid-column:1/-1}}
 @container (max-width:760px){.salon-simple-col{gap:24px}}
+
+/* ===== "What we offer" (owner, Dec 15) =====
+   Desktop: one grid. The photo (left, bleeding to the page edge) spans the
+   heading row and the list row, so it ends exactly where the list ends.
+   The mushroom band = a thin strip across the top + the heading row, drawn
+   full width behind the photo. Tablet/phone: heading, photo, list stacked. */
+.offer{padding-bottom:clamp(56px,5cqi,88px);background:linear-gradient(var(--mush),var(--mush)) top/100% clamp(24px,2.4cqi,40px) no-repeat}
+.offer-g{grid-template-rows:auto 1fr;align-items:stretch}
+.offer-fig{grid-column:1/6;grid-row:1/3;margin:0 0 0 var(--bleed);padding-top:clamp(24px,2.4cqi,40px);position:relative;z-index:2;display:flex;min-height:clamp(460px,calc(100svh - 160px),760px)}
+.offer-fig [data-picture-slot]{height:100%;flex:1}
+.offer-head{grid-column:7/13;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:clamp(110px,11cqi,190px) 0 clamp(32px,3cqi,48px);position:relative}
+.offer-head::before{content:"";position:absolute;inset:0 -100vmax;background:var(--mush);z-index:-1}
+.offer-g{isolation:isolate}
+.offer-list{grid-column:7/13;grid-row:2;align-self:end;margin-top:clamp(24px,2.4cqi,40px)}
+.offer .mm{color:var(--ivory)}
+@container (max-width:1099px){
+  .offer{background:none;padding-top:56px}
+  .offer-g{grid-template-rows:none}
+  .offer-head{grid-column:1/-1!important;grid-row:auto;order:-1;padding:0 0 24px}
+  .offer-head::before{content:none}
+  .offer .on-c{color:var(--teal)!important}
+  .offer .ey-it{color:var(--mush-d)!important}
+  .offer-fig{grid-column:1/-1!important;grid-row:auto;margin:0;padding:0;display:block;min-height:0}
+  .offer-fig [data-picture-slot]{height:auto;aspect-ratio:16/9}
+  .offer .mm{position:static;display:block;writing-mode:horizontal-tb;transform:none;padding:12px 0 0;font-size:22px;color:var(--mush-d)}
+  .offer-list{grid-column:1/-1!important;grid-row:auto;margin-top:28px}
+}
+@container (max-width:760px){
+  .offer{padding-top:48px}
+  .offer .ey-it{font-size:19px}
+  .offer .h2{font-size:24px}
+  .offer-fig [data-picture-slot]{aspect-ratio:3/2}
+  .offer .mm{font-size:19px;padding-top:10px}
+}
+
