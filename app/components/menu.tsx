@@ -42,6 +42,7 @@ const BARS: Bar[] = [
 
 /**
  * Café menu: three bars, closed by default, one open at a time (accordion).
+ * Rendered inside the café's green band (owner, Dec 15), under the photo and text.
  * Desktop: the open list spans the row under all three bars.
  * Phone: CSS `order` puts each list directly under its own bar.
  * (`landing.bar.allergen` is deliberately not rendered.)
@@ -51,12 +52,11 @@ export function Menu() {
   const [open, setOpen] = useState<Bar["id"] | null>(null);
 
   return (
-    <section className="mn" aria-labelledby="h-menu">
-      <div className="wrap">
+    <div className="mn-in" role="region" aria-labelledby="h-menu">
         <div className="mn-hd">
-          <h2 className="d h2" id="h-menu">
+          <h3 className="d h2" id="h-menu">
             {t("landing.bar.menu")}
-          </h2>
+          </h3>
         </div>
         <div className="mn-g">
           {BARS.map((bar) => {
@@ -113,7 +113,6 @@ export function Menu() {
             </div>
           ))}
         </div>
-      </div>
-    </section>
+    </div>
   );
 }

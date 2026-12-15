@@ -4,7 +4,6 @@ import { ServiceIndex } from "./components/service-index";
 import { Salon } from "./components/salon";
 import { Childcare } from "./components/childcare";
 import { Cafe } from "./components/cafe";
-import { Menu } from "./components/menu";
 import { Shop } from "./components/shop";
 import { Reviews } from "./components/reviews";
 import { Visit } from "./components/visit";
@@ -23,7 +22,6 @@ export default function HomePage() {
         <Salon />
         <Childcare />
         <Cafe />
-        <Menu />
         <Shop />
         <Reviews />
         <Visit />

@@ -4,8 +4,12 @@ import { useT } from "../../lib/i18n/locale-context";
 import { images } from "../../lib/home-images";
 import { Bloom } from "./icons";
 import { Picture } from "./picture";
+import { Menu } from "./menu";
 
-/** Café: short teal band, text on the left, 4:3 photo bleeding right. The menu follows separately. */
+/**
+ * Café (owner, Dec 15): one green band. Text centred beside a wide panoramic
+ * photo (bleeding right), then the café menu bars as light cards in the band.
+ */
 export function Cafe() {
   const t = useT();
   return (
@@ -26,6 +30,7 @@ export function Cafe() {
             <Picture image={images.cafe} ratio="4 / 3" sizes="(max-width: 760px) 92vw, 50vw" />
           </figure>
         </div>
+        <Menu />
       </div>
     </section>
   );
