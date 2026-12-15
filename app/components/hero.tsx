@@ -9,12 +9,15 @@ import { Picture } from "./picture";
 import { Ticker } from "./ticker";
 import { telHref } from "./site";
 
-/** All four tiles are arched ("four rooms" as four doorways). */
-const TILES: { cls: string; href: string; label: MessageKey; image: ImageSlot; pad?: number }[] = [
-  { cls: "t-salon", href: "#salon", label: "landing.svc.salon", image: images.heroSalon },
-  { cls: "t-kids", href: "#care", label: "landing.svc.kids", image: images.heroKids },
-  { cls: "t-shop", href: "#shop", label: "landing.svc.shop", image: images.heroShop },
-  { cls: "t-cafe", href: "#cafe", label: "landing.svc.cafe", image: images.heroCafe },
+/**
+ * Four arched photos, no visible labels (owner, Dec 15). Each still links to the
+ * section its photo shows; the section name is the link's accessible name.
+ */
+const TILES: { cls: string; href: string; label: MessageKey; image: ImageSlot }[] = [
+  { cls: "t-salon", href: "#salon", label: "landing.svc.salon", image: images.hero1 },
+  { cls: "t-kids", href: "#care", label: "landing.svc.kids", image: images.hero2 },
+  { cls: "t-shop", href: "#salon", label: "landing.svc.salon", image: images.hero3 },
+  { cls: "t-cafe", href: "#salon", label: "landing.svc.salon", image: images.hero4 },
 ];
 
 /** Hero "four rooms": text on the left, a collage of the four spaces on the right. Includes the ticker. */
@@ -52,17 +55,13 @@ export function Hero() {
           <div className="hC-bg" />
           <div className="hC-grid">
             {TILES.map((tile) => (
-              <a key={tile.cls} className={`tile ${tile.cls}`} href={tile.href}>
+              <a key={tile.cls} className={`tile ${tile.cls}`} href={tile.href} aria-label={t(tile.label)}>
                 <Picture
                   image={tile.image}
                   arch
-                  pad={tile.pad}
                   sizes="(max-width: 760px) 44vw, (max-width: 1099px) 25vw, 220px"
                   priority
                 />
-                <span className="tag">
-                  <span className="it">{t(tile.label)}</span>
-                </span>
               </a>
             ))}
           </div>
