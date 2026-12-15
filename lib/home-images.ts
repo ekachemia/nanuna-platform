@@ -26,15 +26,16 @@ export const images = {
   hero2: { src: "/hero/kids-kitchen.jpg", alt: "landing.care.imgAlt", position: "55% 50%" },
   hero3: { src: "/hero/manicure-desk.jpg", alt: "landing.salon.imgAlt", position: "45% 65%" },
   hero4: { src: "/hero/hair-styling.jpg", alt: "landing.salon.imgAlt", position: "22% 50%" },
-  /** Salon section photo. */
-  salon: { src: "/about.jpg", alt: "landing.salon.imgAlt", position: "55% 30%" },
-  /** Childcare section photo (arched). */
-  care: { src: "/childcare.jpg", alt: "landing.care.imgAlt", position: "50% 40%" },
+  /** Salon section photo: the pedicure lounge. Photo from the owner, Dec 15. */
+  salon: { src: "/photos/pedicure-lounge.jpg", alt: "landing.salon.imgAlt", position: "50% 52%" },
+  /** Childcare section photo (arched on desktop/tablet): kids' room. Owner photo, Dec 15. */
+  care: { src: "/photos/kids-play.jpg", alt: "landing.care.imgAlt", position: "30% 32%" },
   /** Café section photo. Spec said 60% 40%; moved to 65% vertically so the 3:2
    *  phone crop keeps the cup and saucer (the 4:3 desktop crop is unaffected). */
   cafe: { src: "/cafe-terrace.jpg", alt: "landing.bar.imgAlt", position: "60% 65%" },
-  /** Shop section image: an illustration, shown whole. */
-  shop: { src: "/shop/handmade.png", alt: "landing.shop.imgAlt", fit: "contain" },
-  /** Booking page photo (arched). */
-  booking: { src: "/about.jpg", alt: "landing.salon.imgAlt", position: "55% 30%" },
+  /** Shop section photo: the Aura shop shelves. Owner photo, Dec 15. Fills the frame. */
+  shop: { src: "/photos/aura-shop.jpg", alt: "landing.shop.imgAlt", position: "50% 42%" },
+  /** Booking page photo (arched): the pedicure lounge. */
+  booking: { src: "/photos/pedicure-lounge.jpg", alt: "landing.salon.imgAlt", position: "50% 50%" },
 } satisfies Record<string, ImageSlot>;
+

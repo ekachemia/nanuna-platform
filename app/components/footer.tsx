@@ -13,7 +13,7 @@ export function Footer({ onHome }: { onHome: boolean }) {
       <div className="wrap">
         <div className="g12 ft-g">
           <div className="ft-brand">
-            <p className="d ft-wm">nanuna</p>
+            <img className="ft-logo" src="/brand/nanuna-logo-ivory.png" alt="Nanuna" width={720} height={252} />
             <p className="ft-desc">{t("landing.f.desc")}</p>
             <p className="ft-desc">{t("landing.c.addr")}</p>
           </div>

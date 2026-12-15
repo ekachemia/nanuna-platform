@@ -31,8 +31,8 @@ export function Header({ onHome }: { onHome: boolean }) {
   return (
     <header className="hd">
       <div className="wrap hd-in">
-        <a className="wm" href={onHome ? "#top" : "/"} aria-label="NANUNA">
-          NANUNA
+        <a className="wm" href={onHome ? "#top" : "/"}>
+          <img className="wm-logo" src="/brand/nanuna-logo.png" alt="Nanuna" width={720} height={252} />
         </a>
         <nav className="nav" aria-label={t("landing.nav.menu")}>
           {NAV.map((item) => (
@@ -131,8 +131,8 @@ function MobileMenu({
     >
       <div className="wrap">
         <div className="ov-hd">
-          <a className="wm" href={onHome ? "#top" : "/"} aria-label="NANUNA" onClick={onClose}>
-            NANUNA
+          <a className="wm" href={onHome ? "#top" : "/"} onClick={onClose}>
+            <img className="wm-logo" src="/brand/nanuna-logo.png" alt="Nanuna" width={720} height={252} />
           </a>
           <button ref={closeRef} type="button" className="burger" aria-expanded="true" aria-controls="nn-menu" onClick={onClose}>
             <Plus />

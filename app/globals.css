@@ -651,3 +651,25 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .visit-l .b{width:100%}
 }
 
+
+/* ===== Logo (owner, Dec 15): replaces the "NANUNA" text wordmark ===== */
+.wm-logo{display:block;height:38px;width:auto}
+.ft-logo{display:block;align-self:flex-start;height:60px;width:auto;max-width:100%;object-fit:contain;margin-bottom:8px}
+@container (max-width:760px){.wm-logo{height:32px}.ft-logo{height:52px}}
+
+/* ===== Language switch (owner, Dec 15): same family as the buttons =====
+   8px corners, 44px tall, 1.5px teal border, Instrument Sans 14px/500.
+   Selected language = solid teal; the other turns light mushroom on hover. */
+.lg{display:inline-flex;height:44px;border:1.5px solid #205B57;border-radius:8px;overflow:hidden;background:transparent}
+.lg button{height:100%;min-width:48px;padding:0 14px;border:0;font:500 14px/1 var(--f-t);letter-spacing:0;color:#205B57;background:transparent;transition:background-color .2s,color .2s}
+.lg button+button{border-left:1.5px solid #205B57}
+.lg button:hover:not(.on){background:#EDE3DF}
+.lg button.on{background:#205B57;color:#FAF7F2}
+.nn .lg button:focus-visible{outline:2px solid var(--terra);outline-offset:-5px}
+@media (prefers-reduced-motion:reduce){.lg button{transition:none}}
+
+/* 1.5px outlines: Chrome rounds 1.5px borders down to 1px on every screen, so
+   outlined controls draw their 1.5px line as an inset shadow instead. */
+.b-sec{border-color:transparent;box-shadow:inset 0 0 0 1.5px #205B57}
+.lg{border:0;box-shadow:inset 0 0 0 1.5px #205B57}
+.lg button+button{border-left:0;box-shadow:inset 1.5px 0 0 #205B57}
