@@ -32,9 +32,9 @@ export const images = {
   salon: { src: "/photos/pedicure-lounge.jpg", alt: "landing.salon.imgAlt", position: "50% 55%" },
   /** Childcare section photo (arched on desktop/tablet): kids' room. Owner photo, Dec 15. */
   care: { src: "/photos/kids-play.jpg", alt: "landing.care.imgAlt", position: "30% 32%" },
-  /** Café section photo. Spec said 60% 40%; moved to 65% vertically so the 3:2
-   *  phone crop keeps the cup and saucer (the 4:3 desktop crop is unaffected). */
-  cafe: { src: "/cafe-terrace.jpg", alt: "landing.bar.imgAlt", position: "60% 65%" },
+  /** Café section photo: the rooftop terrace at sunset, view over Tbilisi.
+   *  Owner photo, Dec 15. Crop keeps the table, chairs and the mountain line. */
+  cafe: { src: "/photos/terrace-view.jpg", alt: "landing.bar.imgAlt", position: "50% 62%" },
   /** Shop section photo: the Aura shop shelves. Owner photo, Dec 15. Fills the frame. */
   shop: { src: "/photos/aura-shop.jpg", alt: "landing.shop.imgAlt", position: "50% 42%" },
   /** Booking page photo (arched): the pedicure lounge. */
