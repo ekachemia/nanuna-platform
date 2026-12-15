@@ -796,3 +796,18 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .sx-fig,.care-vis .care-fig{width:72%}
   .care-vis .care-fig [data-picture-slot]{border-radius:9999px 9999px 0 0!important;aspect-ratio:4/5!important}
 }
+
+/* ===== Café as one green band (owner, Dec 15, option C) =====
+   Text centred beside a wide panoramic photo, then the menu bars inside the
+   band: ivory cards, the open one dark mushroom (4.5:1 contrast), its dishes on an ivory panel. */
+.cafe{padding-block:clamp(56px,5cqi,88px)}
+.cafe-top{align-items:center}
+.cafe-fig [data-picture-slot]{aspect-ratio:16/9!important}
+.mn-in{margin-top:clamp(40px,4cqi,64px)}
+.cafe .mn-hd .h2{color:var(--ivory)}
+.cafe .mn-card:not(.on){background:var(--ivory);color:var(--teal)}
+.cafe .mn-card.on{background:var(--mush-d);color:var(--ivory)}
+.cafe .mn-panel .lbl,.cafe .mn-panel .bloom{color:var(--mush-d)}
+.cafe .mn-panel{background:var(--ivory);border-top-color:var(--mush-d)}
+/* On the green band the terracotta focus ring is too faint (2.4:1); use ivory there. */
+.cafe .mn-card:focus-visible{outline-color:var(--ivory)}
