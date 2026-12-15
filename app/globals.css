@@ -697,3 +697,19 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .facts,.cats{margin-top:28px}
   .shop-txt{padding-top:0}
 }
+
+/* ===== Salon section on desktop (owner, Dec 15) =====
+   Same layout, but (1) no empty brown strip under the menu bar: the photo starts
+   just below it, and (2) the whole section fits one laptop screen: the photo's
+   height follows the screen height (max 724px), so the text, treatments and
+   button aren't cut off at the bottom when you jump to the section. */
+@container (min-width:1100px){
+  .salon-band{padding-top:clamp(20px,2.2cqi,36px)}
+  .salon-fig [data-picture-slot]{aspect-ratio:auto!important;height:clamp(420px,calc(100svh - 150px),724px)}
+  .salon-fig{margin-bottom:max(-340px,calc(-1*(100svh - 150px) + 200px))}
+  .salon-head{padding-bottom:clamp(24px,2.4cqi,40px)}
+  .salon-body{padding-top:clamp(22px,2.2cqi,36px)}
+  .salon-col{gap:18px}
+  .treat>div{padding:12px 0 13px}
+  .salon-head{gap:14px}
+}
