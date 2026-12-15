@@ -20,18 +20,12 @@ export type ImageSlot = {
 };
 
 export const images = {
-  /** Hero collage, "Salon" tile (arched). */
-  heroSalon: { src: "/spa-brunch.jpg", alt: "landing.hero.imgAlt", position: "50% 35%" },
-  /** Hero collage, "Kids' Space" tile. */
-  heroKids: { src: "/childcare.jpg", alt: "landing.care.imgAlt", position: "50% 60%" },
-  /** Hero collage, "Terrace Café" tile (keep the woman and the cup in frame).
-   *  Spec said 60% 40%; moved left to 37% because the desktop tile is very narrow
-   *  and the cup (far left of the photo) fell out of frame. */
-  heroCafe: { src: "/cafe-terrace.jpg", alt: "landing.bar.imgAlt", position: "37% 40%" },
-  /** Hero collage, "Shop" tile. The spec had the handmade illustration here;
-   *  replaced (owner's request) with the salon interior photo until a real
-   *  shop photo exists. */
-  heroShop: { src: "/hero.jpg", alt: "landing.salon.imgAlt", position: "50% 45%" },
+  /** Hero collage: four arched photos, no labels (owner photos, Dec 15).
+   *  Order on the page: 1 left (tall), 2 top middle, 3 bottom middle, 4 right (tall). */
+  hero1: { src: "/hero/salon-chair.jpg", alt: "landing.salon.imgAlt", position: "35% 55%" },
+  hero2: { src: "/hero/kids-kitchen.jpg", alt: "landing.care.imgAlt", position: "55% 50%" },
+  hero3: { src: "/hero/manicure-desk.jpg", alt: "landing.salon.imgAlt", position: "45% 65%" },
+  hero4: { src: "/hero/hair-styling.jpg", alt: "landing.salon.imgAlt", position: "22% 50%" },
   /** Salon section photo. */
   salon: { src: "/about.jpg", alt: "landing.salon.imgAlt", position: "55% 30%" },
   /** Childcare section photo (arched). */
