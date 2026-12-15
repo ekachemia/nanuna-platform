@@ -10,11 +10,12 @@ import { Ticker } from "./ticker";
 import { telHref } from "./site";
 
 /**
- * Four arched photos, no visible labels (owner, Dec 15). Each still links to the
- * section its photo shows; the section name is the link's accessible name.
+ * Hero collage (owner, Dec 15): only the first photo is arched, the other three
+ * are plain rectangles, as in the original design. No visible labels; each tile
+ * links to the section its photo shows, with that name as its accessible label.
  */
-const TILES: { cls: string; href: string; label: MessageKey; image: ImageSlot }[] = [
-  { cls: "t-salon", href: "#salon", label: "landing.svc.salon", image: images.hero1 },
+const TILES: { cls: string; href: string; label: MessageKey; image: ImageSlot; arch?: boolean }[] = [
+  { cls: "t-salon", href: "#salon", label: "landing.svc.salon", image: images.hero1, arch: true },
   { cls: "t-kids", href: "#care", label: "landing.svc.kids", image: images.hero2 },
   { cls: "t-shop", href: "#salon", label: "landing.svc.salon", image: images.hero3 },
   { cls: "t-cafe", href: "#salon", label: "landing.svc.salon", image: images.hero4 },
@@ -58,7 +59,7 @@ export function Hero() {
               <a key={tile.cls} className={`tile ${tile.cls}`} href={tile.href} aria-label={t(tile.label)}>
                 <Picture
                   image={tile.image}
-                  arch
+                  arch={tile.arch}
                   sizes="(max-width: 760px) 44vw, (max-width: 1099px) 25vw, 220px"
                   priority
                 />
