@@ -764,3 +764,35 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .offer{margin-top:clamp(20px,2.2cqi,36px)}
   .offer .mm{top:calc(clamp(24px,2.4cqi,40px) + 8px)}
 }
+
+/* ===== Salon + Childcare, hero-style (owner, Dec 15) =====
+   Like the hero: text on ivory beside a colour block that bleeds to the page
+   edge, with an arched photo sitting in it. Salon: block on the right
+   (mushroom). Childcare: mirrored, block on the left (light pink-beige), so
+   the page alternates sides. */
+.sx{padding-block:clamp(56px,5cqi,88px)}
+.sx-txt{grid-column:1/7;display:flex;flex-direction:column;gap:22px;align-self:center}
+.sx-vis{grid-column:8/13;position:relative;padding:clamp(36px,3.6cqi,56px) 0}
+.sx-bg{position:absolute;top:0;bottom:0;left:22%;right:var(--bleed);background:var(--mush)}
+.sx-fig{position:relative;z-index:1;margin:0;width:80%}
+.care-txt{grid-column:7/13;grid-row:1}
+.care-vis{grid-column:1/6;grid-row:1;position:relative;padding:clamp(36px,3.6cqi,56px) 0}
+.care-bg{position:absolute;top:0;bottom:0;right:22%;left:var(--bleed);background:var(--tint)}
+.care-vis .care-fig{position:relative;z-index:1;width:80%;margin:0 0 0 auto}
+.facts{grid-row:2}
+@container (max-width:1099px){
+  .sx-txt{grid-column:1/-1}
+  .sx-vis{grid-column:1/-1;margin-top:36px;padding:28px 0}
+  .sx-bg{left:30%;right:calc(-1*var(--pad))}
+  .sx-fig{width:55%;max-width:420px}
+  .care-txt{grid-column:1/-1;grid-row:1}
+  .care-vis{grid-column:1/-1;grid-row:2;margin-top:36px;padding:28px 0}
+  .care-bg{right:30%;left:calc(-1*var(--pad))}
+  .care-vis .care-fig{width:55%;max-width:420px;margin:0 0 0 auto}
+  .facts{grid-row:3}
+}
+@container (max-width:760px){
+  .sx-vis,.care-vis{margin-top:24px;padding:20px 0}
+  .sx-fig,.care-vis .care-fig{width:72%}
+  .care-vis .care-fig [data-picture-slot]{border-radius:9999px 9999px 0 0!important;aspect-ratio:4/5!important}
+}

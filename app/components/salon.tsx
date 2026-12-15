@@ -4,6 +4,8 @@ import { useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
 import { Bloom } from "./icons";
 import { Button } from "./button";
+import { Picture } from "./picture";
+import { images } from "../../lib/home-images";
 
 const TREATMENTS: [MessageKey, MessageKey][] = [
   ["landing.salon.t1.n", "landing.salon.t1.d"],
@@ -13,16 +15,16 @@ const TREATMENTS: [MessageKey, MessageKey][] = [
 ];
 
 /**
- * Salon (owner, Dec 15): simple two-column layout, no photo. Heading on the
- * left (sticky on desktop, like the old "What we offer"); paragraph,
- * treatments and the Book button on the right.
+ * Salon (owner, Dec 15): hero-style. Text on the left (heading, paragraph,
+ * treatments, Book button); on the right a mushroom block bleeding to the page
+ * edge with the arched pedicure-lounge photo in it.
  */
 export function Salon() {
   const t = useT();
   return (
-    <section className="idx salon-simple" id="salon" aria-labelledby="h-salon">
+    <section className="sx" id="salon" aria-labelledby="h-salon">
       <div className="wrap g12">
-        <div className="idx-head">
+        <div className="sx-txt">
           <p className="lbl">
             <Bloom />
             <span>{t("landing.salon.eyebrow")}</span>
@@ -30,8 +32,6 @@ export function Salon() {
           <h2 className="d h2" id="h-salon">
             {t("landing.salon.title")}
           </h2>
-        </div>
-        <div className="salon-simple-col">
           <p className="body">{t("landing.salon.body")}</p>
           <dl className="treat">
             {TREATMENTS.map(([name, desc]) => (
@@ -46,6 +46,12 @@ export function Salon() {
               {t("landing.nav.join")}
             </Button>
           </div>
+        </div>
+        <div className="sx-vis">
+          <div className="sx-bg" />
+          <figure className="sx-fig">
+            <Picture image={images.salon} ratio="4 / 5" arch sizes="(max-width: 760px) 70vw, (max-width: 1099px) 50vw, 420px" />
+          </figure>
         </div>
       </div>
     </section>
