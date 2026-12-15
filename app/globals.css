@@ -713,3 +713,11 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
   .treat>div{padding:12px 0 13px}
   .salon-head{gap:14px}
 }
+
+/* ===== Section layouts swapped (owner, Dec 15) =====
+   "What we offer" now uses the photo + brown band layout (salon-* classes).
+   Salon uses the simple two-column layout (idx-head left, text column right). */
+.offer .idx-list{border-bottom:1px solid rgba(32,91,87,.2)}
+.salon-simple-col{grid-column:6/13;display:flex;flex-direction:column;gap:32px}
+@container (max-width:1099px){.salon-simple-col{grid-column:1/-1}}
+@container (max-width:760px){.salon-simple-col{gap:24px}}
