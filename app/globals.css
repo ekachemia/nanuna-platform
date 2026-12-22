@@ -866,3 +866,30 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 
 /* Nail printer: pricing line under the five points (owner, Dec 22). */
 .printer-price{margin:0;font-size:17px;line-height:1.5;color:var(--teal);font-weight:500}
+
+/* ===== Owner, Dec 22 (2) =====
+   Shop photo a bit smaller: it ends at the content edge instead of bleeding
+   to the window edge (laptop and up). */
+@container (min-width:1100px){.shop-fig{margin-right:0}}
+
+/* "Come to Nanuna": smaller text. The band is a slightly deeper brown so the
+   ivory text stays readable (4.8:1) at these smaller sizes. */
+.visit{background:#8A6658}
+.big{font-size:clamp(30px,3.2cqi,46px)}
+.ka .big{font-size:clamp(22px,2.2cqi,31px)}
+.visit-l{gap:22px}
+.visit-sub,.ka .visit-sub{font-size:19px}
+.vrow{font-size:19px;padding:12px 0}
+.ka .vrow{font-size:17px}
+@container (max-width:760px){
+  .big{font-size:28px}.ka .big{font-size:22px}
+  .visit-sub,.ka .visit-sub{font-size:17px}
+  .vrow{font-size:17px;padding:8px 0}.ka .vrow{font-size:16px}
+}
+
+/* Nanuna info columns: every line under the rules in one size and rhythm;
+   prices no longer in the larger serif, just a little bolder and teal. */
+.care-card{gap:10px}
+.care-cd,.care-price li{font-size:15.5px;line-height:1.6}
+.care-price{gap:0}
+.care-price .amt{font-family:inherit;font-size:inherit;line-height:inherit;font-weight:600}
