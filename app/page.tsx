@@ -2,6 +2,7 @@ import { SiteShell } from "./components/site-shell";
 import { Hero } from "./components/hero";
 import { ServiceIndex } from "./components/service-index";
 import { Salon } from "./components/salon";
+import { NailPrinter } from "./components/nail-printer";
 import { Childcare } from "./components/childcare";
 import { Cafe } from "./components/cafe";
 import { Shop } from "./components/shop";
@@ -20,6 +21,7 @@ export default function HomePage() {
         <Hero />
         <ServiceIndex />
         <Salon />
+        <NailPrinter />
         <Childcare />
         <Cafe />
         <Shop />
