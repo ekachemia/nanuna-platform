@@ -6,44 +6,12 @@ import { images } from "../../lib/home-images";
 import { Bloom } from "./icons";
 import { Picture } from "./picture";
 
-/** Three info cards (owner, Dec 22): conditions, hourly pricing, age group. */
-const CARDS: { icon: "family" | "clock" | "child"; title: MessageKey; lines: MessageKey[] }[] = [
-  { icon: "family", title: "landing.care.c1.t", lines: ["landing.care.c1.d"] },
-  { icon: "clock", title: "landing.care.c2.t", lines: ["landing.care.c2.l1", "landing.care.c2.l2"] },
-  { icon: "child", title: "landing.care.c3.t", lines: ["landing.care.c3.d"] },
+/** Three info columns (owner, Dec 22): conditions, hourly pricing, age group. No icons. */
+const CARDS: { title: MessageKey; lines: MessageKey[] }[] = [
+  { title: "landing.care.c1.t", lines: ["landing.care.c1.d"] },
+  { title: "landing.care.c2.t", lines: ["landing.care.c2.l1", "landing.care.c2.l2"] },
+  { title: "landing.care.c3.t", lines: ["landing.care.c3.d"] },
 ];
-
-/** Minimal line icons in the site's style (1.5px teal strokes). Decorative. */
-function CardIcon({ name }: { name: "family" | "clock" | "child" }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      {name === "family" && (
-        <g {...common}>
-          <circle cx="8.5" cy="6.5" r="2.8" />
-          <path d="M3.5 20v-2.2a5 5 0 0 1 10 0V20" />
-          <circle cx="17" cy="10.5" r="2" />
-          <path d="M14.2 20v-1.2a2.8 2.8 0 0 1 5.6 0V20" />
-        </g>
-      )}
-      {name === "clock" && (
-        <g {...common}>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5V12l3 2" />
-        </g>
-      )}
-      {name === "child" && (
-        <g {...common}>
-          <circle cx="12" cy="13" r="7" />
-          <path d="M12 6c0-1.7 1.3-2.8 2.8-2.4" />
-          <path d="M9.6 15.6c1.3 1 3.5 1 4.8 0" />
-          <circle cx="9.6" cy="12" r=".6" fill="currentColor" />
-          <circle cx="14.4" cy="12" r=".6" fill="currentColor" />
-        </g>
-      )}
-    </svg>
-  );
-}
 
 /**
  * Childcare (owner, Dec 15): hero-style, mirrored. On the left a light pink-beige
@@ -76,17 +44,21 @@ export function Childcare() {
         <ul className="care-cards">
           {CARDS.map((card) => (
             <li key={card.title} className="care-card">
-              <span className="care-ic">
-                <CardIcon name={card.icon} />
-              </span>
               <h3 className="d care-ct">{t(card.title)}</h3>
               {card.lines.length === 1 ? (
                 <p className="care-cd">{t(card.lines[0]!)}</p>
               ) : (
                 <ul className="care-cd care-price">
-                  {card.lines.map((line) => (
-                    <li key={line}>{t(line)}</li>
-                  ))}
+                  {card.lines.map((line) => {
+                    // "First hour — 25 GEL": the amount after the dash is set larger.
+                    const [label, amount] = t(line).split(" — ");
+                    return (
+                      <li key={line}>
+                        <span>{label}</span>
+                        {amount && <span className="amt">{amount}</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </li>

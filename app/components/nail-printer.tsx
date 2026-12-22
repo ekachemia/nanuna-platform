@@ -4,7 +4,6 @@ import { useT } from "../../lib/i18n/locale-context";
 import type { MessageKey } from "../../lib/i18n";
 import { images } from "../../lib/home-images";
 import { Bloom } from "./icons";
-import { Button } from "./button";
 import { Picture } from "./picture";
 
 const POINTS: MessageKey[] = [
@@ -18,7 +17,7 @@ const POINTS: MessageKey[] = [
 /**
  * Nail printer (owner, Dec 22). Same layout as "What we offer" (offer-* classes):
  * photo on the left spanning the whole section, heading in the mushroom band,
- * then the text, five points, closing line and a Book button beside the photo.
+ * then the text and the five points beside the photo.
  */
 export function NailPrinter() {
   const t = useT();
@@ -44,12 +43,6 @@ export function NailPrinter() {
               </li>
             ))}
           </ul>
-          <p className="printer-closing">{t("landing.printer.closing")}</p>
-          <div>
-            <Button variant="main" arrow="forward" href="/book">
-              {t("landing.nav.join")}
-            </Button>
-          </div>
         </div>
       </div>
     </section>
