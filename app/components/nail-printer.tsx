@@ -17,7 +17,7 @@ const POINTS: MessageKey[] = [
 /**
  * Nail printer (owner, Dec 22). Same layout as "What we offer" (offer-* classes):
  * photo on the left spanning the whole section, heading in the mushroom band,
- * then the text and the five points beside the photo.
+ * then the text, the five points and the pricing line beside the photo.
  */
 export function NailPrinter() {
   const t = useT();
@@ -43,6 +43,7 @@ export function NailPrinter() {
               </li>
             ))}
           </ul>
+          <p className="printer-price">{t("landing.printer.price")}</p>
         </div>
       </div>
     </section>

@@ -863,3 +863,6 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 .care-price .amt{font-family:var(--f-d);font-size:22px;line-height:1.2;color:var(--teal);white-space:nowrap}
 @container (max-width:760px){.care-cards{gap:24px}.care-card{padding:18px 0 0}}
 
+
+/* Nail printer: pricing line under the five points (owner, Dec 22). */
+.printer-price{margin:0;font-size:17px;line-height:1.5;color:var(--teal);font-weight:500}
