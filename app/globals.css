@@ -21,6 +21,10 @@
 @font-face{font-family:'Noto Sans Georgian';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/noto-sans-georgian-symbols-400-normal.woff2) format('woff2');unicode-range:U+25A0-27BF}
 @font-face{font-family:'Noto Sans Georgian';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/noto-sans-georgian-symbols-600-normal.woff2) format('woff2');unicode-range:U+25A0-27BF}
 
+/* The lari sign (₾, prices in Childcare) isn't in the subsets above; this small
+   Noto Sans Georgian file supplies just that character. */
+@font-face{font-family:'Noto Sans Georgian';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/noto-sans-georgian-lari-400.woff2) format('woff2');unicode-range:U+20BE}
+
 /* ===== PORTED: reference/styles.css =====
    (The handoff's .btn / .tel / .back rules were removed on Dec 14: all buttons now
    use the Button component, styled in the "Button" block at the end.) */
@@ -811,3 +815,20 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 .cafe .mn-panel{background:var(--ivory);border-top-color:var(--mush-d)}
 /* On the green band the terracotta focus ring is too faint (2.4:1); use ivory there. */
 .cafe .mn-card:focus-visible{outline-color:var(--ivory)}
+
+/* ===== Childcare copy + info cards (owner, Dec 22) =====
+   A short serif line above the description, and three cards (icon in a teal
+   circle like the menu bars' icons, serif title, short text) in place of the
+   four fact lines. Square corners, thin teal border: the site's card style. */
+.care-hook{font-family:var(--f-d);font-size:clamp(21px,1.9cqi,26px);line-height:1.3;color:var(--teal);margin:0}
+.care-cards{grid-column:1/-1;grid-row:2;list-style:none;margin:clamp(40px,4cqi,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.care-card{display:flex;flex-direction:column;gap:12px;padding:28px 26px 30px;background:var(--ivory);border:1px solid rgba(32,91,87,.2)}
+.care-ic{width:48px;height:48px;border:1px solid var(--teal);border-radius:50%;display:grid;place-items:center;color:var(--teal);margin-bottom:6px}
+.care-ct{font-size:clamp(20px,1.7cqi,23px);line-height:1.25;color:var(--teal);font-weight:400;margin:0}
+.care-cd{font-size:15.5px;line-height:1.6;color:var(--ink-2);margin:0}
+.care-price{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+@container (max-width:1099px){.care-cards{grid-row:3}}
+@container (max-width:760px){.care-cards{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:32px}.care-card{padding:22px 20px 24px}}
+/* Phone: the photo sits on the right of its block, so anchor the (long, in
+   Georgian) "safe & fun!" sticker to the photo's right edge to keep it on screen. */
+@container (max-width:760px){.care-vis .safe{left:auto!important;right:-4px!important;white-space:normal;max-width:calc(100cqi - 28px);text-align:center}}
