@@ -2,7 +2,11 @@
 
 import { useT } from "../../lib/i18n/locale-context";
 
-/** Reviews band: two placeholder lines until real reviews exist. */
+/**
+ * Reviews band: two placeholder lines until real reviews exist.
+ * Not shown on the page for now (owner, Dec 22); add <Reviews /> back in
+ * app/page.tsx once there are real reviews.
+ */
 export function Reviews() {
   const t = useT();
   return (
