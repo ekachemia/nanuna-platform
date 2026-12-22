@@ -832,3 +832,19 @@ container-type:inline-size;background:var(--ivory);color:var(--ink);font-family:
 /* Phone: the photo sits on the right of its block, so anchor the (long, in
    Georgian) "safe & fun!" sticker to the photo's right edge to keep it on screen. */
 @container (max-width:760px){.care-vis .safe{left:auto!important;right:-4px!important;white-space:normal;max-width:calc(100cqi - 28px);text-align:center}}
+
+/* ===== Nail printer section (owner, Dec 22) =====
+   Reuses the "What we offer" layout (.offer). The image is a product shot on
+   white, shown whole on a white panel; text, points and button sit beside it. */
+.printer .offer-fig [data-picture-slot]{background:#fff}
+.printer-body{grid-column:7/13;grid-row:2;align-self:end;margin-top:clamp(24px,2.4cqi,40px);display:flex;flex-direction:column;gap:20px}
+.printer-points{list-style:none;margin:0;padding:0;border-bottom:1px solid rgba(32,91,87,.2)}
+.printer-points li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid rgba(32,91,87,.2);font-size:16px;line-height:1.5;color:var(--ink)}
+.printer-points .bloom{flex:none;width:14px;height:14px;margin-top:5px;color:var(--terra)}
+.printer-closing{font-family:var(--f-d);font-size:clamp(21px,1.9cqi,26px);line-height:1.3;color:var(--teal);margin:4px 0 0}
+@container (min-width:1100px){.printer.offer{margin-top:0}}
+@container (max-width:1099px){
+  .printer-body{grid-column:1/-1!important;grid-row:auto;margin-top:28px}
+  .printer .offer-fig [data-picture-slot]{aspect-ratio:4/3}
+}
+@container (max-width:760px){.printer .offer-fig [data-picture-slot]{aspect-ratio:1/1}}

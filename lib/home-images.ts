@@ -30,6 +30,9 @@ export const images = {
   offer: { src: "/hero/salon-chair.jpg", alt: "landing.salon.imgAlt", position: "45% 55%" },
   /** Salon section photo (arched, in the mushroom block): the pedicure lounge. */
   salon: { src: "/photos/pedicure-lounge.jpg", alt: "landing.salon.imgAlt", position: "50% 55%" },
+  /** Nail printer section: O’2NAILS printer, phone app and a printed nail (owner
+   *  image, headline cropped off). A product shot on white: shown whole. */
+  printer: { src: "/photos/nail-printer.jpg", alt: "landing.printer.imgAlt", fit: "contain" },
   /** Childcare section photo (arched on desktop/tablet): kids' room. Owner photo, Dec 15. */
   care: { src: "/photos/kids-play.jpg", alt: "landing.care.imgAlt", position: "30% 32%" },
   /** Café section photo: the rooftop terrace at sunset, view over Tbilisi.
