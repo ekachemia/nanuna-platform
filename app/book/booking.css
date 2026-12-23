@@ -1,0 +1,102 @@
+/* Booking flow (app/book). Uses the site's design tokens from app/globals.css (.nn root):
+   square-cornered fields and cards, rounded corners only on buttons, serif headlines.
+   Layout switches with container queries on .nn, like the rest of the site. */
+.bf{padding-block:clamp(32px,4cqi,64px) clamp(72px,7cqi,112px)}
+.bf-wrap{display:flex;flex-direction:column;gap:clamp(24px,3cqi,40px)}
+.nn .bf h1{font-family:var(--f-d);font-weight:400;font-size:clamp(28px,3cqi,42px);line-height:1.15;letter-spacing:-.01em;color:var(--teal)}
+.ka .bf h1{font-size:clamp(22px,2.4cqi,32px);line-height:1.3;letter-spacing:0}
+.nn .bf h2{font-family:var(--f-d);font-weight:400;font-size:22px;line-height:1.2;color:var(--teal)}
+.ka .bf h2{font-size:18px}
+.bf p{color:var(--ink-2)}
+.bf section{display:flex;flex-direction:column;gap:20px}
+.bf-sub{max-width:60ch}
+
+/* steps */
+.bf-steps{display:flex;gap:10px}
+.bf-steps li{flex:1;display:flex;align-items:center;gap:10px;padding-top:12px;border-top:2px solid var(--mush-l);font:600 12px/1.3 var(--f-t);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ka .bf-steps li{letter-spacing:.02em;text-transform:none;font-size:13px}
+.bf-steps i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--tint);font-style:normal;font-size:12px;flex:none;letter-spacing:0}
+.bf-steps li.done{border-color:var(--teal);color:var(--teal)}.bf-steps li.done i{background:var(--teal);color:var(--ivory)}
+.bf-steps li.now{border-color:var(--terra);color:var(--mush-d)}.bf-steps li.now i{background:var(--terra);color:var(--ivory)}
+.bf-steps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* layout */
+.bf-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+.bf-main{min-width:0}
+.bf-aside{display:none}
+
+/* services */
+.bf-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.bf-card{display:flex;align-items:center;gap:16px;padding:18px 20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--mush-l);cursor:pointer;transition:box-shadow .2s,background-color .2s}
+.bf-card:hover{box-shadow:inset 0 0 0 1.5px var(--mush)}
+.bf-card.on{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.bf-card input,.bf-agree input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--teal)}
+.bf-card-body{display:flex;flex-direction:column;gap:2px;flex:1}.bf-card-body b{font:500 17px/1.3 var(--f-t);color:var(--ink)}
+.bf-card-body small{font-size:14px;color:var(--ink-2)}.bf-card-body em{font-style:normal;font-weight:600;color:var(--mush-d)}
+.bf-card:has(input:focus-visible),.bf-agree:has(input:focus-visible){outline:2px solid var(--terra);outline-offset:3px}
+.bf-card input:focus-visible,.bf-agree input:focus-visible{outline:none}
+
+/* fields */
+.bf-field{display:flex;flex-direction:column;gap:8px;font:500 14px/1.3 var(--f-t);color:var(--ink)}
+.bf-field small{font-weight:400;font-size:13px;color:var(--ink-2)}.bf-between{display:flex;justify-content:space-between;gap:8px}
+.bf-label{font:500 14px/1.3 var(--f-t);color:var(--ink)}
+.bf input:not([type=checkbox]),.bf select,.bf textarea{width:100%;height:48px;border:0;border-radius:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--mush-l);padding:0 14px;font:400 16px/1.4 var(--f-t);color:var(--ink)}
+.bf textarea{height:auto;padding:12px 14px;resize:none}
+.bf input:focus,.bf select:focus,.bf textarea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--teal)}
+.bf-code{letter-spacing:.4em;text-align:center;font-size:22px!important;font-weight:500!important;max-width:280px}
+.bf-phone{display:flex;gap:8px;align-items:center}.bf-prefix{font-weight:600;color:var(--ink-2)}
+.bf-phone input{flex:1;min-width:0}
+.bf-phone .b{flex:none;padding:0 16px}
+
+/* dates, times, payment (they are buttons, so 8px corners like the site's buttons) */
+.bf-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bf-days button,.bf-times button,.bf-pay button{border:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--mush-l);font:500 15px/1.2 var(--f-t);color:var(--ink);cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s}
+.bf-days button:hover,.bf-times button:hover,.bf-pay button:hover{box-shadow:inset 0 0 0 1.5px var(--teal)}
+.bf-days button{padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px}.bf-days small{font-size:12px;font-weight:400;color:var(--ink-2)}
+.bf-days button.on,.bf-times button.on,.bf-pay button.on{background:var(--teal);box-shadow:none;color:var(--ivory)}.bf-days button.on small{color:var(--ivory)}
+.bf-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bf-times button{height:44px}
+.bf-pay{display:flex;gap:8px}.bf-pay button{flex:1;height:44px}
+.bf-agree{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+/* bottom bar and buttons */
+.bf-bar{display:flex;flex-direction:column;gap:12px;margin-top:8px}.bf-bar.row{flex-direction:row;align-items:center;justify-content:space-between}
+.bf-sum{display:flex;justify-content:space-between;font-size:15px}.bf-sum b{color:var(--teal)}
+.bf .b:disabled{opacity:.45;cursor:not-allowed}
+.bf .b:disabled:hover{background:#205B57;border-color:#205B57}
+.bf .b-sec:disabled:hover{background:transparent}
+.bf-bar .b-main{flex:1}
+.bf-error{padding:14px 16px;background:var(--tint);box-shadow:inset 3px 0 0 var(--terra);color:var(--ink)!important;font-weight:500}
+
+/* confirmation */
+.bf-done{align-items:stretch;max-width:640px;margin-inline:auto;width:100%;text-align:center}
+.bf-check{width:64px;height:64px;border-radius:50%;background:var(--terra);color:var(--ivory);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.bf-receipt{display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--tint);text-align:left}
+.bf-receipt div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.bf-receipt span{color:var(--ink-2)}.bf-receipt b{font-weight:600;color:var(--ink);text-align:right}
+.bf-change{display:flex;flex-direction:column;gap:12px;padding:22px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--teal);text-align:left;align-items:flex-start}
+.bf-done>.b-link{align-self:center}
+
+/* summary card */
+.bf-aside{flex-direction:column;gap:14px;padding:28px;background:var(--tint)}
+.bf-aside ul{display:flex;flex-direction:column;gap:12px}
+.bf-aside li{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--ink)}.bf-aside li span{display:flex;flex-direction:column;font-weight:500}
+.bf-aside li small{font-weight:400;color:var(--ink-2);font-size:13px}.bf-aside li b{color:var(--mush-d);white-space:nowrap;font-weight:600}
+.bf-aside-when{padding-top:14px;border-top:1px solid var(--mush-l);font-weight:600;color:var(--teal)}
+.bf-aside-total{padding-top:14px;border-top:1px solid var(--mush-l);font:400 24px/1.2 var(--f-d);color:var(--teal)}
+.bf-aside-call{font-size:13px;color:var(--ink-2)}.bf-aside-call a{color:var(--teal);font-weight:600;white-space:nowrap;text-decoration:underline!important;text-underline-offset:4px}
+
+.bf-debug{margin-top:24px;font-size:12px}.bf-debug pre{overflow:auto;max-height:360px;background:#fff;padding:10px}
+
+@container (max-width:640px){
+  .bf-phone{flex-wrap:wrap}.bf-phone .b{width:100%}
+  .bf-steps li span{display:none}.bf-steps li.now span{display:inline}
+}
+@container (min-width:900px){
+  .bf-grid{grid-template-columns:minmax(0,1fr) 340px;gap:48px}
+  .bf-grid.single{grid-template-columns:minmax(0,1fr)}
+  .bf-aside{display:flex;position:sticky;top:108px}
+  .bf-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bf-times{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .bf-sum{display:none}
+  .bf-bar{align-items:flex-end}.bf-bar .b-main{flex:none;width:260px}
+}
+@media (prefers-reduced-motion:reduce){.bf-card,.bf-days button,.bf-times button,.bf-pay button{transition:none}}
