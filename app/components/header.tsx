@@ -43,9 +43,11 @@ export function Header({ onHome }: { onHome: boolean }) {
         </nav>
         <div className="hd-r">
           <LangSwitch />
-          <Button variant="main" size="small" href="/book">
-            {t("landing.nav.join")}
-          </Button>
+          {onHome && (
+            <Button variant="main" size="small" href="/book">
+              {t("landing.nav.join")}
+            </Button>
+          )}
           <button
             ref={burgerRef}
             type="button"
