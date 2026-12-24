@@ -246,7 +246,7 @@ export default function Booking() {
           <>
             {selected.map((s) => (
               <div className="bf-line" key={s.id}>
-                <span>{s.name}<small>{[step > 1 ? whoOf(s.id) : "", s.minutes !== null ? fill(t("book.min"), { n: s.minutes }) : ""].filter(Boolean).join(" · ")}</small></span>
+                <span>{s.name}<small>{step > 1 ? whoOf(s.id) : ""}</small></span>
                 {s.price !== null && <i>₾{s.price}</i>}
               </div>
             ))}
@@ -258,7 +258,7 @@ export default function Booking() {
         <>
           <div className="bf-perf" aria-hidden="true"><i /><i /></div>
           <div className="bf-ticket-bot">
-            <div className="bf-total"><span>{t("book.totalLabel")}{minutes ? ` · ${dur(minutes)}` : ""}</span><b>₾{total}</b></div>
+            <div className="bf-total"><span>{t("book.totalLabel")}</span><b>₾{total}</b></div>
             <div className="bf-paynote">{payText}</div>
           </div>
         </>
@@ -268,7 +268,7 @@ export default function Booking() {
 
   const barSum = step < 4 && selected.length > 0 ? (
     <div className="bf-barsum">
-      <span>{whenText || [fill(t("book.selected"), { n: selected.length }), minutes ? dur(minutes) : ""].filter(Boolean).join(" · ")}</span>
+      <span>{whenText || fill(t("book.selected"), { n: selected.length })}</span>
       <b>₾{total}</b>
     </div>
   ) : null;
@@ -277,7 +277,6 @@ export default function Booking() {
     <main id="top" className="bf">
       <div className="bf-grid">
         <div className="bf-left">
-          <span className="bf-sun" aria-hidden="true" />
           <div className="bf-left-in">
             <div className="bf-arch">
               <span className="bf-ring" aria-hidden="true" />
@@ -317,7 +316,6 @@ export default function Booking() {
                         onChange={() => setPicked((p) => p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id])} />
                       <span className="bf-mark" aria-hidden="true">{picked.includes(s.id) ? <Flower /> : <i />}</span>
                       <span className="bf-svc-name">{s.name}</span>
-                      {s.minutes !== null && <small>{fill(t("book.min"), { n: s.minutes })}</small>}
                       {s.price !== null && <em>₾{s.price}</em>}
                     </label>
                   ))}
