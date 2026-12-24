@@ -20,12 +20,7 @@ function fill(s: string, vars: Record<string, string | number>) {
   return s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
-const PHOTO: Record<Step, { src: string; pos: string }> = {
-  1: { src: "/photos/pedicure-lounge.jpg", pos: "50% 45%" },
-  2: { src: "/photos/terrace-view.jpg", pos: "50% 50%" },
-  3: { src: "/photos/kids-play.jpg", pos: "50% 38%" },
-  4: { src: "/photos/terrace-view.jpg", pos: "50% 50%" },
-};
+const PHOTO = { src: "/photos/pedicure-lounge.jpg", pos: "50% 45%" };
 
 function Flower({ size = 22 }: { size?: number }) {
   return (
@@ -233,7 +228,7 @@ export default function Booking() {
   }
 
   const err = error ? <p className="bf-error" role="alert">{error}</p> : null;
-  const photo = PHOTO[step];
+  const photo = PHOTO;
 
   const ticket = (
     <div className="bf-ticket">

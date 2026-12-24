@@ -149,10 +149,10 @@
   .bf-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100svh - 76px)}
   .bf-left{height:auto;padding:40px 52px 40px}
   .bf-sun{right:-70px;top:-70px;width:220px;height:220px}
-  .bf-left-in{position:sticky;top:104px;height:auto;flex-direction:column;align-items:stretch;gap:26px;padding-top:0}
-  .bf-arch{width:64%;height:clamp(300px,52vh,500px);align-self:center}
+  .bf-left-in{position:sticky;top:104px;display:block;height:clamp(460px,calc(100svh - 200px),700px);padding-top:0}
+  .bf-arch{width:72%;height:100%;margin:0 auto}
   .bf-ring{left:18px;top:18px;right:-18px}
-  .bf-ticket{display:block}
+  .bf-ticket{display:block;position:absolute;left:0;right:0;bottom:28px;max-height:calc(100% - 56px);overflow:visible}
   .bf-right{min-height:0}
   .bf-body{padding:48px 88px 24px 80px;gap:32px}
   .bf-bar{position:static;border-top:0;padding:24px 88px 34px 80px}
