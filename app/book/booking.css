@@ -146,12 +146,7 @@
   .bf-who-row>span{flex-basis:100%}
 }
 @container (max-width:899px){
-  .bf-left{height:150px}
-  .bf-left-in{padding-top:0}
-  .bf-arch{width:100%}
-  .bf-ring{display:none}
-  .bf-arch-in{border-radius:0}
-  .bf-arch-in img{object-position:50% 24%!important}
+  .bf-left{display:none}
   .bf-body{padding:18px 20px 20px;gap:20px}
   .nn .bf h1{font-size:25px}.ka .bf h1{font-size:19px;line-height:1.35}
   .bf-prog-l{font-size:12px}

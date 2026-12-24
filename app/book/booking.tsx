@@ -280,7 +280,7 @@ export default function Booking() {
           <div className="bf-left-in">
             <div className="bf-arch">
               <span className="bf-ring" aria-hidden="true" />
-              <div className="bf-arch-in"><img key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.pos }} /></div>
+              <div className="bf-arch-in"><img key={photo.src} src={photo.src} alt="" loading="lazy" style={{ objectPosition: photo.pos }} /></div>
             </div>
             {ticket}
           </div>
