@@ -145,6 +145,29 @@
   .bf-phone{flex-wrap:wrap;gap:6px}.bf-underline{flex-basis:100%}.bf-linkbtn{padding-bottom:0}
   .bf-who-row>span{flex-basis:100%}
 }
+@container (max-width:899px){
+  .bf-left{height:150px}
+  .bf-left-in{padding-top:0}
+  .bf-arch{width:100%}
+  .bf-ring{display:none}
+  .bf-arch-in{border-radius:0}
+  .bf-arch-in img{object-position:50% 24%!important}
+  .bf-body{padding:18px 20px 20px;gap:20px}
+  .nn .bf h1{font-size:25px}.ka .bf h1{font-size:19px;line-height:1.35}
+  .bf-prog-l{font-size:12px}
+  .bf-svc-name{font-size:17px}.ka .bf-svc-name{font-size:16px}
+  .bf-svc small{font-size:13px}.bf-svc em{font-size:17px}
+  .bf-who-row>span{font-size:13px}.bf-who button{font-size:15px}
+  .bf-hint{font-size:13px}
+  .bf-month{font-size:20px}.ka .bf-month{font-size:18px}.bf-month small{font-size:13px}
+  .bf-days b{font-size:20px}.bf-days small{font-size:11px}
+  .bf-times button,.bf-pay button{height:40px;font-size:14px}
+  .bf input:not([type=checkbox]),.bf select{font-size:20px;height:42px}.ka .bf input:not([type=checkbox]),.ka .bf select{font-size:17px}
+  .bf-underline span{font-size:16px}
+  .bf-linkbtn{font-size:13px}.bf-agree{font-size:12px}
+  .bf-barsum{font-size:13px}.bf-barsum b{font-size:22px}
+  .bf-back{font-size:14px}
+}
 @container (min-width:900px){
   .bf-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100svh - 76px)}
   .bf-left{height:auto;padding:40px 52px 40px}
