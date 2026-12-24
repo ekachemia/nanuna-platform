@@ -20,7 +20,7 @@ function fill(s: string, vars: Record<string, string | number>) {
   return s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
-const PHOTO = { src: "/photos/kids-play.jpg", pos: "50% 30%" };
+const PHOTO = { src: "/photos/salon-mirror.jpg", pos: "50% 40%" };
 
 function Flower({ size = 22 }: { size?: number }) {
   return (
